@@ -202,6 +202,33 @@ export const digitalProducts: DigitalProduct[] = [
         ]
     },
 
+    // === PRODUK UNGGULAN TERATAS LYNK.ID ===
+    {
+        id: "dataset-kemensos",
+        title: "Dataset 24K++ Analisis Sentimen Kemensos (Cleaned & Labeled)",
+        categoryKey: "dataset-ai",
+        category: "Dataset & AI / NLP",
+        subType: "Curated Dataset",
+        techBadge: "CSV • 24.000+ Records",
+        description: "Dataset 24.000+ opini dan komentar publik Bahasa Indonesia yang sudah melewati tahap pembersihan dan pelabelan sistematis untuk eksperimen Machine Learning.",
+        price: "Rp 15.000",
+        priceNum: 15000,
+        originalPrice: "Rp 150.000",
+        discountPercent: 90,
+        badge: "Diskon 90%",
+        status: "available",
+        deliveryLabel: "Instan via Lynk.id",
+        image: "https://cdn.lynkid.my.id/draft-products/24-01-2026/1769250279364_9616195.webp",
+        link: "https://lynk.id/habib.creations/ygmjo4yeqwl0",
+        isFeatured: true,
+        features: [
+            "Lebih dari 24.000 baris data teks opini publik berbahasa Indonesia",
+            "Sudah melalui preprocessing & multi-class sentiment labeling",
+            "Format CSV terstruktur siap langsung dimuat ke Pandas atau PyTorch",
+            "Mempercepat tahap pengumpulan data untuk eksperimen & riset"
+        ]
+    },
+
     // === KATEGORI AKTIF LYNK.ID: SOURCE CODE WEB & GAME ===
     {
         id: "focus-pet",
@@ -384,31 +411,6 @@ export const digitalProducts: DigitalProduct[] = [
             "Dataset komentar Bahasa Indonesia teranotasi siap pakai",
             "Jupyter Notebook training & evaluasi metrik lengkap siap run",
             "Sangat relevan untuk referensi skripsi & eksperimen NLP"
-        ]
-    },
-    {
-        id: "dataset-kemensos",
-        title: "Dataset 24K++ Analisis Sentimen Kemensos (Cleaned & Labeled)",
-        categoryKey: "dataset-ai",
-        category: "Dataset & AI / NLP",
-        subType: "Curated Dataset",
-        techBadge: "CSV • 24.000+ Records",
-        description: "Dataset 24.000+ opini dan komentar publik Bahasa Indonesia yang sudah melewati tahap pembersihan dan pelabelan sistematis untuk eksperimen Machine Learning.",
-        price: "Rp 15.000",
-        priceNum: 15000,
-        originalPrice: "Rp 150.000",
-        discountPercent: 90,
-        badge: "Diskon 90%",
-        status: "available",
-        deliveryLabel: "Instan via Lynk.id",
-        image: "https://cdn.lynkid.my.id/draft-products/24-01-2026/1769250279364_9616195.webp",
-        link: "https://lynk.id/habib.creations/ygmjo4yeqwl0",
-        isFeatured: true,
-        features: [
-            "Lebih dari 24.000 baris data teks opini publik berbahasa Indonesia",
-            "Sudah melalui preprocessing & multi-class sentiment labeling",
-            "Format CSV terstruktur siap langsung dimuat ke Pandas atau PyTorch",
-            "Mempercepat tahap pengumpulan data untuk eksperimen & riset"
         ]
     },
     {
