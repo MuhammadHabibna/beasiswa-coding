@@ -1,140 +1,133 @@
 ---
 import { pijak2027 } from '../data/programs';
+const pathname = Astro.url.pathname;
 ---
-<nav class="fixed w-full z-50 top-0 start-0 border-b border-slate-200/80 bg-white/90 backdrop-blur-md transition-all duration-200">
-  <div class="max-w-7xl flex flex-wrap items-center justify-between mx-auto px-4 sm:px-6 py-3.5">
+<nav class="fixed w-full z-50 top-0 start-0 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
     <!-- Brand -->
-    <a href="#" class="flex items-center space-x-3 rtl:space-x-reverse z-50 relative group outline-none">
-        <div class="relative overflow-hidden rounded-xl shadow-xs border border-slate-200 bg-white p-0.5 group-hover:border-blue-400 transition-all duration-200">
-            <img src="/images/pijak_logo.svg" alt="Beasiswa Coding Logo" class="w-9 h-9 rounded-lg object-contain group-hover:scale-105 transition-transform duration-300" />
+    <a href="/" class="flex items-center space-x-2.5 shrink-0 group outline-none">
+        <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-0.5 group-hover:border-primary transition-colors">
+            <img src="/images/pijak_logo.svg" alt="Beasiswa Coding" class="w-8 h-8 rounded-lg object-contain" />
         </div>
         <div class="flex flex-col">
-            <div class="flex items-center gap-1.5">
-                <span class="font-extrabold text-lg text-dark-slate tracking-tight leading-none">
-                    beasiswa
-                </span>
-                <span class="font-extrabold text-lg text-primary tracking-tight leading-none">
-                    coding
-                </span>
-                <span class="text-[10px] font-extrabold bg-blue-50 text-primary border border-blue-200/80 px-2 py-0.5 rounded-full uppercase tracking-wider hidden sm:inline">
-                    Portal IT
-                </span>
+            <div class="flex items-center gap-1">
+                <span class="font-extrabold text-base sm:text-lg text-dark-slate tracking-tight leading-none">beacode</span>
+                <span class="text-[10px] font-extrabold bg-slate-900 text-white px-1.5 py-0.5 rounded uppercase tracking-wider hidden sm:inline">Hub</span>
             </div>
-            <span class="text-[11px] font-semibold text-slate-500 tracking-tight">Portal Beasiswa Coding &amp; AI Indonesia</span>
+            <span class="text-[10px] font-semibold text-slate-500 tracking-tight hidden sm:inline">Beasiswa IT &amp; Katalog AI</span>
         </div>
     </a>
 
-    <!-- Mobile Menu Button -->
-    <button id="mobile-menu-btn" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-slate-500 rounded-xl md:hidden hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-100 z-50 relative transition-all" aria-controls="navbar-default" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="sr-only">Buka menu navigasi</span>
-        <svg class="w-5 h-5 hamburger-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
-            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+    <!-- Quick Catalog Search Bar (Desktop Marketplace Utility ala Geraikita / Itemku) -->
+    <form action="/katalog" method="GET" class="hidden lg:flex items-center flex-1 max-w-sm mx-2 relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
         </svg>
-        <svg class="w-5 h-5 close-icon hidden scale-75 opacity-0 transition-all" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-        </svg>
-    </button>
+        <input 
+            type="search" 
+            name="q" 
+            placeholder="Cari skill animasi Gemini, source code, dataset..." 
+            class="w-full pl-9 pr-14 py-1.5 text-xs font-medium bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-primary rounded-xl outline-none transition-all text-dark-slate placeholder:text-slate-400"
+        />
+        <span class="absolute right-2.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded">Enter</span>
+    </form>
 
     <!-- Desktop Menu -->
-    <div class="hidden w-full md:block md:w-auto" id="navbar-desktop">
-      <ul class="font-medium flex flex-col p-4 md:p-0 mt-4 border border-slate-100 rounded-xl md:flex-row md:space-x-5 rtl:space-x-reverse md:mt-0 md:border-0 items-center text-sm">
-        <li>
-          <a href="#programs" class="text-slate-600 hover:text-primary transition-colors py-1.5 font-semibold">Beasiswa</a>
-        </li>
-        <li>
-          <a href="#produk" class="text-slate-600 hover:text-primary transition-colors py-1.5 font-semibold flex items-center gap-1">
-            <span>Produk Digital</span>
-            <span class="text-[9px] bg-blue-100 text-blue-700 font-bold px-1.5 py-0.5 rounded-full">Lynk.id</span>
-          </a>
-        </li>
-        <li>
-          <a href="#tentang" class="text-slate-600 hover:text-primary transition-colors py-1.5 font-semibold">Pijak 2027</a>
-        </li>
-        <li>
-          <a href="#path" class="text-slate-600 hover:text-primary transition-colors py-1.5 font-semibold">Kurikulum</a>
-        </li>
-        <li>
-          <a href="#benefit" class="text-slate-600 hover:text-primary transition-colors py-1.5 font-semibold">Benefit</a>
-        </li>
-        <li>
-          <a href="#prasyarat" class="text-slate-600 hover:text-primary transition-colors py-1.5 font-semibold">Prasyarat</a>
-        </li>
-        <li>
-          <a href="#faq" class="text-slate-600 hover:text-primary transition-colors py-1.5 font-semibold">FAQ</a>
-        </li>
-        <li class="pl-1">
-          <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-xs font-bold px-4 py-2.5 shadow-xs">
-             <span>Daftar Beasiswa Aktif</span>
-          </a>
-        </li>
-      </ul>
+    <div class="hidden md:flex items-center gap-1 lg:gap-2 text-xs lg:text-sm font-semibold">
+        <a href="/#programs" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-50 transition-colors">
+            Beasiswa
+        </a>
+        <a href="/katalog" class={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${pathname.startsWith('/katalog') ? 'bg-blue-50 text-primary font-bold' : 'text-slate-600 hover:text-primary hover:bg-slate-50'}`}>
+            <span>Katalog Produk</span>
+            <span class="text-[9px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded uppercase">Menu</span>
+        </a>
+        <a href="/pijak-2027" class={`px-2.5 py-1.5 rounded-lg transition-colors ${pathname.startsWith('/pijak-2027') ? 'bg-blue-50 text-primary font-bold' : 'text-slate-600 hover:text-primary hover:bg-slate-50'}`}>
+            Pijak 2027
+        </a>
+        <a href="/ai-camp-2026" class={`px-2.5 py-1.5 rounded-lg transition-colors ${pathname.startsWith('/ai-camp-2026') ? 'bg-blue-50 text-primary font-bold' : 'text-slate-600 hover:text-primary hover:bg-slate-50'}`}>
+            AI Camp DBS
+        </a>
+        <div class="pl-2 flex items-center gap-2">
+            <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-xs font-bold px-3.5 py-2 shadow-xs">
+                Daftar Pijak
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <div class="flex items-center gap-2 md:hidden">
+        <a href="/katalog" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-dark-slate border border-slate-200">
+            Katalog
+        </a>
+        <button id="mobile-menu-btn" type="button" class="inline-flex items-center p-2 w-9 h-9 justify-center text-slate-600 rounded-xl hover:bg-slate-100 hover:text-slate-900 focus:outline-none z-50 relative transition-all" aria-controls="mobile-drawer" aria-expanded="false" aria-label="Buka menu navigasi">
+            <svg class="w-5 h-5 hamburger-icon" aria-hidden="true" fill="none" viewBox="0 0 17 14">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+            </svg>
+            <svg class="w-5 h-5 close-icon hidden" aria-hidden="true" fill="none" viewBox="0 0 14 14">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+            </svg>
+        </button>
     </div>
   </div>
 
   <!-- Mobile Drawer Overlay -->
-  <div id="mobile-drawer" class="fixed inset-0 z-40 bg-white transform translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col pt-24 px-6 pb-8 shadow-2xl overflow-y-auto">
-      <ul class="flex flex-col space-y-3 text-base font-bold w-full">
+  <div id="mobile-drawer" class="fixed inset-0 z-40 bg-white transform translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col pt-20 px-5 pb-24 shadow-2xl overflow-y-auto">
+      <!-- Mobile search -->
+      <form action="/katalog" method="GET" class="mb-5 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input 
+              type="search" 
+              name="q" 
+              placeholder="Cari produk digital, skill animasi..." 
+              class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl outline-none focus:border-primary focus:bg-white"
+          />
+      </form>
+
+      <ul class="flex flex-col space-y-2 text-sm font-bold w-full">
         <li>
-          <a href="#programs" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Katalog Beasiswa</span>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </a>
-        </li>
-        <li>
-          <a href="#produk" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Produk &amp; Source Code (Lynk.id)</span>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </a>
-        </li>
-        <li>
-          <a href="#tentang" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Program Aktif (Pijak 2027)</span>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </a>
-        </li>
-        <li>
-          <a href="#path" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Alur &amp; Kurikulum Belajar</span>
+          <a href="/" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
+              <span>Beranda Utama</span>
               <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
           </a>
         </li>
         <li>
-          <a href="#benefit" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Benefit Beasiswa</span>
+          <a href="/katalog" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl bg-blue-50/70 text-primary border border-blue-100 transition-all">
+              <span>Katalog Menu Produk &amp; Skills</span>
+              <span class="text-[10px] font-extrabold bg-primary text-white px-2 py-0.5 rounded-full">Lynk.id</span>
+          </a>
+        </li>
+        <li>
+          <a href="/pijak-2027" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
+              <span>Panduan Beasiswa Pijak 2027</span>
               <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
           </a>
         </li>
         <li>
-          <a href="#prasyarat" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Syarat &amp; Perangkat</span>
+          <a href="/ai-camp-2026" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
+              <span>Panduan AI Camp DBS 2026</span>
               <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
           </a>
         </li>
         <li>
-          <a href="#faq" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>FAQ / Tanya Jawab</span>
+          <a href="/#programs" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
+              <span>Bandingkan Beasiswa Aktif</span>
               <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
           </a>
         </li>
-      </ul>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        <li class="pt-3 grid grid-cols-2 gap-2.5">
+          <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="mobile-link btn-dicoding-primary py-3 px-3 text-xs font-extrabold">
+              Daftar Pijak 2027
           </a>
-        </li>
-        <li>
-          <a href="#faq" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>FAQ</span>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </a>
-        </li>
-        <li class="pt-3">
-          <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="mobile-link btn-dicoding-primary w-full py-3.5 px-4 text-sm font-extrabold shadow-sm">
-              <span>Daftar Pijak 2027 Sekarang</span>
+          <a href="https://www.dicoding.com/aicamp/registration?ref=4086292" target="_blank" rel="noopener noreferrer" class="mobile-link btn-dicoding-navy py-3 px-3 text-xs font-extrabold">
+              Daftar AI Camp DBS
           </a>
         </li>
       </ul>
       
-      <div class="mt-auto items-center justify-center flex flex-col space-y-2 pt-6 border-t border-slate-100 text-center">
-           <p class="text-xs font-semibold text-slate-500">Pijak 2027 • IBM SkillsBuild &amp; Dicoding</p>
+      <div class="mt-auto pt-6 border-t border-slate-100 text-center">
+           <p class="text-xs font-semibold text-slate-500">Beacode Hub • Portal Beasiswa IT &amp; habib.creations</p>
       </div>
   </div>
 </nav>
@@ -149,7 +142,7 @@ import { pijak2027 } from '../data/programs';
     if (btn && drawer && hamburgerIcon && closeIcon) {
         btn.addEventListener('click', () => {
             const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-            btn.setAttribute('aria-expanded', !isExpanded);
+            btn.setAttribute('aria-expanded', String(!isExpanded));
             drawer.classList.toggle('translate-x-full');
             hamburgerIcon.classList.toggle('hidden');
             closeIcon.classList.toggle('hidden');

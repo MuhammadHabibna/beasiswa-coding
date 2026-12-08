@@ -3,13 +3,13 @@ import '../styles/global.css';
 import StickyBottomCTA from '../components/StickyBottomCTA.astro';
 
 interface Props {
-	title: string;
+	title?: string;
     description?: string;
 }
 
 const { 
-    title = "Beasiswa Coding Indonesia - Portal Beasiswa IT & AI Terbuka 2027", 
-    description = "Portal direktori dan informasi resmi beasiswa coding, AI, dan pelatihan teknologi gratis berstandar industri global di Indonesia. Temukan program beasiswa aktif seperti Pijak 2027 x IBM SkillsBuild dan raih karier digital impianmu." 
+    title = "Beasiswa Coding Indonesia - Portal Beasiswa IT & Katalog Asset AI", 
+    description = "Portal informasi beasiswa coding & AI resmi gratis (Pijak 2027 x IBM SkillsBuild & AI Camp DBS Foundation) serta katalog menu produk digital, source code, dataset, dan skill animasi AI." 
 } = Astro.props;
 ---
 
@@ -34,18 +34,96 @@ const {
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 		<title>{title}</title>
 	</head>
-	<body class="bg-[#fcfcfd] text-dark-slate font-sans selection:bg-blue-100 selection:text-primary pb-20 md:pb-0 transition-colors duration-200">
+	<body class="bg-[#F8FAFC] text-dark-slate font-sans selection:bg-blue-100 selection:text-primary pb-20 md:pb-0 transition-colors duration-200">
         <!-- Scroll Progress Bar -->
         <div id="scroll-progress"></div>
 
 		<slot />
         <StickyBottomCTA />
 
-        <!-- Floating Back To Top Button -->
+        <!-- Global Image Lightbox Modal -->
+        <div id="image-lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 sm:p-6 opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+            <div class="relative max-w-4xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-700/40 transform scale-95 transition-transform duration-200" id="lightbox-panel">
+                <div class="flex items-center justify-between px-4 py-3 bg-slate-900 text-white border-b border-slate-800">
+                    <span id="lightbox-caption" class="text-xs sm:text-sm font-bold truncate pr-4">Pratinjau Panduan Dashboard</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a id="lightbox-external" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">Buka Tab Baru</a>
+                        <button id="lightbox-close" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-white transition-colors" aria-label="Tutup pratinjau">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-slate-100 max-h-[80vh] overflow-auto flex items-center justify-center p-2 sm:p-4">
+                    <img id="lightbox-img" src="" alt="Pratinjau Gambar" class="max-w-full max-h-[74vh] object-contain rounded-lg shadow-sm" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Marketplace Product Quick-View Modal -->
+        <div id="product-modal" class="fixed inset-0 z-[100] hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4 opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+            <div id="product-modal-panel" class="relative w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl border border-slate-200 transform translate-y-6 sm:scale-95 sm:translate-y-0 transition-all duration-200 max-h-[90vh] flex flex-col">
+                <!-- Modal Header Bar -->
+                <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50/80 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span id="pm-category" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-50 text-primary border border-blue-200/70">Kategori</span>
+                        <span id="pm-subtype" class="text-[11px] font-semibold text-slate-500">Digital Asset</span>
+                    </div>
+                    <button id="pm-close" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors" aria-label="Tutup detail produk">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Scrollable Body -->
+                <div class="overflow-y-auto p-4 sm:p-5 space-y-3.5">
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="w-full sm:w-40 aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shrink-0">
+                            <img id="pm-img" src="" alt="" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="flex flex-col flex-1 min-w-0">
+                            <span id="pm-delivery" class="inline-flex items-center gap-1.5 w-fit text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1.5">Instan via Lynk.id</span>
+                            <h3 id="pm-title" class="text-base sm:text-lg font-extrabold text-dark-slate leading-snug mb-1.5">Judul Produk</h3>
+                            <span id="pm-tech" class="inline-block w-fit text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200 mb-2">Tech Stack</span>
+
+                            <div class="mt-auto pt-1.5 flex items-baseline gap-2.5 flex-wrap">
+                                <span id="pm-price" class="text-xl sm:text-2xl font-black text-[#EA580C] tracking-tight">Rp 25.000</span>
+                                <span id="pm-orig-price" class="text-sm text-slate-400 line-through font-semibold hidden">Rp 150.000</span>
+                                <span id="pm-discount" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-rose-600 text-white hidden">-90%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Deskripsi Produk</h4>
+                        <p id="pm-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Yang Didapatkan &amp; Fitur Utama</h4>
+                        <ul id="pm-features" class="grid sm:grid-cols-2 gap-2 text-xs text-slate-700"></ul>
+                    </div>
+                </div>
+
+                <!-- Sticky Footer CTA -->
+                <div class="px-5 py-4 border-t border-slate-100 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+                    <div class="text-xs text-slate-500 font-medium text-center sm:text-left">
+                        Storefront Resmi: <strong class="text-dark-slate">lynk.id/habib.creations</strong>
+                    </div>
+                    <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                        <button id="pm-close-btn" type="button" class="btn-dicoding-secondary text-xs font-bold px-4 py-3 flex-1 sm:flex-none">Tutup</button>
+                        <a id="pm-link" href="https://lynk.id/habib.creations" target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-xs sm:text-sm font-bold px-6 py-3 flex-1 sm:flex-none">
+                            <span id="pm-cta-text">Beli di Lynk.id</span>
+                            <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Back To Top Button (Desktop Only to avoid covering Mobile Bottom Nav & Cards) -->
         <button
             id="back-to-top"
             aria-label="Kembali ke atas"
-            class="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 p-3 rounded-xl bg-white/95 text-slate-700 shadow-md border border-slate-200 hover:text-primary hover:border-blue-300 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 backdrop-blur-sm cursor-pointer"
+            class="hidden md:inline-flex fixed bottom-6 right-6 z-40 p-2.5 rounded-xl bg-white/95 text-slate-700 shadow-md border border-slate-200 hover:text-primary hover:border-blue-300 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 backdrop-blur-sm cursor-pointer"
         >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
@@ -53,11 +131,14 @@ const {
         </button>
 
         <script>
-            // Scroll Reveal Observer
+            // Progressive Scroll Reveal Observer with instant near-fold reveal and failsafe
+            const animatedElements = Array.from(document.querySelectorAll('.fade-in-up, .reveal-on-scroll'));
+            document.documentElement.classList.add('reveal-init');
+
             const observerOptions = {
                 root: null,
-                rootMargin: '0px 0px -40px 0px',
-                threshold: 0.05
+                rootMargin: '150px 0px 150px 0px',
+                threshold: 0.01
             };
 
             const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -69,8 +150,19 @@ const {
                 });
             }, observerOptions);
 
-            const animatedElements = document.querySelectorAll('.fade-in-up, .reveal-on-scroll');
-            animatedElements.forEach(el => revealObserver.observe(el));
+            animatedElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight + 180) {
+                    el.classList.add('visible');
+                } else {
+                    revealObserver.observe(el);
+                }
+            });
+
+            // Failsafe so no off-screen section remains blank on anchor jumps or full-page capture
+            setTimeout(() => {
+                animatedElements.forEach(el => el.classList.add('visible'));
+            }, 650);
 
             // Scroll Progress & Back To Top
             const progressBar = document.getElementById('scroll-progress');
@@ -108,6 +200,182 @@ const {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 });
             }
+
+            // Lightbox Logic
+            const lightbox = document.getElementById('image-lightbox');
+            const lightboxPanel = document.getElementById('lightbox-panel');
+            const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+            const lightboxCaption = document.getElementById('lightbox-caption');
+            const lightboxExternal = document.getElementById('lightbox-external') as HTMLAnchorElement | null;
+            const lightboxClose = document.getElementById('lightbox-close');
+
+            function openLightbox(src: string, caption: string) {
+                if (!lightbox || !lightboxImg || !lightboxCaption || !lightboxExternal || !lightboxPanel) return;
+                lightboxImg.src = src;
+                lightboxImg.alt = caption;
+                lightboxCaption.textContent = caption;
+                lightboxExternal.href = src;
+                lightbox.classList.remove('hidden');
+                lightbox.classList.add('flex');
+                requestAnimationFrame(() => {
+                    lightbox.classList.remove('opacity-0');
+                    lightboxPanel.classList.remove('scale-95');
+                    lightboxPanel.classList.add('scale-100');
+                });
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeLightbox() {
+                if (!lightbox || !lightboxPanel) return;
+                lightbox.classList.add('opacity-0');
+                lightboxPanel.classList.remove('scale-100');
+                lightboxPanel.classList.add('scale-95');
+                setTimeout(() => {
+                    lightbox.classList.add('hidden');
+                    lightbox.classList.remove('flex');
+                    document.body.classList.remove('overflow-hidden');
+                }, 180);
+            }
+
+            document.addEventListener('click', (e) => {
+                const trigger = (e.target as HTMLElement).closest('[data-zoom-src]');
+                if (trigger) {
+                    e.preventDefault();
+                    const src = trigger.getAttribute('data-zoom-src') || '';
+                    const cap = trigger.getAttribute('data-zoom-caption') || 'Pratinjau Panduan';
+                    if (src) openLightbox(src, cap);
+                }
+            });
+
+            lightboxClose?.addEventListener('click', closeLightbox);
+            lightbox?.addEventListener('click', (e) => {
+                if (e.target === lightbox) closeLightbox();
+            });
+
+            // Global Product Quick-View Modal Logic
+            const pModal = document.getElementById('product-modal');
+            const pPanel = document.getElementById('product-modal-panel');
+            const pClose = document.getElementById('pm-close');
+            const pCloseBtn = document.getElementById('pm-close-btn');
+
+            function openProductModal(data: any) {
+                if (!pModal || !pPanel) return;
+                const pmImg = document.getElementById('pm-img') as HTMLImageElement | null;
+                const pmTitle = document.getElementById('pm-title');
+                const pmCategory = document.getElementById('pm-category');
+                const pmSubtype = document.getElementById('pm-subtype');
+                const pmTech = document.getElementById('pm-tech');
+                const pmPrice = document.getElementById('pm-price');
+                const pmOrigPrice = document.getElementById('pm-orig-price');
+                const pmDiscount = document.getElementById('pm-discount');
+                const pmDelivery = document.getElementById('pm-delivery');
+                const pmDesc = document.getElementById('pm-desc');
+                const pmFeatures = document.getElementById('pm-features');
+                const pmLink = document.getElementById('pm-link') as HTMLAnchorElement | null;
+                const pmCtaText = document.getElementById('pm-cta-text');
+
+                if (pmImg) {
+                    pmImg.src = data.image;
+                    pmImg.alt = data.title;
+                }
+                if (pmTitle) pmTitle.textContent = data.title;
+                if (pmCategory) pmCategory.textContent = data.category;
+                if (pmSubtype) pmSubtype.textContent = data.subType || '';
+                if (pmTech) pmTech.textContent = data.techBadge;
+                if (pmDesc) pmDesc.textContent = data.description;
+                if (pmDelivery) {
+                    pmDelivery.textContent = data.deliveryLabel;
+                    if (data.status === 'coming_soon') {
+                        pmDelivery.className = 'inline-flex items-center gap-1.5 w-fit text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2';
+                    } else {
+                        pmDelivery.className = 'inline-flex items-center gap-1.5 w-fit text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2';
+                    }
+                }
+                if (pmPrice) {
+                    pmPrice.textContent = data.price;
+                    pmPrice.className = data.status === 'coming_soon'
+                        ? 'text-xl font-black text-indigo-600 tracking-tight'
+                        : 'text-2xl font-black text-[#EA580C] tracking-tight';
+                }
+                if (pmOrigPrice) {
+                    if (data.originalPrice) {
+                        pmOrigPrice.textContent = data.originalPrice;
+                        pmOrigPrice.classList.remove('hidden');
+                    } else {
+                        pmOrigPrice.classList.add('hidden');
+                    }
+                }
+                if (pmDiscount) {
+                    if (data.discountPercent) {
+                        pmDiscount.textContent = `-${data.discountPercent}%`;
+                        pmDiscount.classList.remove('hidden');
+                    } else {
+                        pmDiscount.classList.add('hidden');
+                    }
+                }
+                if (pmLink) pmLink.href = data.link;
+                if (pmCtaText) {
+                    pmCtaText.textContent = data.status === 'coming_soon' ? 'Pantau Rilis di Lynk.id' : 'Beli Sekarang di Lynk.id';
+                }
+                if (pmFeatures) {
+                    pmFeatures.innerHTML = '';
+                    (data.features || []).forEach((f: string) => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-start gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100';
+                        li.innerHTML = `<svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg><span></span>`;
+                        li.querySelector('span')!.textContent = f;
+                        pmFeatures.appendChild(li);
+                    });
+                }
+
+                pModal.classList.remove('hidden');
+                pModal.classList.add('flex');
+                requestAnimationFrame(() => {
+                    pModal.classList.remove('opacity-0');
+                    pPanel.classList.remove('translate-y-6', 'sm:scale-95');
+                    pPanel.classList.add('translate-y-0', 'sm:scale-100');
+                });
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeProductModal() {
+                if (!pModal || !pPanel) return;
+                pModal.classList.add('opacity-0');
+                pPanel.classList.add('translate-y-6', 'sm:scale-95');
+                pPanel.classList.remove('translate-y-0', 'sm:scale-100');
+                setTimeout(() => {
+                    pModal.classList.add('hidden');
+                    pModal.classList.remove('flex');
+                    document.body.classList.remove('overflow-hidden');
+                }, 180);
+            }
+
+            document.addEventListener('click', (e) => {
+                const trigger = (e.target as HTMLElement).closest('[data-product-json]');
+                if (trigger) {
+                    // Don't hijack if user clicked direct external Buy link inside card
+                    if ((e.target as HTMLElement).closest('a[data-direct-buy]')) return;
+                    e.preventDefault();
+                    try {
+                        const raw = trigger.getAttribute('data-product-json') || '{}';
+                        openProductModal(JSON.parse(raw));
+                    } catch (err) {
+                        console.error('Failed to parse product payload', err);
+                    }
+                }
+            });
+
+            pClose?.addEventListener('click', closeProductModal);
+            pCloseBtn?.addEventListener('click', closeProductModal);
+            pModal?.addEventListener('click', (e) => {
+                if (e.target === pModal) closeProductModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                    closeProductModal();
+                }
+            });
         </script>
 	</body>
 </html>

@@ -1,89 +1,270 @@
 ---
-import { pijak2027 } from '../data/programs';
+import { pijak2027, aicamp2026 } from '../data/programs';
+import { lynkStoreInfo } from '../data/digitalProducts';
 ---
 
-<section class="relative bg-gradient-to-b from-[#e0f2fe]/40 via-[#f0f9ff]/30 to-[#fcfcfd] pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden border-b border-slate-200/70">
-    <!-- Dicoding Subtle Mesh Glow & Animated Ambient Orbs -->
-    <div class="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none z-0"></div>
-    <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[380px] bg-gradient-to-b from-blue-300/30 to-transparent blur-3xl rounded-full pointer-events-none z-0"></div>
-    <div class="absolute top-1/4 -left-20 w-72 h-72 bg-blue-400/15 rounded-full blur-3xl pointer-events-none z-0 animate-blob"></div>
-    <div class="absolute top-1/3 -right-20 w-80 h-80 bg-indigo-400/15 rounded-full blur-3xl pointer-events-none z-0 animate-blob" style="animation-delay: 3s;"></div>
+<section class="relative bg-[#F8FAFC] pt-24 pb-12 lg:pt-28 lg:pb-16 overflow-hidden border-b border-slate-200/90">
+    <!-- Subtle architectural grid lines -->
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:48px_48px] opacity-35 pointer-events-none"></div>
+    <div class="absolute top-0 right-0 w-[480px] h-[360px] bg-gradient-to-bl from-blue-100/60 via-sky-50/30 to-transparent blur-3xl pointer-events-none"></div>
 
-    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center fade-in-up">
-        
-        <!-- Live Announcement Badge -->
-        <a href="#tentang" class="inline-flex items-center justify-center px-4 py-1.5 mb-7 text-xs sm:text-sm font-bold text-[#065986] bg-white/90 backdrop-blur-md rounded-full border border-blue-200 shadow-xs hover:border-blue-300 hover:shadow-sm hover:scale-[1.02] transition-all duration-200">
-            <span class="relative flex h-2.5 w-2.5 mr-2.5">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
-            </span>
-            <span>Pendaftaran Terbuka: Beasiswa Pijak 2027 • Kuota 60.000 Peserta</span>
-        </a>
-        
-        <!-- Main Headline -->
-        <h1 class="mb-6 text-3xl sm:text-5xl lg:text-[4.1rem] font-extrabold tracking-tight text-dark-slate leading-[1.15] sm:leading-[1.15]">
-            Raih <span class="text-primary">Beasiswa Coding &amp; AI</span> untuk Karier Masa Depan
-        </h1>
-        
-        <!-- Subtitle -->
-        <p class="mb-10 text-base sm:text-lg lg:text-xl font-normal text-subtle max-w-3xl mx-auto leading-relaxed">
-            Portal informasi dan pendaftaran beasiswa coding &amp; teknologi berstandar global secara <strong class="text-dark-slate font-semibold">100% gratis</strong>. Saat ini dibuka program unggulan <strong class="text-primary font-bold">Pijak 2027</strong> kolaborasi <strong class="text-dark-slate font-semibold">IBM SkillsBuild &amp; Dicoding</strong> untuk mencetak 60.000 AI-Native Web Developer di Indonesia.
-        </p>
-
-        <!-- Metric Cards Strip with Stagger & Interactive Lift -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 max-w-4xl mx-auto mb-10 text-left stagger-container">
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 group">
-                <div class="text-2xl sm:text-3xl font-black text-primary tracking-tight group-hover:scale-105 transition-transform duration-200">60.000+</div>
-                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-1">Kuota Terbuka</div>
-            </div>
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-brand/40 hover:-translate-y-1 transition-all duration-300 group">
-                <div class="text-2xl sm:text-3xl font-black text-brand tracking-tight group-hover:scale-105 transition-transform duration-200">100%</div>
-                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-1">Gratis &amp; Online</div>
-            </div>
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-indigo-300 hover:-translate-y-1 transition-all duration-300 group">
-                <div class="text-2xl sm:text-3xl font-black text-indigo-600 tracking-tight group-hover:scale-105 transition-transform duration-200">Global</div>
-                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-1">Standar Industri</div>
-            </div>
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-emerald-300 hover:-translate-y-1 transition-all duration-300 group">
-                <div class="text-2xl sm:text-3xl font-black text-emerald-600 tracking-tight group-hover:scale-105 transition-transform duration-200">Resmi</div>
-                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mt-1">Sertifikat Kompetensi</div>
-            </div>
-        </div>
-        
-        <!-- Action Buttons -->
-        <div class="flex flex-col sm:flex-row justify-center items-center gap-3.5 sm:gap-4 w-full max-w-md sm:max-w-none mx-auto relative z-20">
-            <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-base px-7 py-3.5 w-full sm:w-auto shadow-md shadow-blue-500/20">
-                <span>Daftar Beasiswa Pijak 2027</span>
-                <svg class="w-4 h-4 ml-2 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </a>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             
-            <a href="#programs" class="btn-dicoding-secondary text-base px-7 py-3.5 w-full sm:w-auto">
-                <span>Jelajahi Katalog Beasiswa</span>
-            </a>
-        </div>
-        
-        <p class="mt-5 text-xs text-slate-500 font-medium flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            Batas Pendaftaran Program Terbuka: <strong class="text-slate-700 font-bold">{pijak2027.deadline}</strong> • Registrasi resmi di Dicoding.com
-        </p>
+            <!-- Left Column: Editorial Command & Quick Search -->
+            <div class="lg:col-span-7 space-y-5">
+                <!-- Architectural Eyebrow -->
+                <div class="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-600">
+                    <span class="w-6 h-[2px] bg-primary inline-block"></span>
+                    <span>Portal Beasiswa IT &amp; Katalog Produk Digital</span>
+                    <span class="hidden sm:inline text-slate-300">/</span>
+                    <span class="hidden sm:inline text-primary">2026–2027</span>
+                </div>
 
-        <!-- Partner Logos Banner -->
-        <div class="mt-14 pt-8 border-t border-slate-200/80 relative w-full overflow-hidden">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-6 text-center">Mitra &amp; Ekosistem Inisiatif Beasiswa Teknologi</p>
-            <div class="flex flex-wrap justify-center items-center gap-8 md:gap-14 opacity-90 transition-all duration-300">
-                <div class="flex items-center gap-1.5 font-bold text-xl sm:text-2xl tracking-tight text-slate-800">
-                    <span class="font-mono text-2xl sm:text-3xl font-extrabold text-blue-700">IBM</span> SkillsBuild
+                <!-- Display Headline -->
+                <h1 class="text-3xl sm:text-4xl lg:text-[3.1rem] font-black tracking-tight text-dark-slate leading-[1.12]">
+                    Akses <span class="text-primary">Beasiswa Tech Resmi</span> &amp; Katalog Aset <span class="text-slate-800 underline decoration-blue-300 decoration-4 underline-offset-4">AI Studio</span>
+                </h1>
+
+                <!-- Concise Dual Value Prop -->
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+                    Pendaftaran beasiswa coding dan kecerdasan buatan 100% gratis bersama <strong class="text-dark-slate">IBM SkillsBuild</strong> dan <strong class="text-dark-slate">DBS Foundation</strong> lengkap dengan panduan validasi misi awal, terhubung langsung dengan katalog source code, dataset NLP, serta paket <strong class="text-dark-slate">workflow animasi AI Gemini</strong>.
+                </p>
+
+                <!-- Inline Search & Quick Shortcuts (Itemku / Geraikita Above-the-Fold Utility) -->
+                <div class="bg-white p-2 sm:p-2.5 rounded-2xl border border-slate-200/90 shadow-xs max-w-xl">
+                    <form action="/katalog" method="GET" class="flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input
+                                type="search"
+                                name="q"
+                                placeholder="Cari produk: skill animasi gemini, three.js, dataset..."
+                                class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200/80 rounded-xl outline-none focus:bg-white focus:border-primary transition-colors text-dark-slate placeholder:text-slate-400"
+                            />
+                        </div>
+                        <button type="submit" class="btn-dicoding-navy text-xs font-bold px-4 py-2.5 rounded-xl shrink-0">
+                            Cari Menu
+                        </button>
+                    </form>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-2 px-1">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-0.5">Akses Cepat:</span>
+                        <a href="/pijak-2027" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 text-primary hover:bg-blue-100 transition-colors">Pijak 2027</a>
+                        <a href="/ai-camp-2026" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors">AI Camp DBS</a>
+                        <a href="/#produk" data-hero-filter="animasi-ai" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">Animasi AI &amp; Skills</a>
+                        <a href="/#produk" data-hero-filter="source-code" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Source Code</a>
+                        <a href="/#produk" data-hero-filter="dataset-ai" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Dataset NLP</a>
+                    </div>
                 </div>
-                <div class="h-6 w-px bg-slate-300 hidden sm:block"></div>
-                <div class="flex items-center gap-1 font-extrabold text-2xl sm:text-3xl tracking-tight text-brand">
-                    <span>dicoding</span>
+
+                <!-- Primary Action Row -->
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="#programs" class="btn-dicoding-primary text-xs sm:text-sm font-bold px-5 py-3 shadow-sm">
+                        <span>Bandingkan 2 Beasiswa Aktif</span>
+                        <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </a>
+                    <a href="#produk" class="btn-dicoding-secondary text-xs sm:text-sm font-bold px-5 py-3">
+                        <span>Buka Katalog Menu Lynk.id</span>
+                    </a>
                 </div>
-                <div class="h-6 w-px bg-slate-300 hidden sm:block"></div>
-                <div class="flex items-center gap-1.5 font-bold text-xl sm:text-2xl tracking-tight text-slate-800">
-                    <span class="font-black text-red-600">DBS</span> Foundation
+
+                <!-- Partner Wordmarks Bar -->
+                <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 mr-1">Mitra &amp; Platform:</span>
+                    <span class="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-blue-700 font-mono text-[11px]">IBM SkillsBuild</span>
+                    <span class="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-slate-800 text-[11px]">Dicoding Indonesia</span>
+                    <span class="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-rose-700 text-[11px]">DBS Foundation</span>
+                    <a href={lynkStoreInfo.storeUrl} target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-white border border-slate-200/90 text-slate-700 hover:text-primary hover:border-blue-300 transition-colors text-[11px]">lynk.id/habib.creations</a>
                 </div>
             </div>
-        </div>
 
+            <!-- Right Column: Interactive Bento Radar Panel -->
+            <div class="lg:col-span-5">
+                <div class="bg-[#0F172A] rounded-2xl border border-slate-800 shadow-xl overflow-hidden text-white">
+                    <!-- Interactive Tab Header -->
+                    <div class="flex items-center justify-between px-4 py-3 bg-[#1E293B]/80 border-b border-slate-700/80">
+                        <div class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700/70">
+                            <button
+                                type="button"
+                                data-radar-tab="scholarships"
+                                class="radar-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-white transition-all"
+                            >
+                                Beasiswa Buka (2)
+                            </button>
+                            <button
+                                type="button"
+                                data-radar-tab="studio"
+                                class="radar-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all"
+                            >
+                                Studio Animasi AI
+                            </button>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Live Portal
+                        </span>
+                    </div>
+
+                    <!-- Tab 1: Active Scholarships Status Deck -->
+                    <div id="radar-panel-scholarships" class="p-4 sm:p-5 space-y-3.5">
+                        <!-- Program 1: Pijak 2027 -->
+                        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/90 hover:border-blue-500/60 transition-colors">
+                            <div class="flex items-start justify-between gap-2 mb-1.5">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-blue-400">IBM SkillsBuild x Dicoding</span>
+                                    <h3 class="text-base font-extrabold text-white leading-tight">Beasiswa Pijak 2027</h3>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">Buka</span>
+                            </div>
+                            <p class="text-[11px] text-slate-300 mb-2.5 leading-snug">
+                                Kuota 60.000 peserta (AI-Native Web Dev). <strong class="text-amber-300">Wajib selesaikan min. 1 course di IBM SkillsBuild.</strong>
+                            </p>
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700/70">
+                                <span class="text-[10px] font-semibold text-slate-400">Tutup: 31 Des 2026</span>
+                                <div class="flex items-center gap-2">
+                                    <a href="/pijak-2027" class="text-[11px] font-bold text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-slate-700/70 transition-colors">Panduan</a>
+                                    <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-white bg-primary hover:bg-blue-500 px-3 py-1 rounded-lg transition-colors">Daftar</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Program 2: AI Camp 2026 -->
+                        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/90 hover:border-blue-500/60 transition-colors">
+                            <div class="flex items-start justify-between gap-2 mb-1.5">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400">DBS Foundation x Dicoding</span>
+                                    <h3 class="text-base font-extrabold text-white leading-tight">AI Camp 2026</h3>
+                                </div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">Buka</span>
+                            </div>
+                            <p class="text-[11px] text-slate-300 mb-2.5 leading-snug">
+                                Jalur Data Scientist (SMK) &amp; AI Engineer (Mahasiswa). <strong class="text-amber-300">Wajib selesaikan Misi 1 di Bitt.</strong>
+                            </p>
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700/70">
+                                <span class="text-[10px] font-semibold text-slate-400">SMK: 31 Des • Umum: 31 Jan</span>
+                                <div class="flex items-center gap-2">
+                                    <a href="/ai-camp-2026" class="text-[11px] font-bold text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-slate-700/70 transition-colors">Panduan</a>
+                                    <a href={aicamp2026.ctaLink} target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-white bg-primary hover:bg-blue-500 px-3 py-1 rounded-lg transition-colors">Daftar</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Countdown Strip -->
+                        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs">
+                            <span class="text-slate-400 font-semibold text-[11px]">Batas Pijak &amp; Intensif SMK:</span>
+                            <span class="hero-countdown font-mono font-extrabold text-amber-300" data-deadline={pijak2027.deadlineISO}>--h --j --m --d</span>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Gemini & Claude Animation Studio Preview -->
+                    <div id="radar-panel-studio" class="p-4 sm:p-5 space-y-3.5 hidden">
+                        <div class="p-3.5 rounded-xl bg-gradient-to-br from-blue-950/60 via-slate-900 to-indigo-950/60 border border-blue-500/30">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-300">Katalog Segera Rilis</span>
+                                <span class="text-[10px] font-bold text-slate-300">by habib.creations</span>
+                            </div>
+                            <h3 class="text-base font-extrabold text-white mb-1">Paket Workflow Animasi AI &amp; Skills</h3>
+                            <p class="text-[11px] text-slate-300 leading-relaxed mb-3">
+                                Dokumentasi teknis, prompt terstruktur, &amp; engine kode Three.js / Canvas 2.5D yang dipakai membangun video animasi dari Gemini dan Claude.
+                            </p>
+
+                            <!-- Real Studio Numbers -->
+                            <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+                                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-700/80">
+                                    <div class="text-sm font-black text-white">{lynkStoreInfo.studioStats.skillPlaybooks}</div>
+                                    <div class="text-[10px] text-slate-400">Agent Skills</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-700/80">
+                                    <div class="text-sm font-black text-sky-400">{lynkStoreInfo.studioStats.videosProduced}+</div>
+                                    <div class="text-[10px] text-slate-400">Video Render</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-700/80">
+                                    <div class="text-sm font-black text-emerald-400">{lynkStoreInfo.studioStats.enginesBuilt}</div>
+                                    <div class="text-[10px] text-slate-400">Engine Kit</div>
+                                </div>
+                            </div>
+
+                            <!-- 3 Preview Thumbnails -->
+                            <div class="grid grid-cols-3 gap-2">
+                                <a href="/katalog?category=animasi-ai" class="block aspect-square rounded-lg overflow-hidden border border-slate-700 hover:border-blue-400 transition-colors">
+                                    <img src="/images/products/skill_pack_gemini.webp" alt="9 Skill Playbooks" class="w-full h-full object-cover" />
+                                </a>
+                                <a href="/katalog?category=animasi-ai" class="block aspect-square rounded-lg overflow-hidden border border-slate-700 hover:border-blue-400 transition-colors">
+                                    <img src="/images/products/engine_3d_cinema.webp" alt="3D Engine Three.js" class="w-full h-full object-cover" />
+                                </a>
+                                <a href="/katalog?category=animasi-ai" class="block aspect-square rounded-lg overflow-hidden border border-slate-700 hover:border-blue-400 transition-colors">
+                                    <img src="/images/products/cutaway_3d_bima.webp" alt="3D Cutaway Engine" class="w-full h-full object-cover" />
+                                </a>
+                            </div>
+                        </div>
+
+                        <a href="/katalog?category=animasi-ai" class="btn-dicoding-primary w-full py-2.5 text-xs font-bold">
+                            <span>Lihat Katalog Animasi AI &amp; Skills</span>
+                            <svg class="w-3.5 h-3.5 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </div>
 </section>
+
+<script>
+    // Hero Radar Tabs
+    const tabBtns = document.querySelectorAll('.radar-tab-btn');
+    const panelScholarships = document.getElementById('radar-panel-scholarships');
+    const panelStudio = document.getElementById('radar-panel-studio');
+
+    tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-radar-tab');
+            tabBtns.forEach((b) => {
+                b.classList.remove('bg-primary', 'text-white');
+                b.classList.add('text-slate-300');
+            });
+            btn.classList.add('bg-primary', 'text-white');
+            btn.classList.remove('text-slate-300');
+
+            if (target === 'scholarships') {
+                panelScholarships?.classList.remove('hidden');
+                panelStudio?.classList.add('hidden');
+            } else {
+                panelStudio?.classList.remove('hidden');
+                panelScholarships?.classList.add('hidden');
+            }
+        });
+    });
+
+    // Hero Countdown
+    function tickHeroCountdown() {
+        const el = document.querySelector('.hero-countdown');
+        if (!el) return;
+        const iso = el.getAttribute('data-deadline');
+        if (!iso) return;
+        const diff = new Date(iso).getTime() - Date.now();
+        if (diff <= 0) {
+            el.textContent = 'Pendaftaran Ditutup';
+            return;
+        }
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+        el.textContent = `${d}h ${String(h).padStart(2, '0')}j ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}d`;
+    }
+    tickHeroCountdown();
+    setInterval(tickHeroCountdown, 1000);
+
+    // Quick category shortcut triggers catalog tab switch when clicked on homepage
+    document.querySelectorAll('[data-hero-filter]').forEach((link) => {
+        link.addEventListener('click', () => {
+            const key = link.getAttribute('data-hero-filter');
+            if (key) {
+                window.dispatchEvent(new CustomEvent('beacode:select-category', { detail: { category: key } }));
+            }
+        });
+    });
+</script>

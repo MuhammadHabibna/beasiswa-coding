@@ -333,8 +333,10 @@ export interface CatalogProgram {
     ctaLink: string;
     ctaText: string;
     detailsLink: string;
+    externalInfoLink?: string;
     image: string;
     deadline: string;
+    deadlineISO?: string;
     isFeatured?: boolean;
 }
 
@@ -349,8 +351,8 @@ export const catalogPrograms: CatalogProgram[] = [
         statusColor: "emerald",
         quota: "60.000 Kuota Peserta",
         description: "Beasiswa komprehensif untuk mencetak AI-Native Web Developer handal melalui penguasaan Artificial Intelligence, Prompting, Vibe Coding, hingga IBM Agentic Coding.",
-        tags: ["Sedang Buka", "AI-Native Web Dev", "100% Gratis", "Sertifikasi IBM"],
-        mandatoryNotice: "WAJIB MENYELESAIKAN minimal 1 (satu) course di platform IBM SkillsBuild agar pendaftaran terhitung valid & eligible.",
+        tags: ["AI-Native Web Dev", "100% Gratis", "Sertifikasi IBM"],
+        mandatoryNotice: "WAJIB MENYELESAIKAN minimal 1 (satu) course di platform IBM SkillsBuild agar pendaftaran terhitung valid dan eligible.",
         guideImage: "/images/pijak_misi_guide.jpg",
         guideCaption: "Contoh tampilan dashboard: Selesaikan minimal 1 course di IBM SkillsBuild (Prompting, Vibe Coding, AI Ethics, dsb)",
         features: [
@@ -361,9 +363,11 @@ export const catalogPrograms: CatalogProgram[] = [
         ],
         ctaLink: "https://www.dicoding.com/pijak/registration?ref=4086292",
         ctaText: "Daftar Beasiswa Pijak",
-        detailsLink: "#tentang",
+        detailsLink: "/pijak-2027",
+        externalInfoLink: "http://dicoding.id/pijak2027-faq",
         image: "/images/pijak_banner_2027.jpg",
         deadline: "31 Desember 2026",
+        deadlineISO: "2026-12-31T23:59:59+07:00",
         isFeatured: true
     },
     {
@@ -376,7 +380,7 @@ export const catalogPrograms: CatalogProgram[] = [
         statusColor: "emerald",
         quota: "SMK, Mahasiswa & Umum",
         description: "Program beasiswa 100% gratis dari DBS Foundation & Dicoding untuk mencetak AI Engineer & Data Scientist melalui Microlearning Bitt, Capstone Project, dan Hackathon.",
-        tags: ["Sedang Buka", "AI & Data Science", "Microlearning Bitt", "Konversi SKS"],
+        tags: ["AI & Data Science", "Microlearning Bitt", "Konversi SKS"],
         mandatoryNotice: "WAJIB MENYELESAIKAN Misi 1 di platform Bitt by Dicoding (minimal 1 course Financial Literacy dan 1 course Inspirational).",
         guideImage: "/images/dbs_aicamp_misi_guide.png",
         guideCaption: "Contoh tampilan dashboard pemilihan kelas Misi 1 (Financial Literacy & Inspirational Series)",
@@ -384,13 +388,122 @@ export const catalogPrograms: CatalogProgram[] = [
             "WAJIB: Selesaikan Misi 1 (1 Financial Literacy + 1 Inspirational)",
             "Beasiswa 100% Gratis Online & Bersertifikat",
             "Jalur AI Engineer (Mahasiswa) & Data Scientist (SMK)",
-            "Mentoring Expert & DBS AI Hackathon"
+            "Konversi hingga 20 SKS & DBS AI Hackathon"
         ],
         ctaLink: "https://www.dicoding.com/aicamp/registration?ref=4086292",
         ctaText: "Daftar AI Camp DBS",
-        detailsLink: "https://go.dbs.com/dbsfaicamp",
+        detailsLink: "/ai-camp-2026",
+        externalInfoLink: "https://go.dbs.com/dbsfaicamp",
         image: "/images/coding_camp_header.png",
         deadline: "31 Januari 2027 (SMK: 31 Des)",
-        isFeatured: false
+        deadlineISO: "2027-01-31T23:59:59+07:00",
+        isFeatured: true
     }
 ];
+
+export const aicamp2026 = {
+    title: "AI Camp 2026",
+    subtitle: "powered by DBS Foundation",
+    partner: "DBS Foundation & Dicoding Indonesia",
+    ctaLink: "https://www.dicoding.com/aicamp/registration?ref=4086292",
+    officialLanding: "https://go.dbs.com/dbsfaicamp",
+    email: "dbsfoundation@dicoding.com",
+    deadline: "31 Januari 2027 (SMK: 31 Desember 2026)",
+    deadlineISO: "2027-01-31T23:59:59+07:00",
+    image: "/images/coding_camp_header.png",
+    guideImage: "/images/dbs_aicamp_misi_guide.png",
+    principles: [
+        {
+            name: "Future-Ready",
+            desc: "Membekali talenta digital dengan kapabilitas AI Engineer dan Data Scientist sesuai kebutuhan industri modern."
+        },
+        {
+            name: "Comprehensive",
+            desc: "Menggabungkan pembelajaran teknis mendalam, literasi finansial, soft skills, dan proyek terapan."
+        },
+        {
+            name: "Impact-Driven",
+            desc: "Menghasilkan solusi inovatif berbasis teknologi melalui Capstone Project dan DBS AI Hackathon."
+        }
+    ],
+    tiers: [
+        {
+            name: "Beasiswa Microlearning",
+            target: "Umum & Seluruh Pendaftar",
+            platform: "Bitt by Dicoding",
+            summary: "Fondasi pembelajaran mikro interaktif untuk membangun literasi finansial, karakter, dan pengenalan dasar AI.",
+            modules: [
+                "Financial Literacy Series (Wajib Misi 1: min. 1 kelas; Misi 2: 2 kelas)",
+                "Inspirational Series (Wajib Misi 1 & Misi 2: min. 1 kelas)",
+                "Intro to AI Series (Wajib Misi 2: 1 kelas)",
+                "Soft Skill Series & Future Job Series"
+            ]
+        },
+        {
+            name: "Beasiswa Progresif",
+            target: "Umum, Fresh Graduate & Profesional",
+            platform: "Dicoding Academy (Self-Paced)",
+            summary: "Terbuka setelah peserta menyelesaikan minimal 2 kelas Microlearning (Misi 1) di platform Bitt by Dicoding."
+        },
+        {
+            name: "Beasiswa Intensif",
+            target: "Murid SMK & Mahasiswa D3/D4/S1 Aktif",
+            platform: "Dicoding Intensive Program",
+            summary: "Jalur komprehensif dengan bimbingan expert, Capstone Project, hackathon, serta konversi PKL/SKPI/SKS hingga setara 20 SKS bagi mahasiswa.",
+            tracks: [
+                {
+                    audience: "Khusus Murid SMK",
+                    role: "Alur Belajar Data Scientist",
+                    focus: "Logika pemrograman, Python, Data Analytics, Soft skills, dan Capstone Project."
+                },
+                {
+                    audience: "Khusus Mahasiswa (D3/D4/S1)",
+                    role: "Alur Belajar AI Engineer & Data Scientist",
+                    focus: "Machine Learning, Deep Learning, Generative AI / LLM, Cloud AI, dan Capstone Project."
+                }
+            ]
+        }
+    ],
+    timeline: [
+        {
+            step: 1,
+            title: "Pendaftaran & Masa Belajar Beasiswa Microlearning",
+            date: "20 November 2026 – 31 Januari 2027",
+            note: "Khusus Murid SMK jalur Intensif ditutup lebih awal pada 31 Desember 2026.",
+            badge: "SEDANG DIBUKA"
+        },
+        {
+            step: 2,
+            title: "Periode Seleksi & Penawaran Beasiswa Intensif",
+            date: "23 November 2026 – 5 Februari 2027",
+            note: "Batas periode seleksi khusus Murid SMK berlangsung hingga 8 Januari 2027."
+        },
+        {
+            step: 3,
+            title: "Pengumuman Penerimaan & Pengiriman LoA",
+            date: "Batch 1 (SMK): 8 Januari 2027 • Batch 2 (Mahasiswa): 5 Februari 2027",
+            note: "Penerimaan Beasiswa Progresif & Intensif serta pengiriman Letter of Acceptance (LoA)."
+        }
+    ],
+    intensiveChecklist: [
+        "Warga Negara Indonesia (WNI) berstatus siswa SMK atau mahasiswa aktif (belum lulus hingga Juli 2027).",
+        "Mengisi formulir pendaftaran di dicoding.com/aicamp/registration dan memiliki akun Bitt by Dicoding.",
+        "WAJIB menyelesaikan Misi 1 (min. 1 Financial Literacy + 1 Inspirational) untuk kelayakan awal, serta minimal 4 kelas Misi 2 (2 Financial Literacy, 1 Inspirational, 1 Intro to AI) untuk syarat Beasiswa Intensif.",
+        "Mengikuti Assessment Test, mengunggah Surat Komitmen bertanda tangan, serta Surat Rekomendasi resmi sekolah/fakultas.",
+        "Mengikuti akun Instagram resmi @dbsfoundationid, @dbsbankid, dan @dicoding."
+    ],
+    challenges: [
+        {
+            name: "Spark Squad (Referral Challenge)",
+            desc: "Ajak rekan mendaftar via link referral unik dan kawal hingga lulus minimal Misi 1 di Bitt untuk memenangkan hadiah leaderboard."
+        },
+        {
+            name: "Twibbon Challenge",
+            desc: "Publikasikan Twibbon resmi (dicoding.id/template-twibbon-aicamp) di Instagram dengan cerita aspirasi karier AI Anda."
+        },
+        {
+            name: "Spark Arena (Kompetisi Antar SMK)",
+            desc: "Kompetisi poin kelas tingkat sekolah untuk memperebutkan dana pengembangan pendidikan bagi Top 5 SMK se-Indonesia."
+        }
+    ]
+};

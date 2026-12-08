@@ -1,68 +1,65 @@
 ---
-import { pijak2027 } from '../data/programs';
+import { pijak2027, aicamp2026 } from '../data/programs';
+import { lynkStoreInfo } from '../data/digitalProducts';
 ---
-<footer class="bg-[#0c111d] border-t border-slate-800 text-slate-400 text-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
+<footer class="bg-[#0B111E] border-t border-slate-800 text-slate-400 text-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-14">
         
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-slate-800/80">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-800/80">
             
             <!-- Col 1: Brand -->
-            <div class="md:col-span-1 lg:col-span-1 space-y-3">
-                <div class="flex items-center space-x-2.5">
-                    <img src="/images/pijak_logo.svg" alt="Beasiswa Coding" class="w-7 h-7 rounded-lg object-contain" />
-                    <span class="text-xl font-extrabold text-white tracking-tight">beasiswa<span class="text-primary font-bold">coding</span></span>
-                </div>
+            <div class="space-y-3">
+                <a href="/" class="flex items-center space-x-2.5">
+                    <img src="/images/pijak_logo.svg" alt="Beacode Hub" class="w-7 h-7 rounded-lg object-contain" />
+                    <span class="text-xl font-extrabold text-white tracking-tight">beacode<span class="text-primary font-bold">hub</span></span>
+                </a>
                 <p class="text-xs text-slate-400 max-w-sm leading-relaxed font-normal">
-                    Portal direktori dan informasi beasiswa coding, Artificial Intelligence, dan pelatihan teknologi berstandar global di Indonesia.
+                    Portal direktori informasi beasiswa coding &amp; AI resmi di Indonesia sekaligus katalog aset digital developer dan studio animasi AI dari habib.creations.
                 </p>
-                <div class="pt-2 text-xs text-slate-500">
-                    Program Terbuka: <span class="text-emerald-400 font-semibold">Pijak 2027 (Buka)</span>
-                </div>
             </div>
 
-            <!-- Col 2: Program Beasiswa -->
+            <!-- Col 2: Beasiswa Aktif -->
             <div>
-                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Program &amp; Digital Store</h4>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Beasiswa Aktif</h4>
                 <ul class="space-y-2 text-xs">
-                    <li><a href="#tentang" class="hover:text-white transition-colors text-emerald-400 font-semibold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Pijak 2027 (Sedang Buka)</a></li>
-                    <li><a href="https://www.dicoding.com/aicamp/registration?ref=4086292" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors text-emerald-400 font-semibold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>AI Camp DBS (Sedang Buka)</a></li>
-                    <li><a href="#produk" class="hover:text-white transition-colors text-blue-400 font-semibold">Source Code &amp; Dataset</a></li>
-                    <li><a href="https://lynk.id/habib.creations" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Lynk.id Store: habib.creations</a></li>
-                    <li><a href="#programs" class="hover:text-white transition-colors text-slate-500">+ Program Beasiswa Mendatang</a></li>
+                    <li><a href="/pijak-2027" class="hover:text-white transition-colors text-emerald-400 font-semibold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Panduan Pijak 2027 (IBM)</a></li>
+                    <li><a href="/ai-camp-2026" class="hover:text-white transition-colors text-emerald-400 font-semibold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Panduan AI Camp 2026 (DBS)</a></li>
+                    <li><a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Daftar Resmi Pijak 2027</a></li>
+                    <li><a href={aicamp2026.ctaLink} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Daftar Resmi AI Camp DBS</a></li>
                 </ul>
             </div>
 
-            <!-- Col 3: Navigasi -->
+            <!-- Col 3: Katalog Produk Menu -->
             <div>
-                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Navigasi Halaman</h4>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Katalog Menu Lynk.id</h4>
                 <ul class="space-y-2 text-xs">
-                    <li><a href="#programs" class="hover:text-white transition-colors">Katalog Beasiswa</a></li>
-                    <li><a href="#tentang" class="hover:text-white transition-colors">Program Unggulan Aktif</a></li>
-                    <li><a href="#benefit" class="hover:text-white transition-colors">Benefit Beasiswa</a></li>
-                    <li><a href="#path" class="hover:text-white transition-colors">Kurikulum Belajar</a></li>
-                    <li><a href="#prasyarat" class="hover:text-white transition-colors">Prasyarat &amp; Perangkat</a></li>
-                    <li><a href="#faq" class="hover:text-white transition-colors">FAQ / Tanya Jawab</a></li>
+                    <li><a href="/katalog" class="hover:text-white transition-colors font-semibold text-blue-400">Semua Menu Produk</a></li>
+                    <li><a href="/katalog?category=animasi-ai" class="hover:text-white transition-colors">Animasi AI Gemini &amp; Skills</a></li>
+                    <li><a href="/katalog?category=source-code" class="hover:text-white transition-colors">Source Code Web &amp; Game</a></li>
+                    <li><a href="/katalog?category=dataset-ai" class="hover:text-white transition-colors">Dataset NLP &amp; Model AI</a></li>
+                    <li><a href="/katalog?category=ecourse" class="hover:text-white transition-colors">E-Course &amp; Kuis Python</a></li>
+                    <li><a href={lynkStoreInfo.storeUrl} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Storefront: lynk.id/{lynkStoreInfo.username}</a></li>
                 </ul>
             </div>
 
-            <!-- Col 4: Link Resmi & Ekosistem -->
+            <!-- Col 4: Mitra & Kontak -->
             <div>
-                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Mitra &amp; Tautan Resmi</h4>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Mitra &amp; Sumber Resmi</h4>
                 <ul class="space-y-2 text-xs">
                     <li><a href="https://dicoding.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Dicoding Indonesia</a></li>
                     <li><a href="https://skillsbuild.org" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">IBM SkillsBuild Global</a></li>
+                    <li><a href="https://go.dbs.com/dbsfaicamp" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Info Resmi DBS AI Camp</a></li>
                     <li><a href={pijak2027.faqLink} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Dokumen FAQ Resmi Pijak</a></li>
-                    <li><a href="mailto:pijak@dicoding.com" class="hover:text-white transition-colors">Kontak Email: pijak@dicoding.com</a></li>
-                    <li><a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors font-bold text-primary">Daftar Beasiswa Pijak</a></li>
+                    <li><a href="mailto:pijak@dicoding.com" class="hover:text-white transition-colors">Kontak: pijak@dicoding.com</a></li>
                 </ul>
             </div>
 
         </div>
 
-        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 text-center sm:text-left">
-            <p>© 2026–2027 Beasiswa Coding Indonesia. Dikurasi bersama ekosistem Dicoding &amp; mitra teknologi global.</p>
+        <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 text-center sm:text-left">
+            <p>© 2026–2027 Beacode Hub &amp; habib.creations.</p>
             <p class="text-[11px] text-slate-600">
-                Pendaftaran resmi dilakukan aman melalui platform Dicoding.com.
+                Pendaftaran beasiswa melalui Dicoding.com • Produk digital melalui Lynk.id.
             </p>
         </div>
 

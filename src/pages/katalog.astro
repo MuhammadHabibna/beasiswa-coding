@@ -1,0 +1,80 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import MarketplaceCatalog from '../components/MarketplaceCatalog.astro';
+import Footer from '../components/Footer.astro';
+import { lynkStoreInfo } from '../data/digitalProducts';
+---
+
+<Layout 
+    title="Katalog Menu Produk Digital, Source Code & Skills Animasi AI | habib.creations"
+    description="Katalog menu produk digital dari habib.creations di Lynk.id: paket workflow cara membuat animasi 3D dan 2.5D dengan Gemini & Claude, Agent Skills Pack, source code Next.js, dataset NLP Indonesia, serta modul ML."
+>
+    <Navbar />
+    <main class="pt-16">
+        <!-- Storefront Subheader -->
+        <section class="bg-[#0F172A] text-white py-10 px-4 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-0 sm:px-2 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-2xl space-y-2">
+                    <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold">
+                        <a href="/" class="hover:text-white transition-colors">Beranda</a>
+                        <span>/</span>
+                        <span class="text-sky-400">Katalog Menu Produk</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+                        Katalog Produk Digital &amp; AI Animation Hub
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        Jelajahi aset digital instan di <strong class="text-white">lynk.id/{lynkStoreInfo.username}</strong> serta preview rilis terbaru paket workflow membuat video animasi AI menggunakan Gemini, Claude, Three.js, dan Canvas 2.5D.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-4 bg-slate-900/90 border border-slate-700/80 p-3.5 rounded-2xl shrink-0">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kreator Resmi</div>
+                        <div class="text-sm font-extrabold text-white">{lynkStoreInfo.username}</div>
+                    </div>
+                    <a href={lynkStoreInfo.storeUrl} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-xs font-bold px-4 py-2.5">
+                        Buka Lynk.id
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Full Geraikita / Itemku Style Catalog With Left Sidebar Filter -->
+        <MarketplaceCatalog showSidebar={true} showPromo={false} sectionId="katalog-menu" />
+
+        <!-- Studio Craft & Workflow Transparency Section -->
+        <section class="bg-white py-12 px-4 border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-0 sm:px-2">
+                <div class="mb-6">
+                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-primary block mb-1">Dalam Persiapan Rilis</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-dark-slate">Ekosistem Pembuatan Animasi AI dari Gemini &amp; Agent Skills</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+                        Komponen inti dari folder produksi konten yang akan tersedia dalam bentuk paket skill, kode engine, dan panduan sistematis.
+                    </p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">
+                        <div class="text-xs font-extrabold text-primary">1. 9 Agentic SKILL.md Playbooks</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Aturan pacing shot 1,2–2,8 detik, Hukum Show-Every-Noun, Cold-Open Hook, dan guardrail anti-bug spasial.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">
+                        <div class="text-xs font-extrabold text-indigo-700">2. Engine 3D Three.js &amp; Rig</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Sistem rig karakter 3D prosedural, Comic-Ink Stroke, X-Ray Cutaway fisika, dan kontrol kamera sinematik via kode.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">
+                        <div class="text-xs font-extrabold text-emerald-700">3. Canvas 2.5D Diorama &amp; POV</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Render ilustrasi 2.5D tematik (panggung desa, meja malam taktil, match-cut samudra) tanpa frame-by-frame manual.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">
+                        <div class="text-xs font-extrabold text-rose-700">4. Auto-Sync VO &amp; Micro-SFX</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Penyelarasan timing kata offline berbasis faster-whisper, compaction jeda hening, dan Contact Sheet QA 16-frame.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <Footer />
+</Layout>

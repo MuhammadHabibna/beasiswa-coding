@@ -1,0 +1,185 @@
+---
+import { pijak2027, aicamp2026 } from '../data/programs';
+---
+
+<section class="bg-white py-14 sm:py-16 px-4 border-b border-slate-200/90">
+  <div class="max-w-7xl mx-auto px-0 sm:px-2">
+    
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 reveal-on-scroll">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-primary block mb-1.5">Pusat Panduan &amp; FAQ Cepat</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-dark-slate tracking-tight">
+          Ringkasan Syarat, Kurikulum &amp; Alur Seleksi
+        </h2>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-md">
+        Periksa poin kunci tiap beasiswa secara cepat, atau buka halaman panduan lengkap untuk detail kurikulum per modul dan timeline resmi.
+      </p>
+    </div>
+
+    <!-- Bento Grid: Left (Interactive Switcher) + Right (Dedicated Page Launchers) -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start reveal-on-scroll">
+      
+      <!-- Left 7 cols: Compact Interactive Handbook Switcher -->
+      <div class="lg:col-span-7 bg-[#F8FAFC] rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs">
+        <div class="flex overflow-x-auto no-scrollbar border-b border-slate-200 bg-white px-2 pt-2 gap-1">
+          <button type="button" data-qhub-tab="pijak" class="qhub-tab-btn px-4 py-2.5 text-xs font-extrabold border-b-2 border-primary text-primary shrink-0 cursor-pointer">
+            Alur Pijak 2027
+          </button>
+          <button type="button" data-qhub-tab="aicamp" class="qhub-tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-dark-slate shrink-0 cursor-pointer">
+            Alur AI Camp DBS
+          </button>
+          <button type="button" data-qhub-tab="specs" class="qhub-tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-dark-slate shrink-0 cursor-pointer">
+            Syarat &amp; Perangkat
+          </button>
+          <button type="button" data-qhub-tab="faq" class="qhub-tab-btn px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-dark-slate shrink-0 cursor-pointer">
+            FAQ Inti
+          </button>
+        </div>
+
+        <!-- Tab Content: Pijak -->
+        <div id="qhub-panel-pijak" class="qhub-panel p-5 sm:p-6 space-y-4">
+          <div class="grid sm:grid-cols-2 gap-3">
+            {pijak2027.selectionSteps.map((s) => (
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200/90">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="w-5 h-5 rounded-md bg-blue-50 text-primary font-extrabold text-[11px] flex items-center justify-center">{s.step}</span>
+                  <h3 class="text-xs font-extrabold text-dark-slate">{s.title}</h3>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">{s.description}</p>
+              </div>
+            ))}
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 text-xs">
+            <span class="font-semibold text-slate-600">Deadline Administrasi: <strong class="text-dark-slate">{pijak2027.deadline}</strong></span>
+            <a href="/pijak-2027" class="font-bold text-primary hover:underline">Buka Halaman Panduan Pijak</a>
+          </div>
+        </div>
+
+        <!-- Tab Content: AI Camp DBS -->
+        <div id="qhub-panel-aicamp" class="qhub-panel p-5 sm:p-6 space-y-4 hidden">
+          <div class="space-y-2.5">
+            {aicamp2026.tiers.map((tier) => (
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200/90">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <h3 class="text-xs font-extrabold text-dark-slate">{tier.name}</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{tier.target}</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">{tier.summary}</p>
+              </div>
+            ))}
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 text-xs">
+            <span class="font-semibold text-slate-600">Platform Misi: <strong class="text-dark-slate">Bitt by Dicoding</strong></span>
+            <a href="/ai-camp-2026" class="font-bold text-primary hover:underline">Buka Halaman Panduan AI Camp</a>
+          </div>
+        </div>
+
+        <!-- Tab Content: Syarat & Perangkat -->
+        <div id="qhub-panel-specs" class="qhub-panel p-5 sm:p-6 space-y-4 hidden">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200/90">
+              <h3 class="text-xs font-extrabold text-dark-slate mb-2">Kriteria Umum</h3>
+              <ul class="space-y-1.5 text-[11px] text-slate-600">
+                {pijak2027.requirements.general.map((g) => (
+                  <li class="flex items-start gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0"></span>
+                    <span>{g}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200/90">
+              <h3 class="text-xs font-extrabold text-dark-slate mb-2">Spesifikasi Laptop / PC</h3>
+              <ul class="space-y-1.5 text-[11px] text-slate-600">
+                {pijak2027.requirements.device.slice(0, 4).map((d) => (
+                  <li class="flex items-start gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0"></span>
+                    <span>{d}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Content: FAQ Inti -->
+        <div id="qhub-panel-faq" class="qhub-panel p-5 sm:p-6 space-y-2.5 hidden">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200/90">
+            <h3 class="text-xs font-extrabold text-dark-slate mb-1">Mengapa pendaftaran bisa dianggap tidak valid meski sudah isi formulir?</h3>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Di Pijak 2027 Anda wajib menyelesaikan minimal 1 course di IBM SkillsBuild. Di AI Camp DBS Anda wajib menyelesaikan Misi 1 di Bitt by Dicoding (1 Financial Literacy + 1 Inspirational).
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200/90">
+            <h3 class="text-xs font-extrabold text-dark-slate mb-1">Apakah kedua beasiswa ini gratis dan terbuka untuk non-IT?</h3>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Ya, 100% gratis online untuk WNI. Tersedia jalur fondasi mandiri hingga Beasiswa Intensif khusus siswa SMK dan mahasiswa aktif semua jurusan terkait.
+            </p>
+          </div>
+          <div class="text-right pt-1">
+            <a href="/pijak-2027#faq" class="text-xs font-bold text-primary hover:underline">Lihat Semua 10+ Pertanyaan</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 5 cols: Dedicated Multi-Page Launchers -->
+      <div class="lg:col-span-5 space-y-3.5">
+        <a href="/pijak-2027" class="block p-5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 transition-colors border border-slate-800 group">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">Halaman Khusus</span>
+            <span class="text-xs font-bold text-slate-400 group-hover:text-white group-hover:translate-x-0.5 transition-all">Buka Panduan</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-white mb-1">Panduan Lengkap Pijak 2027</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Bedah kurikulum Beasiswa Pemula, Intensif Vokasi, dan Progresif, timeline seleksi, serta hadiah Pathfinder MacBook &amp; Twibbon.
+          </p>
+        </a>
+
+        <a href="/ai-camp-2026" class="block p-5 rounded-2xl bg-white hover:bg-slate-50 transition-colors border border-slate-200 hover:border-blue-300 group shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Halaman Khusus</span>
+            <span class="text-xs font-bold text-slate-500 group-hover:text-primary group-hover:translate-x-0.5 transition-all">Buka Panduan</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-dark-slate mb-1">Panduan Lengkap AI Camp DBS 2026</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Rincian jalur AI Engineer &amp; Data Scientist, panduan Misi 1 &amp; Misi 2 Bitt by Dicoding, konversi hingga 20 SKS, dan DBS AI Hackathon.
+          </p>
+        </a>
+
+        <a href="/katalog" class="block p-5 rounded-2xl bg-white hover:bg-slate-50 transition-colors border border-slate-200 hover:border-indigo-300 group shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Storefront Menu</span>
+            <span class="text-xs font-bold text-slate-500 group-hover:text-indigo-700 group-hover:translate-x-0.5 transition-all">Buka Katalog</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-dark-slate mb-1">Katalog Menu Produk &amp; Skills AI</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Tampilan marketplace dengan filter lengkap: paket cara membuat animasi AI Gemini/Claude, source code web, dataset NLP, dan modul belajar.
+          </p>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  const qBtns = document.querySelectorAll('.qhub-tab-btn');
+  const qPanels = document.querySelectorAll('.qhub-panel');
+
+  qBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-qhub-tab');
+      qBtns.forEach((b) => {
+        b.classList.remove('border-primary', 'text-primary', 'font-extrabold');
+        b.classList.add('border-transparent', 'text-slate-500', 'font-semibold');
+      });
+      btn.classList.add('border-primary', 'text-primary', 'font-extrabold');
+      btn.classList.remove('border-transparent', 'text-slate-500', 'font-semibold');
+
+      qPanels.forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`qhub-panel-${key}`)?.classList.remove('hidden');
+    });
+  });
+</script>

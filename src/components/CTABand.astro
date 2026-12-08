@@ -1,38 +1,32 @@
 ---
-import { pijak2027 } from '../data/programs';
+import { pijak2027, aicamp2026 } from '../data/programs';
+import { lynkStoreInfo } from '../data/digitalProducts';
 ---
-<section class="bg-gradient-to-b from-[#101828] via-[#161f30] to-[#0c111d] py-20 px-4 text-center relative overflow-hidden text-white border-b border-slate-800">
-    <div class="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:24px_24px] opacity-20 pointer-events-none z-0"></div>
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[350px] bg-blue-500/15 blur-3xl rounded-full pointer-events-none z-0 animate-blob"></div>
-
-    <div class="relative z-10 max-w-3xl mx-auto px-4 reveal-on-scroll">
-        
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white border border-white/15 mb-6">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Program Terbuka: Kuota 60.000 Talenta Digital
-        </div>
-
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-5 tracking-tight leading-tight">
-            Ambil Langkah Pertama di Beasiswa Coding Indonesia
-        </h2>
-
-        <p class="text-slate-300 mb-9 max-w-xl mx-auto text-sm sm:text-base leading-relaxed font-normal">
-            Daftarkan diri Anda pada program beasiswa aktif saat ini: <strong class="text-white font-semibold">Pijak 2027</strong> bersama IBM SkillsBuild dan Dicoding. Kembangkan keahlian teknologi dan kecerdasan buatan secara gratis melalui kurikulum industri resmi.
-        </p>
-        
-        <div class="flex flex-col sm:flex-row justify-center items-center gap-3.5">
-             <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-base px-8 py-3.5 w-full sm:w-auto shadow-lg shadow-blue-500/25">
-                <span>Daftar Beasiswa Pijak 2027 (Gratis)</span>
-                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-            </a>
-
-            <a href="#programs" class="inline-flex items-center justify-center font-bold text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-all duration-200 rounded-xl px-7 py-3.5 text-base w-full sm:w-auto">
-                <span>Lihat Katalog Beasiswa</span>
-            </a>
+<section class="bg-[#0F172A] py-16 px-4 relative overflow-hidden text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-0 sm:px-2 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div class="max-w-2xl space-y-3">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400 block">Siap Memulai Langkah Anda?</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
+                Daftar Beasiswa Gratis Sekarang atau Jelajahi Katalog Aset AI
+            </h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                Registrasi program beasiswa resmi dilakukan langsung melalui Dicoding.com, sementara seluruh aset source code, dataset, dan workflow animasi AI tersedia melalui storefront habib.creations di Lynk.id.
+            </p>
         </div>
         
-        <p class="mt-7 text-xs font-medium text-slate-400">
-            Seluruh pendaftaran resmi dan verifikasi akun dilakukan aman melalui Dicoding.com.
-        </p>
+        <div class="flex flex-wrap items-center gap-3 shrink-0 w-full lg:w-auto">
+             <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-xs sm:text-sm px-5 py-3.5 flex-1 sm:flex-none">
+                <span>Daftar Pijak 2027</span>
+                <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </a>
+
+            <a href={aicamp2026.ctaLink} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center font-bold text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-all duration-200 rounded-xl px-5 py-3.5 text-xs sm:text-sm flex-1 sm:flex-none">
+                <span>Daftar AI Camp DBS</span>
+            </a>
+
+            <a href={lynkStoreInfo.storeUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center font-bold text-slate-900 bg-amber-300 hover:bg-amber-200 transition-all duration-200 rounded-xl px-5 py-3.5 text-xs sm:text-sm w-full sm:w-auto">
+                <span>Buka Lynk.id</span>
+            </a>
+        </div>
     </div>
 </section>

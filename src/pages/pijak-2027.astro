@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import AboutProgram from '../components/AboutProgram.astro';
+import Benefits from '../components/Benefits.astro';
+import LearningPaths from '../components/LearningPaths.astro';
+import Requirements from '../components/Requirements.astro';
+import Timeline from '../components/Timeline.astro';
+import SelectionProcess from '../components/SelectionProcess.astro';
+import Gamification from '../components/Gamification.astro';
+import FAQ from '../components/FAQ.astro';
+import CTABand from '../components/CTABand.astro';
+import Footer from '../components/Footer.astro';
+import { pijak2027 } from '../data/programs';
+---
+
+<Layout 
+    title="Panduan Lengkap Beasiswa Pijak 2027 (IBM SkillsBuild x Dicoding) | Beacode Hub"
+    description="Informasi lengkap kurikulum, syarat wajib IBM SkillsBuild, tahapan seleksi, jadwal, dan challenge hadiah Beasiswa Pijak 2027 bersama Dicoding."
+>
+    <Navbar />
+    <main class="pt-16">
+        <!-- Dedicated Program Breadcrumb Subheader -->
+        <section class="bg-[#0F172A] text-white py-12 sm:py-16 px-4 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-0 sm:px-2">
+                <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold mb-4">
+                    <a href="/" class="hover:text-white transition-colors">Beranda</a>
+                    <span>/</span>
+                    <a href="/#programs" class="hover:text-white transition-colors">Beasiswa</a>
+                    <span>/</span>
+                    <span class="text-sky-400">Pijak 2027</span>
+                </div>
+
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl space-y-2.5">
+                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Pendaftaran Terbuka • Kuota 60.000 Peserta
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                            Beasiswa Pijak 2027 (IBM SkillsBuild x Dicoding)
+                        </h1>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Panduan terperinci mengenai syarat wajib penyelesaian minimal 1 course di IBM SkillsBuild, jalur Beasiswa Pemula, Intensif Vokasi, Progresif, dan jadwal seleksi hingga 2027.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary px-6 py-3.5 text-sm font-bold shadow-md">
+                            Daftar Resmi Pijak 2027
+                        </a>
+                        <a href="#path" class="inline-flex items-center justify-center px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold transition-colors">
+                            Lihat Kurikulum
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <AboutProgram />
+        <Benefits />
+        <LearningPaths />
+        <Requirements />
+        <Timeline />
+        <SelectionProcess />
+        <Gamification />
+        <FAQ />
+        <CTABand />
+    </main>
+    <Footer />
+</Layout>
