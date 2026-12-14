@@ -4,7 +4,7 @@ import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
 import { createSupabaseAdminClient } from '../../../lib/supabase';
 import { userHasPackAccess } from '../../../lib/catalog';
-import { renderSafeMarkdown } from '../../../lib/security';
+import { renderSafeMarkdown } from '../../../lib/markdown';
 
 const user = Astro.locals.user!;
 const isAdmin = Astro.locals.isAdmin;

@@ -4,9 +4,11 @@ import crypto from 'node:crypto';
 import type { AstroCookies } from 'astro';
 
 export function getEnv(key: string, fallback = ''): string {
-  const fromMeta = (import.meta.env as Record<string, string | undefined>)[key];
   const fromProc = typeof process !== 'undefined' ? process.env[key] : undefined;
-  return fromMeta || fromProc || fallback;
+  if (fromProc !== undefined && fromProc !== '') return fromProc;
+  const fromMeta = (import.meta.env as Record<string, string | undefined>)[key];
+  if (fromMeta !== undefined && fromMeta !== '') return fromMeta;
+  return fallback;
 }
 
 export function getSupabaseUrl(): string {

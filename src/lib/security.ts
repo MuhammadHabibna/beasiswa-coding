@@ -1,6 +1,4 @@
 import crypto from 'node:crypto';
-import { marked } from 'marked';
-import sanitizeHtml from 'sanitize-html';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getEnv } from './supabase';
 
@@ -163,32 +161,6 @@ export async function checkRateLimit(
     currentHits: Number(row.current_hits) || 0,
     retryAfter: Number(row.retry_after_seconds) || 0,
   };
-}
-
-export async function renderSafeMarkdown(markdown: string): Promise<string> {
-  const rawHtml = await marked.parse(markdown || '');
-  return sanitizeHtml(rawHtml, {
-    allowedTags: [
-      'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-      'p', 'br', 'hr', 'blockquote',
-      'ul', 'ol', 'li',
-      'strong', 'b', 'em', 'i', 'code', 'pre', 'span',
-      'table', 'thead', 'tbody', 'tr', 'th', 'td',
-      'a',
-    ],
-    allowedAttributes: {
-      a: ['href', 'title', 'target', 'rel'],
-      code: ['class'],
-      pre: ['class'],
-      th: ['align'],
-      td: ['align'],
-    },
-    allowedSchemes: ['http', 'https', 'mailto'],
-    disallowedTagsMode: 'discard',
-    transformTags: {
-      a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer', target: '_blank' }, true),
-    },
-  });
 }
 
 export function applySecurityHeaders(response: Response, request: Request): void {

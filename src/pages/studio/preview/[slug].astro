@@ -3,7 +3,7 @@ import Layout from '../../../layouts/Layout.astro';
 import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
 import { createSupabaseAdminClient } from '../../../lib/supabase';
-import { renderSafeMarkdown } from '../../../lib/security';
+import { renderSafeMarkdown } from '../../../lib/markdown';
 
 const slug = Astro.params.slug || '';
 const admin = createSupabaseAdminClient();

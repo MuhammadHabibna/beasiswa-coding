@@ -1,0 +1,157 @@
+import { marked } from 'marked';
+import { Parser } from 'htmlparser2';
+
+const ALLOWED_TAGS = new Set([
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'p', 'br', 'hr', 'blockquote',
+  'ul', 'ol', 'li',
+  'strong', 'b', 'em', 'i', 'code', 'pre', 'span',
+  'table', 'thead', 'tbody', 'tr', 'th', 'td',
+  'a',
+]);
+
+const VOID_TAGS = new Set(['br', 'hr']);
+
+// Non-void container tags whose entire inner text/markup must be discarded
+const DROP_CONTENT_TAGS = new Set([
+  'script', 'style', 'iframe', 'object', 'svg', 'math',
+  'template', 'textarea', 'noscript', 'title', 'xmp', 'head',
+]);
+
+function escapeHtmlText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function sanitizeHref(raw: string): string | null {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return null;
+  // Strip control characters & whitespace when checking URL scheme so obfuscated
+  // payloads like "java\tscript:" or "\x01javascript:" are rejected.
+  const schemeProbe = trimmed.replace(/[\u0000-\u0020\u007F]+/g, '').toLowerCase();
+  if (
+    schemeProbe.startsWith('https://') ||
+    schemeProbe.startsWith('http://') ||
+    schemeProbe.startsWith('mailto:')
+  ) {
+    return trimmed;
+  }
+  if (
+    (trimmed.startsWith('/') && !trimmed.startsWith('//')) ||
+    trimmed.startsWith('#')
+  ) {
+    return trimmed;
+  }
+  return null;
+}
+
+export function sanitizeHtmlStrict(dirtyHtml: string): string {
+  const chunks: string[] = [];
+  const dropStack: string[] = [];
+  const openAllowedStack: string[] = [];
+
+  const parser = new Parser(
+    {
+      onopentag(rawName, attribs) {
+        const tag = rawName.toLowerCase();
+
+        if (DROP_CONTENT_TAGS.has(tag)) {
+          dropStack.push(tag);
+          return;
+        }
+        if (dropStack.length > 0) return;
+
+        if (!ALLOWED_TAGS.has(tag)) return;
+
+        const safeAttrs: string[] = [];
+
+        if (tag === 'a') {
+          const safeHref = sanitizeHref(attribs.href || '');
+          if (safeHref) {
+            safeAttrs.push(`href="${escapeHtmlAttr(safeHref)}"`);
+          }
+          if (attribs.title) {
+            safeAttrs.push(`title="${escapeHtmlAttr(attribs.title)}"`);
+          }
+          safeAttrs.push('rel="noopener noreferrer"');
+          safeAttrs.push('target="_blank"');
+        } else if (tag === 'code' || tag === 'pre') {
+          const cls = (attribs.class || '').trim();
+          if (cls && /^[a-zA-Z0-9_-]+(\s+[a-zA-Z0-9_-]+)*$/.test(cls)) {
+            safeAttrs.push(`class="${escapeHtmlAttr(cls)}"`);
+          }
+        } else if (tag === 'th' || tag === 'td') {
+          const align = (attribs.align || '').trim().toLowerCase();
+          if (align === 'left' || align === 'center' || align === 'right') {
+            safeAttrs.push(`align="${align}"`);
+          }
+        }
+
+        const attrStr = safeAttrs.length > 0 ? ' ' + safeAttrs.join(' ') : '';
+        chunks.push(`<${tag}${attrStr}>`);
+
+        if (!VOID_TAGS.has(tag)) {
+          openAllowedStack.push(tag);
+        }
+      },
+
+      ontext(text) {
+        if (dropStack.length > 0) return;
+        chunks.push(escapeHtmlText(text));
+      },
+
+      onclosetag(rawName) {
+        const tag = rawName.toLowerCase();
+
+        if (dropStack.length > 0) {
+          const idx = dropStack.lastIndexOf(tag);
+          if (idx !== -1) {
+            dropStack.length = idx;
+          }
+          return;
+        }
+
+        if (VOID_TAGS.has(tag) || !ALLOWED_TAGS.has(tag)) return;
+
+        const idx = openAllowedStack.lastIndexOf(tag);
+        if (idx !== -1) {
+          while (openAllowedStack.length > idx) {
+            const popped = openAllowedStack.pop()!;
+            chunks.push(`</${popped}>`);
+          }
+        }
+      },
+    },
+    {
+      decodeEntities: true,
+      lowerCaseTags: true,
+      lowerCaseAttributeNames: true,
+    }
+  );
+
+  parser.write(dirtyHtml || '');
+  parser.end();
+
+  while (openAllowedStack.length > 0) {
+    const popped = openAllowedStack.pop()!;
+    chunks.push(`</${popped}>`);
+  }
+
+  return chunks.join('');
+}
+
+export async function renderSafeMarkdown(markdown: string): Promise<string> {
+  const rawHtml = await marked.parse(markdown || '');
+  return sanitizeHtmlStrict(rawHtml);
+}
