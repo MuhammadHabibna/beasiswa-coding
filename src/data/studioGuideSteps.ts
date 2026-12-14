@@ -380,3 +380,48 @@ export const COMMON_ERRORS = [
     fix: 'Buka sesi baru, lalu suruh AI membaca ulang gaya.md, karakter.md, dan file SKILL.md di folder proyek.',
   },
 ];
+
+export const LINTAS_ACCOUNTS_MAP: Record<string, string[]> = {
+  'lintas-multiscene-sfx-hook': ['Nalar Lab', 'Nalar Rasa', 'Ruang Tadabbur', 'Nalar Berita'],
+  'lintas-absurd-micro-shorts': ['Nalar Lab', 'Nalar Berita', 'Ruang Tadabbur', 'Coba Bikin', 'Gang Senja'],
+  'lintas-mode-taktil-kaca-chibi': ['Ruang Tadabbur', 'Nalar Rasa'],
+};
+
+export interface Style25Item {
+  num: string;
+  name: string;
+  category: '3D & Miniatur' | '2D & Ilustrasi' | 'Retro & Unik' | 'Edukasi & Teknis';
+  bestFor: string;
+  gradient: string;
+  status: 'ongoing' | 'ready';
+  skillSlug?: string;
+  youtubeId?: string;
+}
+
+export const ANIMATION_25_STYLES: Style25Item[] = [
+  { num: '01', name: 'Anime Garis Tegas', category: '2D & Ilustrasi', bestFor: 'Aksi cepat, komedi ekspresif, cerita anak muda', gradient: 'from-amber-500 via-orange-500 to-rose-600', status: 'ongoing' },
+  { num: '02', name: 'Kartun 3D Sinematik', category: '3D & Miniatur', bestFor: 'Serial karakter, drama sehari-hari, edukasi populer', gradient: 'from-orange-500 via-amber-600 to-stone-900', status: 'ongoing' },
+  { num: '03', name: 'Lukis Pedesaan Hangat', category: '2D & Ilustrasi', bestFor: 'Cerita tenang, kisah hikmah, nostalgia kampung', gradient: 'from-sky-400 via-emerald-500 to-lime-700', status: 'ongoing' },
+  { num: '04', name: 'Dunia Blok Voxel', category: '3D & Miniatur', bestFor: 'Eksperimen gaming, simulasi dunia, storytelling unik', gradient: 'from-emerald-500 via-green-600 to-teal-900', status: 'ongoing' },
+  { num: '05', name: 'Stop-Motion Clay', category: '3D & Miniatur', bestFor: 'Fakta unik, tutorial santai, nuansa kerajinan tangan', gradient: 'from-amber-400 via-orange-500 to-amber-900', status: 'ongoing' },
+  { num: '06', name: 'Komik Pop-Art 2D', category: '2D & Ilustrasi', bestFor: 'Berita viral, sindiran ringan, punchline cepat', gradient: 'from-yellow-400 via-red-500 to-pink-700', status: 'ongoing' },
+  { num: '07', name: 'Pixel Art Retro', category: 'Retro & Unik', bestFor: 'Sejarah teknologi, trivia game, konten nostalgia', gradient: 'from-indigo-500 via-blue-600 to-slate-900', status: 'ongoing' },
+  { num: '08', name: 'Diorama Miniatur', category: '3D & Miniatur', bestFor: 'Simulasi ekonomi, kota kecil, penjelasan sistem', gradient: 'from-teal-500 via-cyan-600 to-slate-900', status: 'ongoing' },
+  { num: '09', name: 'Kertas Lipat Origami', category: '2D & Ilustrasi', bestFor: 'Cerita anak, dongeng modern, filosofi sederhana', gradient: 'from-rose-400 via-orange-400 to-amber-700', status: 'ongoing' },
+  { num: '10', name: 'Sketsa Papan Tulis', category: 'Edukasi & Teknis', bestFor: 'Penjelasan materi cepat, ringkasan buku, bisnis', gradient: 'from-slate-600 via-slate-700 to-slate-950', status: 'ongoing' },
+  { num: '11', name: 'Neon Cyberpunk', category: 'Retro & Unik', bestFor: 'Masa depan AI, isu keamanan siber, sci-fi singkat', gradient: 'from-fuchsia-600 via-purple-700 to-slate-950', status: 'ongoing' },
+  { num: '12', name: 'Siluet Wayang Modern', category: '2D & Ilustrasi', bestFor: 'Cerita rakyat, sejarah Nusantara, kisah reflektif', gradient: 'from-amber-600 via-yellow-800 to-stone-950', status: 'ongoing' },
+  { num: '13', name: 'Cat Air Lembut', category: '2D & Ilustrasi', bestFor: 'Refleksi perasaan, puisi visual, cerita keluarga', gradient: 'from-sky-400 via-indigo-400 to-rose-400', status: 'ongoing' },
+  { num: '14', name: 'Low-Poly Minimalis', category: '3D & Miniatur', bestFor: 'Upload rutin harian, render sangat cepat di laptop', gradient: 'from-blue-500 via-indigo-600 to-slate-900', status: 'ongoing' },
+  { num: '15', name: 'Motion Graphic Datar', category: 'Edukasi & Teknis', bestFor: 'Data statistik, tips finansial, perbandingan fakta', gradient: 'from-blue-600 via-sky-500 to-cyan-700', status: 'ongoing' },
+  { num: '16', name: 'Stickman Ekspresif', category: '2D & Ilustrasi', bestFor: 'Curhat harian, mindset tenang, produksi super ringan', gradient: 'from-slate-700 via-zinc-800 to-neutral-950', status: 'ongoing' },
+  { num: '17', name: 'Tipografi Huruf Kaca', category: 'Edukasi & Teknis', bestFor: 'Kutipan berkelas, tadabbur, visual modern bersih', gradient: 'from-cyan-500 via-blue-700 to-slate-950', status: 'ongoing' },
+  { num: '18', name: 'Chibi 3D Menggemaskan', category: '3D & Miniatur', bestFor: 'Drama ringan, parodi keseharian, edukasi santai', gradient: 'from-pink-500 via-rose-500 to-purple-800', status: 'ongoing' },
+  { num: '19', name: 'Noir Hitam Putih', category: 'Retro & Unik', bestFor: 'Misteri detektif, kronologi kasus, cerita tegang', gradient: 'from-zinc-600 via-neutral-800 to-black', status: 'ongoing' },
+  { num: '20', name: 'Retro TV VHS 90-an', category: 'Retro & Unik', bestFor: 'Arsip sejarah, kisah lama, misteri urban legend', gradient: 'from-violet-600 via-indigo-800 to-slate-950', status: 'ongoing' },
+  { num: '21', name: 'X-Ray Belah Benda 3D', category: 'Edukasi & Teknis', bestFor: 'Cara kerja mesin, sains kasat mata, what-if absurd', gradient: 'from-cyan-400 via-teal-600 to-slate-950', status: 'ongoing' },
+  { num: '22', name: 'Isometrik Kota Mini', category: '3D & Miniatur', bestFor: 'Alur bisnis, logistik, simulasi kehidupan kota', gradient: 'from-indigo-500 via-sky-600 to-emerald-700', status: 'ongoing' },
+  { num: '23', name: 'Buku Pop-Up 3D', category: '3D & Miniatur', bestFor: 'Dongeng interaktif, sejarah dunia, profil tokoh', gradient: 'from-amber-500 via-orange-600 to-red-800', status: 'ongoing' },
+  { num: '24', name: 'Atmosfer Malam 2.5D', category: '2D & Ilustrasi', bestFor: 'Cerita mistis kampung, horor hangat, cerita senja', gradient: 'from-red-700 via-rose-900 to-slate-950', status: 'ongoing' },
+  { num: '25', name: 'Terminal Kode ASCII', category: 'Retro & Unik', bestFor: 'Konten pemrograman, teknologi developer, gaya hacker', gradient: 'from-emerald-600 via-green-900 to-black', status: 'ongoing' },
+];
