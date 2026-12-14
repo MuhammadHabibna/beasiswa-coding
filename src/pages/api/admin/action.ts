@@ -6,7 +6,7 @@ import {
   generateStrongPassword,
   writeAdminAuditLog,
 } from '../../../lib/security';
-import { extractYouTubeId, parseYouTubeUrls } from '../../../lib/catalog';
+import { extractYouTubeId, parseYouTubeUrls, invalidateCatalogCache } from '../../../lib/catalog';
 
 function jsonRes(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -413,6 +413,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .eq('slug', slug);
     if (error) return jsonRes({ error: error.message }, 400);
+    invalidateCatalogCache();
 
     await writeAdminAuditLog(admin, {
       adminUserId: locals.user.id,
@@ -450,6 +451,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .eq('id', id);
     if (error) return jsonRes({ error: error.message }, 400);
+    invalidateCatalogCache();
 
     if (postChangelog && changelogNote) {
       await admin.from('skill_changelogs').insert({
@@ -487,6 +489,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .eq('id', id);
     if (error) return jsonRes({ error: error.message }, 400);
+    invalidateCatalogCache();
 
     await writeAdminAuditLog(admin, {
       adminUserId: locals.user.id,
@@ -513,6 +516,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .eq('id', id);
     if (error) return jsonRes({ error: error.message }, 400);
+    invalidateCatalogCache();
 
     await writeAdminAuditLog(admin, {
       adminUserId: locals.user.id,

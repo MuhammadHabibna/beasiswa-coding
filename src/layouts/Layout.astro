@@ -40,6 +40,11 @@ const {
   </head>
   <body class="bg-[#07080C] text-[#F4F4F2] font-sans selection:bg-ember/30 selection:text-white pb-20 md:pb-0">
     <div id="scroll-progress"></div>
+    <div id="bc-nav-loader" aria-hidden="true"></div>
+    <div id="bc-nav-pill" role="status" aria-live="polite">
+      <span class="bc-spin-ring" aria-hidden="true"></span>
+      <span>Memuat...</span>
+    </div>
 
     <slot />
 
@@ -445,6 +450,88 @@ const {
         toggleBtn.querySelector('.pw-eye-open')?.classList.toggle('hidden', willShow);
         toggleBtn.querySelector('.pw-eye-closed')?.classList.toggle('hidden', !willShow);
       });
+
+      // Lightweight GPU-composited Navigation & Action Loader (zero lag)
+      const navLoader = document.getElementById('bc-nav-loader');
+      const navPill = document.getElementById('bc-nav-pill');
+      let loaderTrickle: number | null = null;
+      let pillTimer: number | null = null;
+      let loaderProgress = 0;
+
+      function startLoader() {
+        if (!navLoader) return;
+        if (loaderTrickle) clearInterval(loaderTrickle);
+        if (pillTimer) clearTimeout(pillTimer);
+        loaderProgress = 0.24;
+        navLoader.classList.add('is-active');
+        navLoader.style.transform = `scaleX(${loaderProgress})`;
+
+        loaderTrickle = window.setInterval(() => {
+          loaderProgress = Math.min(0.88, loaderProgress + (0.9 - loaderProgress) * 0.16);
+          navLoader.style.transform = `scaleX(${loaderProgress})`;
+        }, 220);
+
+        // Only reveal the corner pill if loading takes > 240ms so instant loads never flicker
+        pillTimer = window.setTimeout(() => {
+          navPill?.classList.add('is-visible');
+        }, 240);
+      }
+
+      function stopLoader() {
+        if (loaderTrickle) {
+          clearInterval(loaderTrickle);
+          loaderTrickle = null;
+        }
+        if (pillTimer) {
+          clearTimeout(pillTimer);
+          pillTimer = null;
+        }
+        navPill?.classList.remove('is-visible');
+        if (!navLoader || !navLoader.classList.contains('is-active')) return;
+        navLoader.style.transform = 'scaleX(1)';
+        window.setTimeout(() => {
+          navLoader.classList.remove('is-active');
+          window.setTimeout(() => {
+            if (!navLoader.classList.contains('is-active')) {
+              navLoader.style.transform = 'scaleX(0)';
+            }
+          }, 180);
+        }, 120);
+      }
+
+      (window as any).__bcLoadingStart = startLoader;
+      (window as any).__bcLoadingDone = stopLoader;
+
+      // Trigger loader on internal page link clicks
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const anchor = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null;
+        if (!anchor) return;
+        if (anchor.target && anchor.target !== '_self') return;
+        if (anchor.hasAttribute('download')) return;
+        const href = anchor.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+        try {
+          const targetUrl = new URL(anchor.href, window.location.origin);
+          if (targetUrl.origin !== window.location.origin) return;
+          if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
+          startLoader();
+        } catch {
+          // ignore malformed href
+        }
+      });
+
+      // Trigger loader on standard POST/GET form submissions (e.g., logout)
+      document.addEventListener('submit', (e) => {
+        const form = e.target as HTMLFormElement | null;
+        if (!form || e.defaultPrevented) return;
+        if (form.getAttribute('action')) {
+          startLoader();
+        }
+      });
+
+      window.addEventListener('pageshow', stopLoader);
+      window.addEventListener('load', stopLoader);
     </script>
   </body>
 </html>

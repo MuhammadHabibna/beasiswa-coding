@@ -77,17 +77,27 @@ export function createSupabaseServerClient(
   });
 }
 
+let cachedAdminClient: SupabaseClient | null = null;
+let cachedAdminKey = '';
+
 export function createSupabaseAdminClient(): SupabaseClient | null {
   const url = getSupabaseUrl();
   const secretKey = getSupabaseSecretKey();
   if (!url || !secretKey) return null;
 
-  return createClient(url, secretKey, {
+  const cacheKey = `${url}|${secretKey.slice(0, 12)}`;
+  if (cachedAdminClient && cachedAdminKey === cacheKey) {
+    return cachedAdminClient;
+  }
+
+  cachedAdminClient = createClient(url, secretKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
   });
+  cachedAdminKey = cacheKey;
+  return cachedAdminClient;
 }
 
 export function getClientIp(request: Request): string {

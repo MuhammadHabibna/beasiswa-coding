@@ -702,14 +702,19 @@ const profileByEmail = new Map(profiles.map((p) => [(p.email || '').toLowerCase(
 
   <script>
     async function postAdmin(payload: Record<string, any>) {
-      const res = await fetch('/api/admin/action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal memproses permintaan.');
-      return data;
+      (window as any).__bcLoadingStart?.();
+      try {
+        const res = await fetch('/api/admin/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal memproses permintaan.');
+        return data;
+      } finally {
+        (window as any).__bcLoadingDone?.();
+      }
     }
 
     // Safe DOM renderer for credentials output (zero innerHTML / zero DOM-XSS)

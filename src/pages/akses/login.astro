@@ -175,6 +175,7 @@ const waNumber = getContactWhatsApp();
       submitBtn.disabled = true;
       submitBtn.textContent = 'Memproses...';
       msgBox.classList.add('hidden');
+      (window as any).__bcLoadingStart?.();
 
       try {
         const res = await fetch('/api/auth/login', {
@@ -194,10 +195,12 @@ const waNumber = getContactWhatsApp();
           window.location.href = data.redirect;
           return;
         }
+        (window as any).__bcLoadingDone?.();
         msgBox.className = 'p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200';
         msgBox.textContent = data.message || 'Cek email Anda untuk tautan login.';
         msgBox.classList.remove('hidden');
       } catch (err: any) {
+        (window as any).__bcLoadingDone?.();
         msgBox.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-200';
         msgBox.textContent = err.message || 'Terjadi kesalahan.';
         msgBox.classList.remove('hidden');

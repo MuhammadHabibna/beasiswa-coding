@@ -172,17 +172,44 @@ const FALLBACK_STUDIO_PACKS: StudioPackRecord[] = [
   },
 ];
 
+const CATALOG_CACHE_TTL_MS = 60_000;
+const catalogCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+function readCache<T>(key: string): T | null {
+  const hit = catalogCache.get(key);
+  if (!hit) return null;
+  if (Date.now() > hit.expiresAt) {
+    catalogCache.delete(key);
+    return null;
+  }
+  return hit.data as T;
+}
+
+function writeCache<T>(key: string, data: T): T {
+  catalogCache.set(key, { data, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS });
+  return data;
+}
+
+export function invalidateCatalogCache(): void {
+  catalogCache.clear();
+}
+
 export async function getStudioPacks(includeInactive = false): Promise<StudioPackRecord[]> {
+  const cacheKey = `studio_packs:${includeInactive ? 'all' : 'active'}`;
+  const cached = readCache<StudioPackRecord[]>(cacheKey);
+  if (cached) return cached;
+
   const admin = createSupabaseAdminClient();
   if (!admin) return FALLBACK_STUDIO_PACKS;
   let q = admin.from('studio_packs').select('*').order('sort_order', { ascending: true });
   if (!includeInactive) q = q.eq('is_active', true);
   const { data, error } = await q;
   if (error || !data || data.length === 0) return FALLBACK_STUDIO_PACKS;
-  return data.map((row) => ({
+  const mapped = data.map((row) => ({
     ...row,
     highlights: Array.isArray(row.highlights) ? row.highlights : [],
   })) as StudioPackRecord[];
+  return writeCache(cacheKey, mapped);
 }
 
 export async function getStudioPackBySlug(slug: string): Promise<StudioPackRecord | null> {
@@ -191,6 +218,10 @@ export async function getStudioPackBySlug(slug: string): Promise<StudioPackRecor
 }
 
 export async function getPublicSkillMetadata(): Promise<SkillMetaRecord[]> {
+  const cacheKey = 'public_skill_meta';
+  const cached = readCache<SkillMetaRecord[]>(cacheKey);
+  if (cached) return cached;
+
   const admin = createSupabaseAdminClient();
   if (!admin) return [];
   const { data, error } = await admin
@@ -198,10 +229,14 @@ export async function getPublicSkillMetadata(): Promise<SkillMetaRecord[]> {
     .select('id, slug, pack_slug, title, summary, doc_type, version, changelog_note, is_free_preview, sort_order, updated_at')
     .order('sort_order', { ascending: true });
   if (error || !data) return [];
-  return data as SkillMetaRecord[];
+  return writeCache(cacheKey, data as SkillMetaRecord[]);
 }
 
 export async function getSkillChangelogs(limit = 10): Promise<ChangelogRecord[]> {
+  const cacheKey = `skill_changelogs:${limit}`;
+  const cached = readCache<ChangelogRecord[]>(cacheKey);
+  if (cached) return cached;
+
   const admin = createSupabaseAdminClient();
   if (!admin) return [];
   const { data, error } = await admin
@@ -210,20 +245,25 @@ export async function getSkillChangelogs(limit = 10): Promise<ChangelogRecord[]>
     .order('published_at', { ascending: false })
     .limit(limit);
   if (error || !data) return [];
-  return data as ChangelogRecord[];
+  return writeCache(cacheKey, data as ChangelogRecord[]);
 }
 
 export async function getLegacyProducts(includeInactive = false): Promise<LegacyProductRecord[]> {
+  const cacheKey = `legacy_products:${includeInactive ? 'all' : 'active'}`;
+  const cached = readCache<LegacyProductRecord[]>(cacheKey);
+  if (cached) return cached;
+
   const admin = createSupabaseAdminClient();
   if (admin) {
     let q = admin.from('legacy_products').select('*').order('sort_order', { ascending: true });
     if (!includeInactive) q = q.eq('is_active', true);
     const { data, error } = await q;
     if (!error && data && data.length > 0) {
-      return data.map((r) => ({
+      const mapped = data.map((r) => ({
         ...r,
         features: Array.isArray(r.features) ? r.features : [],
       })) as LegacyProductRecord[];
+      return writeCache(cacheKey, mapped);
     }
   }
   return fallbackDigitalProducts
@@ -250,13 +290,17 @@ export async function getLegacyProducts(includeInactive = false): Promise<Legacy
 }
 
 export async function getScholarshipPrograms(includeInactive = false): Promise<ScholarshipRecord[]> {
+  const cacheKey = `scholarships:${includeInactive ? 'all' : 'active'}`;
+  const cached = readCache<ScholarshipRecord[]>(cacheKey);
+  if (cached) return cached;
+
   const admin = createSupabaseAdminClient();
   if (admin) {
     let q = admin.from('scholarship_programs').select('*').order('sort_order', { ascending: true });
     if (!includeInactive) q = q.eq('is_active', true);
     const { data, error } = await q;
     if (!error && data && data.length > 0) {
-      return data as ScholarshipRecord[];
+      return writeCache(cacheKey, data as ScholarshipRecord[]);
     }
   }
   return [

@@ -108,11 +108,35 @@ export const onRequest = defineMiddleware(async (context, next) => {
         const admin = createSupabaseAdminClient();
 
         if (admin) {
-          const { data: prof } = await admin
-            .from('profiles')
-            .select('is_admin, max_devices, is_suspended, must_change_password')
-            .eq('id', user.id)
-            .maybeSingle();
+          const isMemberArea =
+            path === '/akses' ||
+            path.startsWith('/akses/doc') ||
+            path.startsWith('/api/access');
+
+          // Fetch profile, entitlements, and (if needed) devices in ONE parallel roundtrip
+          const [profRes, entRes, devRes] = await Promise.all([
+            admin
+              .from('profiles')
+              .select('is_admin, max_devices, is_suspended, must_change_password')
+              .eq('id', user.id)
+              .maybeSingle(),
+            admin
+              .from('entitlements')
+              .select('scope, user_id')
+              .eq('is_active', true)
+              .is('revoked_at', null)
+              .or(`user_id.eq.${user.id},email.ilike.${emailLower}`),
+            isMemberArea
+              ? admin
+                  .from('user_devices')
+                  .select('*')
+                  .eq('user_id', user.id)
+                  .order('last_seen_at', { ascending: false })
+              : Promise.resolve({ data: null }),
+          ]);
+
+          const prof = profRes.data;
+          const entRows = entRes.data;
 
           // Strict DB-backed admin flag ONLY (no loose email-string bypass!)
           const isAdmin = Boolean(prof?.is_admin);
@@ -138,14 +162,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
             );
           }
 
-          // Load active entitlements
-          const { data: entRows } = await admin
-            .from('entitlements')
-            .select('scope, user_id')
-            .eq('is_active', true)
-            .is('revoked_at', null)
-            .or(`user_id.eq.${user.id},email.ilike.${emailLower}`);
-
           if (entRows && entRows.length > 0) {
             locals.entitlements = Array.from(new Set(entRows.map((e) => e.scope)));
             if (entRows.some((e) => !e.user_id)) {
@@ -158,12 +174,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
           }
 
           // Signed-Cookie Device Limit + Salted IP Hash Guard on Member Area
-          if (
-            !isAdmin &&
-            (path === '/akses' ||
-              path.startsWith('/akses/doc') ||
-              path.startsWith('/api/access'))
-          ) {
+          if (!isAdmin && isMemberArea) {
             const cookieVal = cookies.get(DEVICE_COOKIE)?.value;
             let rawDeviceToken = verifySignedDeviceCookie(cookieVal);
             if (!rawDeviceToken) {
@@ -183,13 +194,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
             const ua = request.headers.get('user-agent') || '';
             const maxDevices = prof?.max_devices ?? 2;
 
-            const { data: existingDevices } = await admin
-              .from('user_devices')
-              .select('*')
-              .eq('user_id', user.id)
-              .order('last_seen_at', { ascending: false });
-
-            const allDevices = existingDevices || [];
+            const allDevices = devRes.data || [];
             const current = allDevices.find((d) => d.device_hash === deviceHash);
 
             if (current) {
@@ -202,26 +207,36 @@ export const onRequest = defineMiddleware(async (context, next) => {
                   current.last_ip_hash &&
                   current.last_ip_hash !== locals.clientIpHash &&
                   locals.clientIp !== 'unknown';
-                await admin
-                  .from('user_devices')
-                  .update({
-                    last_seen_at: new Date().toISOString(),
-                    last_ip: locals.clientIpMasked,
-                    last_ip_hash: locals.clientIpHash,
-                    user_agent: ua.slice(0, 300),
-                  })
-                  .eq('id', current.id);
-                if (ipChanged) {
-                  await admin.from('access_logs').insert({
-                    user_id: user.id,
-                    email: emailLower,
-                    action: 'ip_change_detected',
-                    resource_slug: path,
-                    ip_address: locals.clientIpMasked,
-                    ip_hash: locals.clientIpHash,
-                    device_hash: deviceHash,
-                    user_agent: ua.slice(0, 300),
-                  });
+                const lastSeenMs = current.last_seen_at ? Date.parse(current.last_seen_at) : 0;
+                const shouldTouchLastSeen = ipChanged || Date.now() - lastSeenMs > 120_000;
+
+                if (shouldTouchLastSeen) {
+                  const ops: PromiseLike<unknown>[] = [
+                    admin
+                      .from('user_devices')
+                      .update({
+                        last_seen_at: new Date().toISOString(),
+                        last_ip: locals.clientIpMasked,
+                        last_ip_hash: locals.clientIpHash,
+                        user_agent: ua.slice(0, 300),
+                      })
+                      .eq('id', current.id),
+                  ];
+                  if (ipChanged) {
+                    ops.push(
+                      admin.from('access_logs').insert({
+                        user_id: user.id,
+                        email: emailLower,
+                        action: 'ip_change_detected',
+                        resource_slug: path,
+                        ip_address: locals.clientIpMasked,
+                        ip_hash: locals.clientIpHash,
+                        device_hash: deviceHash,
+                        user_agent: ua.slice(0, 300),
+                      })
+                    );
+                  }
+                  await Promise.all(ops);
                 }
               }
             } else {
@@ -240,24 +255,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
                   user_agent: ua.slice(0, 300),
                 });
               } else {
-                await admin.from('user_devices').insert({
-                  user_id: user.id,
-                  device_hash: deviceHash,
-                  device_label: summarizeUa(ua),
-                  last_ip: locals.clientIpMasked,
-                  last_ip_hash: locals.clientIpHash,
-                  user_agent: ua.slice(0, 300),
-                });
-                await admin.from('access_logs').insert({
-                  user_id: user.id,
-                  email: emailLower,
-                  action: 'device_registered',
-                  resource_slug: path,
-                  ip_address: locals.clientIpMasked,
-                  ip_hash: locals.clientIpHash,
-                  device_hash: deviceHash,
-                  user_agent: ua.slice(0, 300),
-                });
+                await Promise.all([
+                  admin.from('user_devices').insert({
+                    user_id: user.id,
+                    device_hash: deviceHash,
+                    device_label: summarizeUa(ua),
+                    last_ip: locals.clientIpMasked,
+                    last_ip_hash: locals.clientIpHash,
+                    user_agent: ua.slice(0, 300),
+                  }),
+                  admin.from('access_logs').insert({
+                    user_id: user.id,
+                    email: emailLower,
+                    action: 'device_registered',
+                    resource_slug: path,
+                    ip_address: locals.clientIpMasked,
+                    ip_hash: locals.clientIpHash,
+                    device_hash: deviceHash,
+                    user_agent: ua.slice(0, 300),
+                  }),
+                ]);
               }
             }
           }
@@ -294,10 +311,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Apply OWASP Security Headers on every response
   applySecurityHeaders(response, request);
 
-  if (path.startsWith('/akses') || path.startsWith('/admin') || path.startsWith('/api/')) {
+  if (path.startsWith('/akses') || path.startsWith('/admin') || path.startsWith('/api/') || hasSbCookie) {
     response.headers.set('Cache-Control', 'private, no-store, max-age=0');
   } else if (request.method === 'GET' && response.status === 200) {
-    response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    response.headers.set('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   }
 
   return response;

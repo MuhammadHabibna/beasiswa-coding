@@ -5,6 +5,10 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
   site: 'https://beacode.vercel.app',
   output: 'server',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   adapter: vercel({
     webAnalytics: { enabled: false },
   }),
