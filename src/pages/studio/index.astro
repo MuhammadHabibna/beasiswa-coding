@@ -110,54 +110,72 @@ const tabGroups = [
       </div>
     </section>
 
-    <!-- Visual-First 6 Akun Portrait Showcase (Real Latest Video Screenshots) -->
+    <!-- Visual-First 6 Akun Portrait Showcase (Tap-to-Play Real Video Previews) -->
     <section class="space-y-4">
       <div class="flex items-end justify-between gap-2 flex-wrap">
         <div>
           <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">6 Akun Rujukan</span>
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">
-            Cuplikan Hasil Video Terbaru
+            Contoh Video Terbaru per Akun
           </h2>
         </div>
-        <span class="text-xs text-slate-500 dark:text-slate-400">Klik akun untuk melihat contoh dan detail skill</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Ketuk tombol putar untuk memutar cuplikan bersuara</span>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         {ACCOUNT_STYLE_GUIDES.map((st) => {
           const unlocked = userHasPackAccess(entitlements, isAdmin, st.slug);
           return (
-            <a
-              href={`/studio/${st.slug}`}
-              class="studio-portrait-card relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 hover:border-ember/60 group bg-[#0F1117]"
-            >
-              <img
-                src={st.cover}
-                alt={`${st.handle} ${st.shortTag}`}
-                loading="lazy"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-black/20"></div>
-              <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1">
-                <span class="px-2 py-0.5 rounded-full bg-white/95 text-slate-900 text-[9px] font-black">
-                  {st.accountSkillSlugs.length > 1 ? `${st.accountSkillSlugs.length} File` : '1 Skill'}
-                </span>
-                {unlocked && (
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-[#07080C] text-[9px] font-black">
-                    Aktif
+            <div class="bc-card overflow-hidden flex flex-col">
+              <div class="relative aspect-[9/16] bg-[#0F1117] overflow-hidden group" data-video-card>
+                <video
+                  preload="none"
+                  playsinline
+                  loop
+                  poster={st.cover}
+                  src={st.videoSrc}
+                  class="w-full h-full object-cover"
+                />
+                <div class="video-overlay absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/25 pointer-events-none transition-opacity duration-200"></div>
+                <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1 pointer-events-none">
+                  <span class="px-2 py-0.5 rounded-full bg-white/95 text-slate-900 text-[9px] font-black">
+                    {st.accountSkillSlugs.length > 1 ? `${st.accountSkillSlugs.length} File` : '1 Skill'}
                   </span>
-                )}
+                  {unlocked && (
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-[#07080C] text-[9px] font-black">
+                      Aktif
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  data-video-toggle
+                  aria-label={`Putar contoh video ${st.handle}`}
+                  class="video-play-btn absolute inset-0 flex items-center justify-center cursor-pointer"
+                >
+                  <span class="w-11 h-11 rounded-full bg-black/65 hover:bg-ember text-white border border-white/25 backdrop-blur-sm flex items-center justify-center shadow-lg transition-all">
+                    <svg class="icon-play w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg class="icon-pause hidden w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                  </span>
+                </button>
               </div>
-              <div class="absolute bottom-3 inset-x-3 text-white space-y-0.5">
-                <div class="font-mono text-xs font-extrabold truncate">{st.handle}</div>
-                <div class="text-[10px] text-slate-200 truncate">{st.shortTag}</div>
-              </div>
-            </a>
+              <a
+                href={`/studio/${st.slug}`}
+                class="px-3 py-2.5 bg-white dark:bg-[#0F1117] hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-1.5"
+              >
+                <div class="min-w-0">
+                  <div class="font-mono text-[11px] font-extrabold text-slate-900 dark:text-white truncate">{st.handle}</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">{st.shortTag}</div>
+                </div>
+                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+              </a>
+            </div>
           );
         })}
       </div>
     </section>
 
-    <!-- Tabbed Progressive-Disclosure Syllabus (Low Text, Dropdown Descriptions) -->
+    <!-- VISUAL 3-4 COLUMN CARD GRID + DROPDOWN DESCRIPTIONS (Zero Empty Whitespace!) -->
     <section id="silabus" class="bc-card p-5 sm:p-7 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
@@ -168,10 +186,10 @@ const tabGroups = [
             Skill Global vs Khusus Akun
           </h2>
         </div>
-        <span class="text-xs text-slate-500 dark:text-slate-400">Klik baris mana saja untuk membuka deskripsi</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Putar cuplikan video atau klik Detail untuk ringkasan</span>
       </div>
 
-      <!-- Segmented Tabs -->
+      <!-- Segmented Cluster Tabs -->
       <div class="flex flex-wrap gap-1.5 pb-2 border-b border-slate-200/80 dark:border-white/10">
         {tabGroups.map((t, idx) => (
           <button
@@ -188,110 +206,237 @@ const tabGroups = [
         ))}
       </div>
 
-      <!-- Clean Accordion List -->
-      <div class="divide-y divide-slate-200/80 dark:divide-white/[0.08] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl overflow-hidden bg-white dark:bg-[#0C0E14]">
-        {skills.map((doc) => {
+      <!-- PANEL 1: KHUSUS 6 AKUN (8 Items = 4 Columns x 2 Clean Full Rows!) -->
+      <div data-studio-panel="account_skill" class="studio-tab-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+        {accountDocs.map((doc) => {
           const canOpen = doc.is_free_preview || userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
-          const previewImg = SKILL_PREVIEW_IMAGES[doc.slug];
-          const handleLabel = ACCOUNT_HANDLE_MAP[doc.pack_slug];
-          const lintasCompat = LINTAS_ACCOUNTS_MAP[doc.slug] || [];
-          const defaultVisible = doc.doc_type === 'account_skill';
+          const preview = SKILL_PREVIEW_IMAGES[doc.slug];
+          const handleLabel = ACCOUNT_HANDLE_MAP[doc.pack_slug] || '@beacode';
           return (
-            <details
-              data-studio-row={doc.doc_type}
-              class={`studio-acc-row group ${defaultVisible ? '' : 'hidden'}`}
-            >
-              <summary class="list-none px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/90 dark:hover:bg-white/[0.03] transition-colors select-none">
-                <div class="flex items-center gap-3 min-w-0">
-                  {previewImg ? (
-                    <img
-                      src={previewImg.src}
-                      alt={doc.title}
-                      loading="lazy"
-                      class="w-7 h-10 rounded-md object-cover border border-slate-200 dark:border-white/10 shrink-0"
+            <article class="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0C0E14] overflow-hidden shadow-sm flex flex-col">
+              {preview && (
+                <div class="relative aspect-[4/5] bg-[#0F1117] overflow-hidden" data-video-card>
+                  {preview.videoSrc ? (
+                    <video
+                      preload="none"
+                      playsinline
+                      loop
+                      poster={preview.src}
+                      src={preview.videoSrc}
+                      class="w-full h-full object-cover"
                     />
                   ) : (
-                    <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-[10px] font-mono font-bold text-slate-500 flex items-center justify-center shrink-0">
-                      {doc.doc_type === 'setup_guide' ? 'DOC' : 'MD'}
-                    </span>
+                    <img src={preview.src} alt={doc.title} loading="lazy" class="w-full h-full object-cover" />
                   )}
-                  <div class="flex items-center gap-2 flex-wrap min-w-0">
-                    {handleLabel && (
-                      <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-50 dark:bg-ember/20 text-ember dark:text-orange-300 shrink-0">
-                        {handleLabel}
-                      </span>
-                    )}
-                    {doc.is_free_preview && (
-                      <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shrink-0">
-                        Preview Gratis
-                      </span>
-                    )}
-                    <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                      {doc.title}
+                  <div class="video-overlay absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none transition-opacity duration-200"></div>
+                  <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1 pointer-events-none">
+                    <span class="px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-white font-mono text-[10px] font-bold">
+                      {handleLabel}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-white/90 text-slate-900 font-mono text-[9px] font-bold">
+                      {doc.version}
                     </span>
                   </div>
+                  {preview.videoSrc && (
+                    <button
+                      type="button"
+                      data-video-toggle
+                      aria-label={`Putar video ${doc.title}`}
+                      class="video-play-btn absolute bottom-2.5 right-2.5 px-2.5 py-1.5 rounded-full bg-black/75 hover:bg-ember text-white border border-white/20 backdrop-blur-sm text-[10px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <svg class="icon-play w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      <svg class="icon-pause hidden w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                      <span class="video-btn-text">Putar</span>
+                    </button>
+                  )}
                 </div>
+              )}
 
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="hidden sm:inline font-mono text-[10px] text-slate-400">{doc.version}</span>
-                  <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </summary>
+              <div class="p-3.5 space-y-2.5">
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.4rem]">
+                  {doc.title}
+                </h3>
 
-              <div class="px-4 pb-4 pt-1 bg-slate-50/70 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.05]">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-                  <div class="flex items-start gap-3.5 min-w-0">
-                    {previewImg && (
-                      <img
-                        src={previewImg.src}
-                        alt={previewImg.caption}
-                        loading="lazy"
-                        class="w-16 aspect-[9/16] rounded-xl object-cover border border-slate-200 dark:border-white/10 shrink-0 shadow-sm"
-                      />
-                    )}
-                    <div class="space-y-2 min-w-0">
-                      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                        {doc.summary}
-                      </p>
-                      {lintasCompat.length > 0 && (
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="text-[10px] font-semibold text-slate-400">Cocok untuk:</span>
-                          {lintasCompat.map((h) => (
-                            <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300">
-                              {h}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div class="shrink-0">
-                    {doc.is_free_preview && !user ? (
-                      <a href={`/studio/preview/${doc.slug}`} class="btn-ink text-[11px] px-4 py-2">
-                        Baca Preview Gratis
-                      </a>
-                    ) : canOpen ? (
-                      <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] px-4 py-2">
-                        Buka di Portal
-                      </a>
+                <details class="group border-t border-slate-100 dark:border-white/[0.07] pt-2">
+                  <summary class="list-none flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none">
+                    <span>Lihat deskripsi</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                  </summary>
+                  <div class="pt-2.5 space-y-3">
+                    <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
+                    {canOpen ? (
+                      <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] py-2 w-full">Buka di Portal</a>
                     ) : (
-                      <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] px-4 py-2">
-                        Buka {lifetimePrice}
-                      </a>
+                      <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] py-2 w-full">Buka {lifetimePrice}</a>
                     )}
                   </div>
-                </div>
+                </details>
               </div>
-            </details>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- PANEL 2: SKILL GLOBAL (6 Items = 3 Columns x 2 Clean Full Rows!) -->
+      <div data-studio-panel="global_skill" class="studio-tab-panel hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+        {globalDocs.map((doc, idx) => {
+          const canOpen = userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
+          return (
+            <article class="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0C0E14] p-4 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/20 text-electric dark:text-sky-300 font-mono text-xs font-black flex items-center justify-center">
+                    0{idx + 1}
+                  </span>
+                  <span class="text-[10px] font-extrabold uppercase text-electric dark:text-sky-300">
+                    {doc.slug === 'global-finishing-bayangan-dof-cta' ? 'Semua 2D & 3D' : 'Global 3D'}
+                  </span>
+                </div>
+                <span class="font-mono text-[10px] text-slate-400">{doc.version}</span>
+              </div>
+
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug min-h-[2.5rem]">
+                {doc.title}
+              </h3>
+
+              <details class="group border-t border-slate-100 dark:border-white/[0.07] pt-2.5">
+                <summary class="list-none flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none">
+                  <span>Lihat deskripsi</span>
+                  <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                </summary>
+                <div class="pt-2.5 space-y-3">
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
+                  {canOpen ? (
+                    <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] py-2 w-full">Buka di Portal</a>
+                  ) : (
+                    <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] py-2 w-full">Termasuk Lifetime {lifetimePrice}</a>
+                  )}
+                </div>
+              </details>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- PANEL 3: LINTAS KONTEN (3 Items = 3 Columns x 1 Full Row with Playable Video!) -->
+      <div data-studio-panel="workflow_prompt" class="studio-tab-panel hidden grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+        {lintasDocs.map((doc) => {
+          const canOpen = userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
+          const preview = SKILL_PREVIEW_IMAGES[doc.slug];
+          const compat = LINTAS_ACCOUNTS_MAP[doc.slug] || [];
+          return (
+            <article class="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0C0E14] overflow-hidden shadow-sm flex flex-col">
+              {preview && (
+                <div class="relative aspect-[4/5] bg-[#0F1117] overflow-hidden" data-video-card>
+                  {preview.videoSrc ? (
+                    <video
+                      preload="none"
+                      playsinline
+                      loop
+                      poster={preview.src}
+                      src={preview.videoSrc}
+                      class="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img src={preview.src} alt={doc.title} loading="lazy" class="w-full h-full object-cover" />
+                  )}
+                  <div class="video-overlay absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20 pointer-events-none transition-opacity duration-200"></div>
+                  <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-400 text-[#07080C] text-[9px] font-black uppercase pointer-events-none">
+                    Lintas Konten
+                  </span>
+                  {preview.videoSrc && (
+                    <button
+                      type="button"
+                      data-video-toggle
+                      aria-label={`Putar video ${doc.title}`}
+                      class="video-play-btn absolute bottom-2.5 right-2.5 px-2.5 py-1.5 rounded-full bg-black/75 hover:bg-ember text-white border border-white/20 backdrop-blur-sm text-[10px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <svg class="icon-play w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      <svg class="icon-pause hidden w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                      <span class="video-btn-text">Putar</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div class="p-4 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">{doc.title}</h3>
+                {compat.length > 0 && (
+                  <div class="flex flex-wrap gap-1">
+                    {compat.map((h) => (
+                      <span class="font-mono text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300">
+                        {h}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <details class="group border-t border-slate-100 dark:border-white/[0.07] pt-2">
+                  <summary class="list-none flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none">
+                    <span>Lihat deskripsi</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                  </summary>
+                  <div class="pt-2.5 space-y-3">
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
+                    {canOpen ? (
+                      <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] py-2 w-full">Buka di Portal</a>
+                    ) : (
+                      <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] py-2 w-full">Buka {lifetimePrice}</a>
+                    )}
+                  </div>
+                </details>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- PANEL 4: PANDUAN DASAR (4 Items = 4 Columns x 1 Full Row!) -->
+      <div data-studio-panel="setup_guide" class="studio-tab-panel hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+        {setupDocs.map((doc, idx) => {
+          const canOpen = doc.is_free_preview || userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
+          return (
+            <article class={`rounded-2xl border bg-white dark:bg-[#0C0E14] p-4 space-y-3 shadow-sm ${doc.is_free_preview ? 'border-emerald-300 dark:border-emerald-500/40' : 'border-slate-200/90 dark:border-white/10'}`}>
+              <div class="flex items-center justify-between gap-2">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 font-mono text-xs font-black flex items-center justify-center">
+                  0{idx + 1}
+                </span>
+                {doc.is_free_preview ? (
+                  <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                    Preview Gratis
+                  </span>
+                ) : (
+                  <span class="text-[10px] font-bold text-slate-400">Member</span>
+                )}
+              </div>
+
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-snug min-h-[3.2rem]">
+                {doc.title}
+              </h3>
+
+              <details class="group border-t border-slate-100 dark:border-white/[0.07] pt-2.5">
+                <summary class="list-none flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none">
+                  <span>Lihat deskripsi</span>
+                  <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                </summary>
+                <div class="pt-2.5 space-y-3">
+                  <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
+                  {doc.is_free_preview && !user ? (
+                    <a href={`/studio/preview/${doc.slug}`} class="btn-ink text-[11px] py-2 w-full">Baca Gratis</a>
+                  ) : canOpen ? (
+                    <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] py-2 w-full">Baca di Portal</a>
+                  ) : (
+                    <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] py-2 w-full">Buka {lifetimePrice}</a>
+                  )}
+                </div>
+              </details>
+            </article>
           );
         })}
       </div>
     </section>
 
-    <!-- Compact 25 Animation Styles Roadmap Strip -->
+    <!-- HORIZONTALLY SCROLLABLE 25 ANIMATION STYLES CAROUSEL (ALL 25!) -->
     <section class="bc-card p-5 sm:p-7 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -302,18 +447,60 @@ const tabGroups = [
             Roadmap 25 Gaya Animasi + Video Contoh
           </h2>
         </div>
-        <a href={user ? '/akses?step=gaya-25' : '/studio/lifetime-all-access'} class="btn-ink text-xs px-4 py-2 shrink-0">
-          {user ? 'Lihat 25 Gaya' : `Amankan ${lifetimePrice}`}
-        </a>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="style25-prev"
+              aria-label="Geser gaya ke kiri"
+              class="w-8 h-8 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.12] flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button
+              type="button"
+              id="style25-next"
+              aria-label="Geser gaya ke kanan"
+              class="w-8 h-8 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.12] flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <a href={user ? '/akses?step=gaya-25' : '/studio/lifetime-all-access'} class="btn-ink text-xs px-4 py-2">
+            {user ? 'Lihat Semua 25' : `Amankan ${lifetimePrice}`}
+          </a>
+        </div>
       </div>
 
-      <div class="grid grid-cols-4 lg:grid-cols-8 gap-2">
-        {ANIMATION_25_STYLES.slice(0, 8).map((st) => (
-          <div class={`relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br ${st.gradient} p-2.5 flex flex-col justify-between text-white border border-slate-200 dark:border-white/10`}>
-            <span class="text-[9px] font-mono font-black px-1.5 py-0.5 rounded bg-black/45 w-fit">{st.num}</span>
-            <div class="text-[11px] font-extrabold leading-tight drop-shadow">{st.name}</div>
+      <div
+        id="style25-carousel"
+        class="bc-scroll-x flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
+      >
+        {ANIMATION_25_STYLES.map((st) => (
+          <div
+            class={`relative w-[150px] sm:w-[168px] shrink-0 snap-start aspect-[9/16] rounded-2xl overflow-hidden bg-gradient-to-br ${st.gradient} p-3 flex flex-col justify-between text-white border border-slate-200 dark:border-white/10 shadow-sm`}
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm">
+                {st.num}
+              </span>
+              <span class="text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full bg-white/90 text-slate-900">
+                {st.status === 'ready' ? 'Rilis' : 'Ongoing'}
+              </span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-white/80">{st.category}</div>
+              <div class="font-display text-xs font-extrabold leading-tight drop-shadow">{st.name}</div>
+              <p class="text-[10px] text-white/85 leading-snug line-clamp-2">{st.bestFor}</p>
+            </div>
           </div>
         ))}
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <span>Geser horizontal atau gunakan panah untuk melihat ke-25 gaya animasi.</span>
+        <span class="font-mono font-bold">25 Gaya</span>
       </div>
     </section>
 
@@ -333,7 +520,7 @@ const tabGroups = [
       ))}
     </section>
 
-    <!-- Collapsible Changelog (Hidden Until Clicked) -->
+    <!-- Collapsible Changelog -->
     {changelogs.length > 0 && (
       <details class="bc-card overflow-hidden group">
         <summary class="list-none px-5 py-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03] select-none">
@@ -368,12 +555,22 @@ const tabGroups = [
   <Footer />
 
   <script>
+    // Segmented Cluster Tabs
     const tabBtns = document.querySelectorAll('.studio-tab-btn');
-    const rows = document.querySelectorAll('.studio-acc-row');
+    const panels = document.querySelectorAll('.studio-tab-panel');
+
+    function pauseAllVideos(except?: HTMLVideoElement | null) {
+      document.querySelectorAll<HTMLVideoElement>('[data-video-card] video').forEach((v) => {
+        if (v !== except && !v.paused) {
+          v.pause();
+        }
+      });
+    }
 
     tabBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-studio-tab') || '';
+        pauseAllVideos();
         tabBtns.forEach((b) => {
           const on = b === btn;
           b.classList.toggle('bg-[#111318]', on);
@@ -387,12 +584,60 @@ const tabGroups = [
           b.classList.toggle('text-slate-600', !on);
           b.classList.toggle('border-slate-200', !on);
         });
-        rows.forEach((r) => {
-          const match = r.getAttribute('data-studio-row') === key;
-          r.classList.toggle('hidden', !match);
-          if (!match) (r as HTMLDetailsElement).open = false;
+        panels.forEach((p) => {
+          p.classList.toggle('hidden', p.getAttribute('data-studio-panel') !== key);
         });
       });
+    });
+
+    // Inline Tap-to-Play Real Video Previews (Auto-pause siblings)
+    document.querySelectorAll('[data-video-card]').forEach((card) => {
+      const video = card.querySelector('video');
+      const toggle = card.querySelector('[data-video-toggle]');
+      const overlay = card.querySelector('.video-overlay');
+      const iconPlay = card.querySelector('.icon-play');
+      const iconPause = card.querySelector('.icon-pause');
+      const btnText = card.querySelector('.video-btn-text');
+      if (!video || !toggle) return;
+
+      function syncState() {
+        const playing = !video!.paused;
+        iconPlay?.classList.toggle('hidden', playing);
+        iconPause?.classList.toggle('hidden', !playing);
+        if (btnText) btnText.textContent = playing ? 'Jeda' : 'Putar';
+        overlay?.classList.toggle('opacity-0', playing);
+      }
+
+      toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (video.paused) {
+          pauseAllVideos(video);
+          video.muted = false;
+          video.play().catch(() => {
+            video.muted = true;
+            video.play().catch(() => {});
+          });
+        } else {
+          video.pause();
+        }
+      });
+
+      video.addEventListener('play', syncState);
+      video.addEventListener('pause', syncState);
+      video.addEventListener('ended', syncState);
+    });
+
+    // 25 Animation Styles Horizontal Scroll Controls
+    const carousel = document.getElementById('style25-carousel');
+    const prevBtn = document.getElementById('style25-prev');
+    const nextBtn = document.getElementById('style25-next');
+
+    prevBtn?.addEventListener('click', () => {
+      carousel?.scrollBy({ left: -360, behavior: 'smooth' });
+    });
+    nextBtn?.addEventListener('click', () => {
+      carousel?.scrollBy({ left: 360, behavior: 'smooth' });
     });
   </script>
 </Layout>

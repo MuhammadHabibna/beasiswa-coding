@@ -3,6 +3,23 @@ import crypto from 'node:crypto';
 import { createSupabaseAdminClient, getContactWhatsApp } from '../../lib/supabase';
 import { checkRateLimit } from '../../lib/security';
 
+const ALLOWED_PLATFORMS: Record<string, string> = {
+  youtube: 'YouTube',
+  tiktok: 'TikTok',
+  instagram: 'Instagram',
+  x: 'X (Twitter)',
+  facebook: 'Facebook',
+  threads: 'Threads',
+  linkedin: 'LinkedIn',
+  reddit: 'Reddit',
+  pinterest: 'Pinterest',
+  bluesky: 'Bluesky',
+  twitch: 'Twitch',
+  telegram: 'Telegram',
+  tiktok_shop: 'TikTok Shop',
+  other: 'Platform Publik Lainnya',
+};
+
 export const POST: APIRoute = async ({ request, locals }) => {
   const admin = createSupabaseAdminClient();
   const rl = await checkRateLimit(admin, `service_order:${locals.clientIpHash}`, 5, 900);
@@ -18,10 +35,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const body = await request.json().catch(() => ({}));
   const customerName = String(body.customer_name || '').trim().slice(0, 120);
   const customerWhatsapp = String(body.customer_whatsapp || '').trim().slice(0, 30);
-  const platform = String(body.platform || 'youtube').toLowerCase();
+  const platform = String(body.platform || 'youtube').trim().toLowerCase();
+  const customPlatformName = String(body.custom_platform || '').trim().slice(0, 60);
   const targetUrls = String(body.target_urls || '').trim().slice(0, 2000);
   const commentQty = Math.max(100, Math.min(500000, Math.floor(Number(body.comment_qty) || 1000)));
-  const notes = String(body.notes || '').trim().slice(0, 500);
+  const rawNotes = String(body.notes || '').trim().slice(0, 440);
+  const notes =
+    platform === 'other' && customPlatformName
+      ? `[Platform: ${customPlatformName}] ${rawNotes}`.trim().slice(0, 500)
+      : rawNotes;
 
   if (!customerName || !customerWhatsapp || !targetUrls) {
     return new Response(
@@ -30,12 +52,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  if (!['youtube', 'tiktok', 'instagram'].includes(platform)) {
+  if (!Object.prototype.hasOwnProperty.call(ALLOWED_PLATFORMS, platform)) {
     return new Response(JSON.stringify({ error: 'Platform tidak valid.' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     });
   }
+
+  const platformDisplay =
+    platform === 'other' && customPlatformName
+      ? customPlatformName
+      : ALLOWED_PLATFORMS[platform];
 
   const unitPrice = commentQty >= 10000 ? 5 : 10;
   const estimatedTotal = commentQty * unitPrice;
@@ -62,15 +89,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const waTarget = getContactWhatsApp();
   const formattedTotal = 'Rp ' + estimatedTotal.toLocaleString('id-ID');
   const waText = [
-    `Halo Admin beacode, saya ingin pesan Jasa Scraping Komentar:`,
+    `Halo Admin beacode, saya ingin pesan Jasa Scraping Data Media Sosial:`,
     `Kode Pesanan: ${orderCode}`,
     `Nama: ${customerName}`,
-    `Platform: ${platform.toUpperCase()}`,
-    `Target Jumlah: ${commentQty.toLocaleString('id-ID')} komentar (Rp ${unitPrice}/komentar)`,
+    `Platform: ${platformDisplay}`,
+    `Target Jumlah: ${commentQty.toLocaleString('id-ID')} data/komentar (Rp ${unitPrice}/item)`,
     `Estimasi Total: ${formattedTotal}`,
     `Link Target:`,
     targetUrls,
-    notes ? `Catatan: ${notes}` : '',
+    rawNotes ? `Catatan: ${rawNotes}` : '',
     ``,
     `Mohon konfirmasi ketersediaan & instruksi pembayaran.`,
   ]

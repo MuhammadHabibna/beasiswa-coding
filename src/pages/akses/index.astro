@@ -822,12 +822,30 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                 return (
                   <div data-style-detail={st.slug} class={`style-detail-panel ${idx === 0 ? '' : 'hidden'} bc-card p-5 sm:p-6 space-y-5`}>
                     <div class="flex flex-col md:flex-row gap-5 items-start">
-                      <!-- Real Video Screenshots Strip for This Account -->
-                      <div class="flex gap-2 shrink-0 overflow-x-auto max-w-full pb-1">
+                      <!-- Real Playable Video Previews Strip for This Account -->
+                      <div class="flex gap-2.5 shrink-0 overflow-x-auto max-w-full pb-1">
                         {st.galleryFrames.map((fr) => (
-                          <div class="relative w-24 sm:w-28 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0">
-                            <img src={fr.src} alt={`${st.handle} ${fr.label}`} loading="lazy" class="w-full h-full object-cover" />
-                            <div class="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/85 to-transparent text-[9px] font-semibold text-white leading-tight">
+                          <div class="relative w-28 sm:w-32 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0" data-portal-video>
+                            {fr.videoSrc ? (
+                              <video preload="none" playsinline loop poster={fr.src} src={fr.videoSrc} class="w-full h-full object-cover" />
+                            ) : (
+                              <img src={fr.src} alt={`${st.handle} ${fr.label}`} loading="lazy" class="w-full h-full object-cover" />
+                            )}
+                            <div class="pv-overlay absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none transition-opacity"></div>
+                            {fr.videoSrc && (
+                              <button
+                                type="button"
+                                data-pv-toggle
+                                aria-label={`Putar video ${fr.label}`}
+                                class="absolute inset-0 flex items-center justify-center cursor-pointer"
+                              >
+                                <span class="w-9 h-9 rounded-full bg-black/65 hover:bg-ember text-white border border-white/25 flex items-center justify-center shadow-md">
+                                  <svg class="pv-play w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                  <svg class="pv-pause hidden w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                                </span>
+                              </button>
+                            )}
+                            <div class="absolute inset-x-0 bottom-0 p-1.5 text-[9px] font-semibold text-white leading-tight pointer-events-none">
                               {fr.label}
                             </div>
                           </div>
@@ -1870,11 +1888,52 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
       });
     });
 
+    // Inline Playable Videos in Step 04
+    function pausePortalVideos(except?: HTMLVideoElement | null) {
+      document.querySelectorAll<HTMLVideoElement>('[data-portal-video] video').forEach((v) => {
+        if (v !== except && !v.paused) v.pause();
+      });
+    }
+
+    document.querySelectorAll('[data-portal-video]').forEach((box) => {
+      const video = box.querySelector('video');
+      const toggle = box.querySelector('[data-pv-toggle]');
+      const overlay = box.querySelector('.pv-overlay');
+      const playIcon = box.querySelector('.pv-play');
+      const pauseIcon = box.querySelector('.pv-pause');
+      if (!video || !toggle) return;
+
+      function sync() {
+        const playing = !video!.paused;
+        playIcon?.classList.toggle('hidden', playing);
+        pauseIcon?.classList.toggle('hidden', !playing);
+        overlay?.classList.toggle('opacity-0', playing);
+      }
+
+      toggle.addEventListener('click', () => {
+        if (video.paused) {
+          pausePortalVideos(video);
+          video.muted = false;
+          video.play().catch(() => {
+            video.muted = true;
+            video.play().catch(() => {});
+          });
+        } else {
+          video.pause();
+        }
+      });
+
+      video.addEventListener('play', sync);
+      video.addEventListener('pause', sync);
+      video.addEventListener('ended', sync);
+    });
+
     // 6-Style Interactive Selector
     document.querySelectorAll('[data-style-select]').forEach((card) => {
       card.addEventListener('click', () => {
         const slug = card.getAttribute('data-style-select');
         if (!slug) return;
+        pausePortalVideos();
         document.querySelectorAll('.style-select-card').forEach((c) => {
           const active = c.getAttribute('data-style-select') === slug;
           c.classList.toggle('border-slate-900', active);

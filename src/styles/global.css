@@ -290,3 +290,23 @@ details > summary::-webkit-details-marker {
 details > summary::marker {
   content: '';
 }
+
+/* Subtle horizontal scrollbar for 25-style scrollable gallery */
+.bc-scroll-x {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+}
+.bc-scroll-x::-webkit-scrollbar {
+  height: 7px;
+}
+.bc-scroll-x::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.14);
+  border-radius: 9999px;
+}
+.bc-scroll-x::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+.bc-scroll-x::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 91, 27, 0.75);
+}

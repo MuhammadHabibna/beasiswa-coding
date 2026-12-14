@@ -103,9 +103,20 @@ const copyBtnLabel = isSetupGuide ? 'Salin Markdown' : isGuardrails ? 'Salin Raw
     {!isSetupGuide && (
       <div class="p-4 sm:p-5 rounded-2xl bc-card-muted flex flex-col sm:flex-row gap-4 items-start text-xs">
         {previewImg && (
-          <div class="w-24 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0 relative shadow-sm">
-            <img src={previewImg.src} alt={previewImg.caption} class="w-full h-full object-cover" />
-            {previewImg.handle && (
+          <div class="w-28 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0 relative shadow-sm">
+            {previewImg.videoSrc ? (
+              <video
+                controls
+                preload="none"
+                playsinline
+                poster={previewImg.src}
+                src={previewImg.videoSrc}
+                class="w-full h-full object-cover"
+              />
+            ) : (
+              <img src={previewImg.src} alt={previewImg.caption} class="w-full h-full object-cover" />
+            )}
+            {previewImg.handle && !previewImg.videoSrc && (
               <div class="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-black/75 font-mono text-[9px] font-bold text-white text-center truncate">
                 {previewImg.handle}
               </div>

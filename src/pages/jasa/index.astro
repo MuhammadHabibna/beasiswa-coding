@@ -5,54 +5,91 @@ import Footer from '../../components/Footer.astro';
 import { getContactWhatsApp } from '../../lib/supabase';
 
 const waNumber = getContactWhatsApp();
+
+const highlightPlatforms = [
+  { key: 'youtube', label: 'YouTube', sub: 'Komentar, Reply, Transkrip' },
+  { key: 'tiktok', label: 'TikTok', sub: 'Komentar, Video, Hastag' },
+  { key: 'instagram', label: 'Instagram', sub: 'Komentar, Reels, Post' },
+  { key: 'x', label: 'X (Twitter)', sub: 'Reply, Thread, Pencarian' },
+];
+
+const extraPlatforms = [
+  { key: 'facebook', label: 'Facebook', sub: 'Post, Komentar, Ad Library' },
+  { key: 'threads', label: 'Threads', sub: 'Post & Diskusi Publik' },
+  { key: 'linkedin', label: 'LinkedIn', sub: 'Profil, Post, Perusahaan' },
+  { key: 'reddit', label: 'Reddit', sub: 'Subreddit & Komentar' },
+  { key: 'tiktok_shop', label: 'TikTok Shop', sub: 'Produk & Ulasan Pembeli' },
+  { key: 'pinterest', label: 'Pinterest', sub: 'Pin & Pencarian Visual' },
+  { key: 'bluesky', label: 'Bluesky', sub: 'Thread & Balasan Publik' },
+  { key: 'twitch', label: 'Twitch', sub: 'Channel & Metadata Klip' },
+  { key: 'telegram', label: 'Telegram', sub: 'Pesan Channel Publik' },
+  { key: 'other', label: 'Platform Lainnya', sub: 'Tulis platform publik target' },
+];
 ---
 
 <Layout
-  title="Jasa Scraping Komentar Media Sosial | Mulai Rp 5/Komentar | BEACODE.HUB"
-  description="Jasa penarikan data komentar YouTube, TikTok, dan Instagram ke format CSV rapi untuk kebutuhan riset, skripsi, dan analisis sentimen. Estimasi harga instan dan koordinasi langsung melalui WhatsApp."
+  title="Jasa Scraping Media Sosial (YouTube, TikTok, IG, X & Lainnya) | BEACODE.HUB"
+  description="Jasa scraping komentar dan data publik YouTube, TikTok, Instagram, X (Twitter), Facebook, Threads, LinkedIn, Reddit, dan platform lainnya ke format CSV rapi. Mulai Rp 5/data via WhatsApp."
 >
   <Navbar />
 
-  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto space-y-12">
+  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto space-y-10">
 
     <!-- Header -->
-    <section class="rounded-3xl bg-white dark:bg-[#0C0E14] border border-slate-200 dark:border-white/10 p-6 sm:p-10 relative overflow-hidden shadow-sm">
+    <section class="rounded-3xl bg-white dark:bg-[#0C0E14] border border-slate-200 dark:border-white/10 p-6 sm:p-10 relative overflow-hidden shadow-sm space-y-5">
       <div class="absolute -top-24 right-0 w-96 h-96 bg-electric/[0.08] dark:bg-electric/20 rounded-full blur-[120px] pointer-events-none"></div>
       <div class="relative z-10 max-w-3xl space-y-3">
         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-electric/15 border border-blue-200 dark:border-electric/30 text-[11px] font-bold text-electric dark:text-sky-300">
-          Lantai 2 • Jasa Data &amp; Scraping Komentar
+          Lantai 2 · Jasa Scraping Data Media Sosial (Multi-Platform)
         </span>
         <h1 class="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-slate-900 dark:text-white leading-[1.06]">
-          JASA SCRAPING KOMENTAR.<br />
+          JASA SCRAPING DATA.<br />
           <span class="text-electric dark:text-sky-400">CEPAT, RAPI, SIAP OLAH CSV.</span>
         </h1>
         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Cocok untuk kebutuhan riset skripsi, analisis sentimen NLP, atau riset konten. Tarif transparan <strong class="text-slate-900 dark:text-white">Rp 10/komentar</strong>, dan otomatis mendapat harga promo <strong class="text-emerald-700 dark:text-lime-pill">Rp 5/komentar</strong> untuk pemesanan minimal 10.000 komentar. Koordinasi link dan pembayaran dilakukan langsung melalui WhatsApp resmi agar jumlah dan format data 100% sesuai kebutuhan Anda.
+          Melayani penarikan komentar, balasan, transkrip, hingga data publik dari <strong class="text-slate-900 dark:text-white">YouTube, TikTok, Instagram, X (Twitter)</strong>, serta <strong class="text-slate-900 dark:text-white">10+ platform media sosial lainnya</strong> untuk riset skripsi, analisis sentimen NLP, dan riset pasar. Tarif mulai <strong class="text-slate-900 dark:text-white">Rp 10/komentar</strong> atau promo <strong class="text-emerald-700 dark:text-lime-pill">Rp 5/komentar</strong> (min. 10.000 data).
         </p>
+      </div>
+
+      <!-- Platform Highlight + Additional Platforms Strip -->
+      <div class="relative z-10 pt-3 border-t border-slate-200/80 dark:border-white/10 space-y-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mr-1">Utama:</span>
+          {highlightPlatforms.map((p) => (
+            <span class="px-3 py-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">
+              {p.label}
+            </span>
+          ))}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">Juga tersedia:</span>
+          {extraPlatforms.filter((p) => p.key !== 'other').map((p) => (
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 font-semibold">
+              {p.label}
+            </span>
+          ))}
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-electric/15 text-electric dark:text-sky-300 font-bold">
+            + Ad Library &amp; Lainnya
+          </span>
+        </div>
       </div>
     </section>
 
     <!-- 5-Step Transparent Process -->
-    <section class="space-y-4">
-      <div>
-        <span class="text-[11px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">Cara Kerja &amp; Alur Transaksi</span>
-        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">5 Langkah Pesan Jasa Scraping</h2>
-      </div>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        {[
-          { step: '01', title: 'Pilih Platform & Link', desc: 'Tentukan platform (YouTube, TikTok, atau Instagram) dan tempel daftar URL video/postingan.' },
-          { step: '02', title: 'Hitung Estimasi', desc: 'Sistem menghitung estimasi otomatis (Rp 10/komentar atau promo Rp 5/komentar >= 10.000).' },
-          { step: '03', title: 'Kirim ke WhatsApp', desc: 'Pesanan tersimpan dengan kode unik (SCR-XXXXXX) dan langsung membuka chat WhatsApp terisi otomatis.' },
-          { step: '04', title: 'Konfirmasi & Bayar', desc: 'Admin memverifikasi jumlah komentar publik tersedia & mengirim instruksi pembayaran sebelum dikerjakan.' },
-          { step: '05', title: 'Terima File CSV', desc: 'Data komentar diekspor bersih dalam format CSV/Excel siap muat ke Python, Pandas, atau Excel.' },
-        ].map((item) => (
-          <div class="p-4 rounded-2xl bc-card space-y-1.5">
-            <span class="text-xs font-mono font-black text-ember dark:text-lime-pill">STEP {item.step}</span>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">{item.title}</h3>
-            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.desc}</p>
-          </div>
-        ))}
-      </div>
+    <section class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {[
+        { step: '01', title: 'Pilih Platform & Link', desc: 'Pilih YouTube, TikTok, IG, X, atau 10+ platform lainnya lalu tempel URL target.' },
+        { step: '02', title: 'Hitung Estimasi', desc: 'Otomatis hitung Rp 10/komentar atau promo Rp 5/komentar untuk 10.000+.' },
+        { step: '03', title: 'Kirim ke WhatsApp', desc: 'Kode pesanan (SCR-XXXXXX) tercatat dan langsung membuka chat WhatsApp.' },
+        { step: '04', title: 'Konfirmasi & Bayar', desc: 'Admin cek ketersediaan data publik pada link sebelum pembayaran dilakukan.' },
+        { step: '05', title: 'Terima CSV / Excel', desc: 'File data rapi siap olah di Python, Pandas, SPSS, atau Excel.' },
+      ].map((item) => (
+        <div class="p-4 rounded-2xl bc-card space-y-1">
+          <span class="text-[10px] font-mono font-black text-ember dark:text-lime-pill">STEP {item.step}</span>
+          <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{item.title}</h3>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{item.desc}</p>
+        </div>
+      ))}
     </section>
 
     <!-- Interactive Order Calculator & Form -->
@@ -68,41 +105,78 @@ const waNumber = getContactWhatsApp();
           </span>
         </div>
 
-        <!-- Platform Picker -->
-        <div class="space-y-2">
+        <!-- Platform Picker: 4 Main Highlights + Expandable Other Platforms -->
+        <div class="space-y-2.5">
           <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block">1. Pilih Platform Target</label>
-          <div class="grid grid-cols-3 gap-2.5">
-            <label class="cursor-pointer">
-              <input type="radio" name="platform" value="youtube" checked class="peer sr-only" />
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 peer-checked:border-electric peer-checked:bg-blue-50 dark:peer-checked:bg-electric/15 text-center transition-all">
-                <div class="text-xs font-extrabold text-slate-900 dark:text-white">YouTube</div>
-                <div class="text-[10px] text-emerald-700 dark:text-emerald-300 mt-0.5">Official API • Cepat</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="platform" value="tiktok" class="peer sr-only" />
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 peer-checked:border-electric peer-checked:bg-blue-50 dark:peer-checked:bg-electric/15 text-center transition-all">
-                <div class="text-xs font-extrabold text-slate-900 dark:text-white">TikTok</div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Konfirmasi di WA</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="platform" value="instagram" class="peer sr-only" />
-              <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 peer-checked:border-electric peer-checked:bg-blue-50 dark:peer-checked:bg-electric/15 text-center transition-all">
-                <div class="text-xs font-extrabold text-slate-900 dark:text-white">Instagram</div>
-                <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Konfirmasi di WA</div>
-              </div>
-            </label>
+
+          <!-- 4 Highlight Platforms (YouTube, TikTok, Instagram, X) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {highlightPlatforms.map((p, idx) => (
+              <label class="cursor-pointer">
+                <input
+                  type="radio"
+                  name="platform_mode"
+                  value={p.key}
+                  checked={idx === 0}
+                  class="peer sr-only"
+                />
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 peer-checked:border-electric peer-checked:bg-blue-50 dark:peer-checked:bg-electric/15 text-center transition-all h-full flex flex-col justify-center">
+                  <div class="text-xs font-extrabold text-slate-900 dark:text-white">{p.label}</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">{p.sub}</div>
+                </div>
+              </label>
+            ))}
           </div>
+
+          <!-- 5th Option: Platform Lainnya (Facebook, Threads, LinkedIn, Reddit, TikTok Shop, etc.) -->
+          <label class="block cursor-pointer">
+            <input type="radio" name="platform_mode" value="__more__" class="peer sr-only" />
+            <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-dashed border-slate-300 dark:border-white/20 peer-checked:border-solid peer-checked:border-electric peer-checked:bg-blue-50 dark:peer-checked:bg-electric/15 flex items-center justify-between gap-2 transition-all">
+              <div>
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white">Platform Lainnya</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 ml-1.5">
+                  (Facebook, Threads, LinkedIn, Reddit, TikTok Shop, Pinterest, Bluesky, Twitch, Telegram...)
+                </span>
+              </div>
+              <span class="text-[10px] font-bold text-electric dark:text-sky-300 shrink-0">Pilih</span>
+            </div>
+          </label>
+
+          <!-- Sub-Selector shown when "Platform Lainnya" is selected -->
+          <div id="extra-platform-box" class="hidden p-3.5 rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 space-y-2.5">
+            <label for="extra_platform_select" class="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">
+              Pilih Platform Tambahan:
+            </label>
+            <select
+              id="extra_platform_select"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-electric text-xs sm:text-sm font-semibold text-slate-900 dark:text-white outline-none"
+            >
+              {extraPlatforms.map((ep) => (
+                <option value={ep.key}>{ep.label} ({ep.sub})</option>
+              ))}
+            </select>
+            <div id="custom-platform-wrap" class="hidden space-y-1">
+              <label for="custom_platform_input" class="text-[11px] font-bold text-slate-700 dark:text-slate-300 block">
+                Nama Platform Target (Opsional)
+              </label>
+              <input
+                type="text"
+                id="custom_platform_input"
+                placeholder="Contoh: Google Reviews, Meta Ad Library, Quora, dll."
+                class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-electric text-xs text-slate-900 dark:text-white outline-none"
+              />
+            </div>
+          </div>
+
           <p id="platform-note" class="text-[11px] text-slate-500 dark:text-slate-400">
-            YouTube menggunakan jalur resmi YouTube Data API v3, mendukung penarikan hingga puluhan ribu komentar secara stabil.
+            YouTube mendukung penarikan komentar, balasan (replies), dan transkrip video hingga puluhan ribu baris secara stabil.
           </p>
         </div>
 
         <!-- Quantity Slider + Input -->
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <label for="comment_qty" class="text-xs font-bold text-slate-700 dark:text-slate-300">2. Target Jumlah Komentar</label>
+            <label for="comment_qty" class="text-xs font-bold text-slate-700 dark:text-slate-300">2. Target Jumlah Data / Komentar</label>
             <div class="flex gap-1.5">
               {[1000, 5000, 10000, 25000].map((preset) => (
                 <button
@@ -128,7 +202,7 @@ const waNumber = getContactWhatsApp();
           <input
             type="range"
             id="comment_qty_range"
-            aria-label="Geser target jumlah komentar scraping"
+            aria-label="Geser target jumlah data scraping"
             min="1000"
             max="50000"
             step="1000"
@@ -164,13 +238,13 @@ const waNumber = getContactWhatsApp();
         </div>
 
         <div class="space-y-1.5">
-          <label for="target_urls" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">5. Link Video / Postingan Target (Bisa Lebih dari 1 Link)</label>
+          <label for="target_urls" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">5. Link Target / Kata Kunci Pencarian (Bisa Lebih dari 1 Baris)</label>
           <textarea
             id="target_urls"
             name="target_urls"
             rows="3"
             required
-            placeholder="Tempel 1 atau beberapa URL video/postingan di sini (pisahkan per baris)..."
+            placeholder="Tempel 1 atau beberapa URL video/postingan/profil/thread di sini (pisahkan per baris)..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-electric text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
           ></textarea>
         </div>
@@ -181,7 +255,7 @@ const waNumber = getContactWhatsApp();
             type="text"
             id="notes"
             name="notes"
-            placeholder="Contoh: Minta kolom username dianonimkan untuk keperluan skripsi..."
+            placeholder="Contoh: Kolom username dianonimkan untuk skripsi, atau butuh juga transkrip video..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-electric text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
           />
         </div>
@@ -210,11 +284,11 @@ const waNumber = getContactWhatsApp();
               <strong id="summary-platform" class="text-white uppercase">YOUTUBE</strong>
             </div>
             <div class="flex justify-between text-slate-300">
-              <span>Target Komentar</span>
+              <span>Target Data</span>
               <strong id="summary-qty" class="text-white">10.000 komentar</strong>
             </div>
             <div class="flex justify-between text-slate-300">
-              <span>Tarif per Komentar</span>
+              <span>Tarif per Item</span>
               <strong id="summary-unit" class="text-lime-pill">Rp 5 / komentar</strong>
             </div>
           </div>
@@ -225,7 +299,7 @@ const waNumber = getContactWhatsApp();
               Rp 50.000
             </div>
             <p class="text-[11px] text-slate-400 mt-1">
-              Format output: CSV / Excel (tanggal, teks komentar, jumlah like, jumlah balasan, dan opsi anonimisasi username).
+              Output rapi CSV / Excel (tanggal, isi teks/komentar, metrik like/balasan, serta opsi anonimisasi username gratis).
             </p>
           </div>
         </div>
@@ -234,19 +308,19 @@ const waNumber = getContactWhatsApp();
         <div class="p-5 rounded-2xl bc-card space-y-2.5">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">Ketentuan Layanan &amp; Privasi Data</h3>
           <ul class="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed list-disc pl-4">
-            <li>Hanya melayani pengambilan komentar pada postingan/video yang bersifat publik (tanpa membobol akun privat).</li>
-            <li>Tersedia opsi <strong class="text-slate-900 dark:text-slate-200">anonimisasi username</strong> secara gratis untuk menjaga kepatuhan riset akademis dan privasi.</li>
-            <li>Pembeli bertanggung jawab penuh atas penggunaan data dan dilarang menggunakan hasil untuk doxing, spam, atau pelanggaran hukum.</li>
-            <li>Untuk TikTok &amp; Instagram, admin akan mengecek keterbacaan link dan biaya operasional final sebelum pembayaran dilakukan.</li>
+            <li>Hanya melayani penarikan data dari postingan, video, atau profil yang bersifat publik (tanpa mengakses akun privat).</li>
+            <li>Tersedia opsi <strong class="text-slate-900 dark:text-slate-200">anonimisasi username</strong> gratis untuk kepatuhan riset akademis dan privasi.</li>
+            <li>Pembeli bertanggung jawab penuh atas penggunaan data dan dilarang menggunakannya untuk doxing, spam, atau pelanggaran hukum.</li>
+            <li>Admin akan mengonfirmasi jumlah data publik yang tersedia dan biaya final di WhatsApp sebelum pengerjaan dimulai.</li>
           </ul>
           <div class="pt-2">
             <a
-              href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin BEACODE, saya mau tanya-tanya dulu soal jasa scraping komentar.')}`}
+              href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin BEACODE, saya mau konsultasi kebutuhan jasa scraping data media sosial.')}`}
               target="_blank"
               rel="noopener noreferrer"
               class="inline-block text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
             >
-              Perlu konsultasi sebelum mengisi formulir? <span class="whitespace-nowrap">Chat WhatsApp 0857-3047-0740 →</span>
+              Butuh scraping format khusus? <span class="whitespace-nowrap">Chat WhatsApp 0857-3047-0740 -></span>
             </a>
           </div>
         </div>
@@ -261,6 +335,10 @@ const waNumber = getContactWhatsApp();
     const form = document.getElementById('scraping-order-form') as HTMLFormElement | null;
     const qtyInput = document.getElementById('comment_qty') as HTMLInputElement | null;
     const qtyRange = document.getElementById('comment_qty_range') as HTMLInputElement | null;
+    const extraBox = document.getElementById('extra-platform-box');
+    const extraSelect = document.getElementById('extra_platform_select') as HTMLSelectElement | null;
+    const customWrap = document.getElementById('custom-platform-wrap');
+    const customInput = document.getElementById('custom_platform_input') as HTMLInputElement | null;
     const platformNote = document.getElementById('platform-note');
     const summaryPlatform = document.getElementById('summary-platform');
     const summaryQty = document.getElementById('summary-qty');
@@ -270,20 +348,67 @@ const waNumber = getContactWhatsApp();
     const feedbackBox = document.getElementById('order-feedback');
     const submitBtn = document.getElementById('order-submit-btn') as HTMLButtonElement | null;
 
-    const platformNotes: Record<string, string> = {
-      youtube: 'YouTube menggunakan jalur resmi YouTube Data API v3, mendukung penarikan hingga puluhan ribu komentar secara stabil.',
-      tiktok: 'TikTok membutuhkan konfirmasi jumlah komentar publik & estimasi biaya akhir oleh admin di WhatsApp sebelum pembayaran.',
-      instagram: 'Instagram membutuhkan konfirmasi ketersediaan komentar publik pada link target oleh admin di WhatsApp sebelum pembayaran.',
+    const platformLabels: Record<string, string> = {
+      youtube: 'YouTube',
+      tiktok: 'TikTok',
+      instagram: 'Instagram',
+      x: 'X (Twitter)',
+      facebook: 'Facebook',
+      threads: 'Threads',
+      linkedin: 'LinkedIn',
+      reddit: 'Reddit',
+      tiktok_shop: 'TikTok Shop',
+      pinterest: 'Pinterest',
+      bluesky: 'Bluesky',
+      twitch: 'Twitch',
+      telegram: 'Telegram',
+      other: 'Platform Lainnya',
     };
 
+    const platformNotes: Record<string, string> = {
+      youtube: 'YouTube mendukung penarikan komentar, balasan (replies), dan transkrip video hingga puluhan ribu baris secara stabil.',
+      tiktok: 'TikTok mendukung penarikan komentar, balasan, data video, tagar, hingga ulasan TikTok Shop. Estimasi final dikonfirmasi di WA.',
+      instagram: 'Instagram mendukung penarikan komentar postingan/Reels, transkrip, serta metadata publik. Konfirmasi ketersediaan di WA.',
+      x: 'X (Twitter) mendukung penarikan balasan (replies), utas (thread), profil, dan hasil pencarian topik publik.',
+      facebook: 'Facebook mendukung penarikan postingan halaman publik, komentar, dan data Meta Ad Library.',
+      threads: 'Threads mendukung penarikan utas publik dan balasan diskusi dari akun terbuka.',
+      linkedin: 'LinkedIn mendukung penarikan data halaman perusahaan, profil publik, dan unggahan terbuka.',
+      reddit: 'Reddit mendukung penarikan utas subreddit beserta seluruh komentar diskusi untuk analisis sentimen.',
+      tiktok_shop: 'TikTok Shop mendukung penarikan daftar produk, detail harga, serta ulasan pembeli.',
+      pinterest: 'Pinterest mendukung penarikan data pin dan pencarian topik visual publik.',
+      bluesky: 'Bluesky mendukung penarikan postingan dan diskusi publik.',
+      twitch: 'Twitch mendukung penarikan metadata channel dan klip publik.',
+      telegram: 'Telegram mendukung penarikan riwayat pesan dari channel publik.',
+      other: 'Tulis nama platform publik dan link target Anda; admin akan mengecek keterbacaannya terlebih dahulu di WhatsApp.',
+    };
+
+    function getActivePlatform(): string {
+      const mode = (document.querySelector('input[name="platform_mode"]:checked') as HTMLInputElement)?.value || 'youtube';
+      if (mode === '__more__') {
+        return extraSelect?.value || 'facebook';
+      }
+      return mode;
+    }
+
     function recalc() {
+      const mode = (document.querySelector('input[name="platform_mode"]:checked') as HTMLInputElement)?.value || 'youtube';
+      const isMore = mode === '__more__';
+      extraBox?.classList.toggle('hidden', !isMore);
+
+      const selectedPlatform = getActivePlatform();
+      customWrap?.classList.toggle('hidden', !(isMore && selectedPlatform === 'other'));
+
       const qty = Math.max(100, Number(qtyInput?.value || 1000));
-      const selectedPlatform = (document.querySelector('input[name="platform"]:checked') as HTMLInputElement)?.value || 'youtube';
       const isPromo = qty >= 10000;
       const unit = isPromo ? 5 : 10;
       const total = qty * unit;
 
-      if (summaryPlatform) summaryPlatform.textContent = selectedPlatform.toUpperCase();
+      const displayName =
+        selectedPlatform === 'other' && customInput?.value.trim()
+          ? customInput.value.trim()
+          : platformLabels[selectedPlatform] || selectedPlatform.toUpperCase();
+
+      if (summaryPlatform) summaryPlatform.textContent = displayName;
       if (platformNote) platformNote.textContent = platformNotes[selectedPlatform] || '';
       if (summaryQty) summaryQty.textContent = `${qty.toLocaleString('id-ID')} komentar`;
       if (summaryUnit) {
@@ -318,9 +443,11 @@ const waNumber = getContactWhatsApp();
         recalc();
       });
     });
-    document.querySelectorAll('input[name="platform"]').forEach((r) => {
+    document.querySelectorAll('input[name="platform_mode"]').forEach((r) => {
       r.addEventListener('change', recalc);
     });
+    extraSelect?.addEventListener('change', recalc);
+    customInput?.addEventListener('input', recalc);
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -331,10 +458,12 @@ const waNumber = getContactWhatsApp();
       feedbackBox.classList.add('hidden');
 
       const fd = new FormData(form);
+      const selectedPlatform = getActivePlatform();
       const payload = {
         customer_name: fd.get('customer_name'),
         customer_whatsapp: fd.get('customer_whatsapp'),
-        platform: fd.get('platform'),
+        platform: selectedPlatform,
+        custom_platform: selectedPlatform === 'other' ? (customInput?.value || '').trim() : '',
         target_urls: fd.get('target_urls'),
         comment_qty: Number(fd.get('comment_qty')),
         notes: fd.get('notes'),

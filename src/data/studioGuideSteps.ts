@@ -17,6 +17,7 @@ export interface SevenStepItem {
 
 export interface AccountGalleryFrame {
   src: string;
+  videoSrc?: string;
   label: string;
   skillSlug?: string;
 }
@@ -30,6 +31,7 @@ export interface AccountStyleGuideMeta {
   renderLoad: 'Ringan' | 'Sedang' | 'Padat';
   bestFor: string;
   cover: string;
+  videoSrc: string;
   galleryFrames: AccountGalleryFrame[];
   accent: string;
   accountSkillSlugs: string[];
@@ -259,10 +261,11 @@ export const ACCOUNT_STYLE_GUIDES: AccountStyleGuideMeta[] = [
     renderLoad: 'Sedang',
     bestFor: 'Drama 3D bersambung, cerita logika sehari-hari, edukasi teknologi & fenomena sains',
     cover: '/images/studio/real/nalar_lab_drama.jpg',
+    videoSrc: '/videos/studio/nalar_lab_drama.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/nalar_lab_drama.jpg', label: 'Drama 3D Bersambung', skillSlug: 'nalarlab-drama-3d-standar-minimal' },
-      { src: '/images/studio/real/nalar_lab_cerita.jpg', label: 'Cerita Nalar Sehari-Hari', skillSlug: 'nalarlab-cerita-nalar-sehari-hari' },
-      { src: '/images/studio/real/nalar_lab_absurd.jpg', label: 'Micro-Shorts Absurd', skillSlug: 'lintas-absurd-micro-shorts' },
+      { src: '/images/studio/real/nalar_lab_drama.jpg', videoSrc: '/videos/studio/nalar_lab_drama.mp4', label: 'Drama 3D Bersambung', skillSlug: 'nalarlab-drama-3d-standar-minimal' },
+      { src: '/images/studio/real/nalar_lab_cerita.jpg', videoSrc: '/videos/studio/nalar_lab_cerita.mp4', label: 'Cerita Nalar Sehari-Hari', skillSlug: 'nalarlab-cerita-nalar-sehari-hari' },
+      { src: '/images/studio/real/nalar_lab_absurd.jpg', videoSrc: '/videos/studio/nalar_lab_absurd.mp4', label: 'Micro-Shorts Absurd', skillSlug: 'lintas-absurd-micro-shorts' },
     ],
     accent: '#E65B1B',
     accountSkillSlugs: [
@@ -285,9 +288,10 @@ Tampilkan hook, naskah, dan rencana shot dulu sebelum masuk tahap audio dan stor
     renderLoad: 'Ringan',
     bestFor: 'Slice-of-life keluarga, refleksi diri, mindset tenang, & micro-metaphor hemat render',
     cover: '/images/studio/real/nalar_rasa_main.jpg',
+    videoSrc: '/videos/studio/nalar_rasa_main.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/nalar_rasa_main.jpg', label: 'Metafora 2D Hangat', skillSlug: 'nalarrasa-produksi-stickman-2d' },
-      { src: '/images/studio/real/nalar_rasa_scene.jpg', label: 'Storytelling Letterbox', skillSlug: 'nalarrasa-produksi-stickman-2d' },
+      { src: '/images/studio/real/nalar_rasa_main.jpg', videoSrc: '/videos/studio/nalar_rasa_main.mp4', label: 'Metafora 2D Hangat', skillSlug: 'nalarrasa-produksi-stickman-2d' },
+      { src: '/images/studio/real/nalar_rasa_scene.jpg', videoSrc: '/videos/studio/nalar_rasa_main.mp4', label: 'Storytelling Letterbox', skillSlug: 'nalarrasa-produksi-stickman-2d' },
     ],
     accent: '#2563EB',
     accountSkillSlugs: ['nalarrasa-produksi-stickman-2d'],
@@ -306,9 +310,10 @@ Tampilkan naskah dan rencana 3-4 adegan dulu sebelum lanjut.`,
     renderLoad: 'Sedang',
     bestFor: 'Kisah hikmah, kontemplasi visual tenang tanpa teks berlebihan, dan variasi 3 mode kreatif',
     cover: '/images/studio/real/ruang_tadabbur_main.jpg',
+    videoSrc: '/videos/studio/ruang_tadabbur_main.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/ruang_tadabbur_main.jpg', label: 'Kisah Visual Hangat', skillSlug: 'ruangtadabbur-produksi-kisah' },
-      { src: '/images/studio/real/ruang_tadabbur_xray.jpg', label: 'Metafora Akar X-Ray', skillSlug: 'lintas-mode-taktil-kaca-chibi' },
+      { src: '/images/studio/real/ruang_tadabbur_main.jpg', videoSrc: '/videos/studio/ruang_tadabbur_main.mp4', label: 'Kisah Visual Hangat', skillSlug: 'ruangtadabbur-produksi-kisah' },
+      { src: '/images/studio/real/ruang_tadabbur_xray.jpg', videoSrc: '/videos/studio/ruang_tadabbur_xray.mp4', label: 'Metafora Akar X-Ray', skillSlug: 'lintas-mode-taktil-kaca-chibi' },
     ],
     accent: '#10B981',
     accountSkillSlugs: ['ruangtadabbur-produksi-kisah'],
@@ -331,9 +336,10 @@ Tampilkan naskah dan pilihan mode visualnya dulu sebelum lanjut.`,
     renderLoad: 'Sedang',
     bestFor: 'Berita viral, kebijakan ekonomi/dompet warga, dan geopolitik tech yang dicerna santai',
     cover: '/images/studio/real/nalar_berita_main.jpg',
+    videoSrc: '/videos/studio/nalar_berita_main.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/nalar_berita_main.jpg', label: 'Editorial 3D Isu RI', skillSlug: 'nalarberita-editorial-3d' },
-      { src: '/images/studio/real/nalar_berita_fire.jpg', label: 'Simulasi Fenomena Viral', skillSlug: 'nalarberita-editorial-3d' },
+      { src: '/images/studio/real/nalar_berita_main.jpg', videoSrc: '/videos/studio/nalar_berita_main.mp4', label: 'Editorial 3D Isu RI', skillSlug: 'nalarberita-editorial-3d' },
+      { src: '/images/studio/real/nalar_berita_fire.jpg', videoSrc: '/videos/studio/nalar_berita_fire.mp4', label: 'Simulasi Fenomena Viral', skillSlug: 'nalarberita-editorial-3d' },
     ],
     accent: '#7C3AED',
     accountSkillSlugs: ['nalarberita-editorial-3d'],
@@ -352,9 +358,10 @@ Tampilkan cek fakta dan draf naskah dulu sebelum lanjut.`,
     renderLoad: 'Padat',
     bestFor: 'Eksperimen "Bagaimana Jika (What-If)" absurd, bedah cara kerja mesin/benda, & sains ringan',
     cover: '/images/studio/real/coba_bikin_main.jpg',
+    videoSrc: '/videos/studio/coba_bikin_main.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/coba_bikin_main.jpg', label: 'Eskalasi What-If Absurd', skillSlug: 'cobabikin-absurd-what-if-3d' },
-      { src: '/images/studio/real/coba_bikin_hero.jpg', label: 'Aksi Karakter Anime 3D', skillSlug: 'cobabikin-absurd-what-if-3d' },
+      { src: '/images/studio/real/coba_bikin_main.jpg', videoSrc: '/videos/studio/coba_bikin_main.mp4', label: 'Eskalasi What-If Absurd', skillSlug: 'cobabikin-absurd-what-if-3d' },
+      { src: '/images/studio/real/coba_bikin_hero.jpg', videoSrc: '/videos/studio/coba_bikin_main.mp4', label: 'Aksi Karakter Anime 3D', skillSlug: 'cobabikin-absurd-what-if-3d' },
     ],
     accent: '#0891B2',
     accountSkillSlugs: ['cobabikin-absurd-what-if-3d'],
@@ -373,9 +380,10 @@ Tampilkan naskah dan rencana visual cutaway dulu sebelum lanjut.`,
     renderLoad: 'Ringan',
     bestFor: 'Cerita mistis kampung yang hangat, horor-komedi deadpan, & serial karakter tetap',
     cover: '/images/studio/real/gang_senja_main.jpg',
+    videoSrc: '/videos/studio/gang_senja_main.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/gang_senja_main.jpg', label: 'Atmosfer Bokeh 2.5D', skillSlug: 'gangsenja-cerita-mistis' },
-      { src: '/images/studio/real/gang_senja_night.jpg', label: 'Adegan Malam Kampung', skillSlug: 'gangsenja-cerita-mistis' },
+      { src: '/images/studio/real/gang_senja_main.jpg', videoSrc: '/videos/studio/gang_senja_main.mp4', label: 'Atmosfer Bokeh 2.5D', skillSlug: 'gangsenja-cerita-mistis' },
+      { src: '/images/studio/real/gang_senja_night.jpg', videoSrc: '/videos/studio/gang_senja_main.mp4', label: 'Adegan Malam Kampung', skillSlug: 'gangsenja-cerita-mistis' },
     ],
     accent: '#DC2626',
     accountSkillSlugs: ['gangsenja-cerita-mistis'],
@@ -393,60 +401,71 @@ export const ACCOUNT_HANDLE_MAP: Record<string, string> = Object.fromEntries(
 
 export const SKILL_PREVIEW_IMAGES: Record<
   string,
-  { src: string; caption: string; handle?: string }
+  { src: string; videoSrc?: string; caption: string; handle?: string }
 > = {
   'nalarlab-drama-3d-standar-minimal': {
     src: '/images/studio/real/nalar_lab_drama.jpg',
+    videoSrc: '/videos/studio/nalar_lab_drama.mp4',
     caption: 'Cuplikan Drama 3D @nalar.lab_',
     handle: '@nalar.lab_',
   },
   'nalarlab-cerita-nalar-sehari-hari': {
     src: '/images/studio/real/nalar_lab_cerita.jpg',
+    videoSrc: '/videos/studio/nalar_lab_cerita.mp4',
     caption: 'Cuplikan Sains Harian @nalar.lab_',
     handle: '@nalar.lab_',
   },
   'nalarlab-technical-guardrails': {
     src: '/images/studio/real/nalar_lab_drama.jpg',
+    videoSrc: '/videos/studio/nalar_lab_drama.mp4',
     caption: 'Guardrails Anti-Bug @nalar.lab_',
     handle: '@nalar.lab_',
   },
   'nalarrasa-produksi-stickman-2d': {
     src: '/images/studio/real/nalar_rasa_main.jpg',
+    videoSrc: '/videos/studio/nalar_rasa_main.mp4',
     caption: 'Cuplikan Stickman 2D @nalar.rasa_',
     handle: '@nalar.rasa_',
   },
   'ruangtadabbur-produksi-kisah': {
     src: '/images/studio/real/ruang_tadabbur_main.jpg',
+    videoSrc: '/videos/studio/ruang_tadabbur_main.mp4',
     caption: 'Cuplikan Kisah Visual @ruang.tadabbur_',
     handle: '@ruang.tadabbur_',
   },
   'nalarberita-editorial-3d': {
     src: '/images/studio/real/nalar_berita_main.jpg',
+    videoSrc: '/videos/studio/nalar_berita_main.mp4',
     caption: 'Cuplikan Editorial 3D @nalar.berita_',
     handle: '@nalar.berita_',
   },
   'cobabikin-absurd-what-if-3d': {
     src: '/images/studio/real/coba_bikin_main.jpg',
+    videoSrc: '/videos/studio/coba_bikin_main.mp4',
     caption: 'Cuplikan What-If 3D @cobabikin.id',
     handle: '@cobabikin.id',
   },
   'gangsenja-cerita-mistis': {
     src: '/images/studio/real/gang_senja_main.jpg',
+    videoSrc: '/videos/studio/gang_senja_main.mp4',
     caption: 'Cuplikan Horor-Mistis 2.5D @gangsenja.id',
     handle: '@gangsenja.id',
   },
   'lintas-absurd-micro-shorts': {
     src: '/images/studio/real/nalar_lab_absurd.jpg',
+    videoSrc: '/videos/studio/nalar_lab_absurd.mp4',
     caption: 'Cuplikan Micro-Shorts Absurd @nalar.lab_',
     handle: '@nalar.lab_',
   },
   'lintas-mode-taktil-kaca-chibi': {
     src: '/images/studio/real/ruang_tadabbur_xray.jpg',
+    videoSrc: '/videos/studio/ruang_tadabbur_xray.mp4',
     caption: 'Cuplikan Mode Variasi @ruang.tadabbur_',
     handle: '@ruang.tadabbur_',
   },
   'lintas-multiscene-sfx-hook': {
     src: '/images/studio/real/nalar_berita_fire.jpg',
+    videoSrc: '/videos/studio/nalar_berita_fire.mp4',
     caption: 'Cuplikan Multi-Scene Cepat @nalar.berita_',
     handle: '@nalar.berita_',
   },

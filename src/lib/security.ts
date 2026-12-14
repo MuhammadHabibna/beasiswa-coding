@@ -216,6 +216,7 @@ export function applySecurityHeaders(response: Response, request: Request): void
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' https://cdn.lynkid.my.id https://i.ytimg.com data: blob:",
+    "media-src 'self' https://*.r2.dev https://*.supabase.co blob:",
     "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
     "connect-src 'self' https://*.supabase.co",
     "frame-ancestors 'none'",
