@@ -304,7 +304,7 @@ const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePac
                 </div>
                 <div class="px-4 pb-4">
                   <a href={`/studio/${st.slug}`} class="btn-ghost-dark text-[11px] py-2 w-full">
-                    Lihat Detail &amp; Contoh {st.name.split(' ')[0]}
+                    Lihat Detail &amp; Contoh {st.name.replace(/ (3D|2D|2\.5D|Cinema|Editorial).*$/, '')}
                   </a>
                 </div>
               </div>
