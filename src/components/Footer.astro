@@ -1,67 +1,66 @@
 ---
-import { pijak2027, aicamp2026 } from '../data/programs';
-import { lynkStoreInfo } from '../data/digitalProducts';
+import { getContactWhatsApp } from '../lib/supabase';
+const wa = getContactWhatsApp();
+const waLink = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin beacode, saya ingin bertanya tentang Studio AI / Jasa Scraping.')}`;
 ---
-<footer class="bg-[#0B111E] border-t border-slate-800 text-slate-400 text-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-14">
-        
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-800/80">
-            
-            <!-- Col 1: Brand -->
-            <div class="space-y-3">
-                <a href="/" class="flex items-center space-x-2.5">
-                    <img src="/images/pijak_logo.svg" alt="Beacode Hub" class="w-7 h-7 rounded-lg object-contain" />
-                    <span class="text-xl font-extrabold text-white tracking-tight">beacode<span class="text-primary font-bold">hub</span></span>
-                </a>
-                <p class="text-xs text-slate-400 max-w-sm leading-relaxed font-normal">
-                    Portal direktori informasi beasiswa coding &amp; AI resmi di Indonesia sekaligus katalog aset digital developer dan studio animasi AI dari habib.creations.
-                </p>
-            </div>
 
-            <!-- Col 2: Beasiswa Aktif -->
-            <div>
-                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Beasiswa Aktif</h4>
-                <ul class="space-y-2 text-xs">
-                    <li><a href="/pijak-2027" class="hover:text-white transition-colors text-emerald-400 font-semibold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Panduan Pijak 2027 (IBM)</a></li>
-                    <li><a href="/ai-camp-2026" class="hover:text-white transition-colors text-emerald-400 font-semibold flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Panduan AI Camp 2026 (DBS)</a></li>
-                    <li><a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Daftar Resmi Pijak 2027</a></li>
-                    <li><a href={aicamp2026.ctaLink} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Daftar Resmi AI Camp DBS</a></li>
-                </ul>
-            </div>
-
-            <!-- Col 3: Katalog Produk Menu -->
-            <div>
-                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Katalog Menu Lynk.id</h4>
-                <ul class="space-y-2 text-xs">
-                    <li><a href="/katalog" class="hover:text-white transition-colors font-semibold text-blue-400">Semua Menu Produk</a></li>
-                    <li><a href="/katalog?category=animasi-ai" class="hover:text-white transition-colors">Animasi AI Gemini &amp; Skills</a></li>
-                    <li><a href="/katalog?category=source-code" class="hover:text-white transition-colors">Source Code Web &amp; Game</a></li>
-                    <li><a href="/katalog?category=dataset-ai" class="hover:text-white transition-colors">Dataset NLP &amp; Model AI</a></li>
-                    <li><a href="/katalog?category=ecourse" class="hover:text-white transition-colors">E-Course &amp; Kuis Python</a></li>
-                    <li><a href={lynkStoreInfo.storeUrl} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Storefront: lynk.id/{lynkStoreInfo.username}</a></li>
-                </ul>
-            </div>
-
-            <!-- Col 4: Mitra & Kontak -->
-            <div>
-                <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Mitra &amp; Sumber Resmi</h4>
-                <ul class="space-y-2 text-xs">
-                    <li><a href="https://dicoding.com" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Dicoding Indonesia</a></li>
-                    <li><a href="https://skillsbuild.org" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">IBM SkillsBuild Global</a></li>
-                    <li><a href="https://go.dbs.com/dbsfaicamp" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Info Resmi DBS AI Camp</a></li>
-                    <li><a href={pijak2027.faqLink} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Dokumen FAQ Resmi Pijak</a></li>
-                    <li><a href="mailto:pijak@dicoding.com" class="hover:text-white transition-colors">Kontak: pijak@dicoding.com</a></li>
-                </ul>
-            </div>
-
+<footer class="bg-[#05060A] border-t border-white/[0.08] text-slate-400 pt-14 pb-24 md:pb-12 px-4">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/[0.08]">
+      <div class="space-y-3">
+        <a href="/" class="inline-flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-ember-bright to-ember flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+          </div>
+          <span class="font-display text-lg font-extrabold text-white tracking-tight">
+            BEACODE<span class="text-slate-400">.HUB</span>
+          </span>
+        </a>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Portal produksi video animasi AI berbasis SKILL.md (Lifetime &amp; Per Style Akun), jasa scraping komentar untuk riset, katalog aset coding di Lynk.id, serta informasi beasiswa IT gratis.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href={waLink} target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors">
+            WhatsApp: 0857-3047-0740
+          </a>
         </div>
+      </div>
 
-        <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 text-center sm:text-left">
-            <p>© 2026–2027 Beacode Hub &amp; habib.creations.</p>
-            <p class="text-[11px] text-slate-600">
-                Pendaftaran beasiswa melalui Dicoding.com • Produk digital melalui Lynk.id.
-            </p>
-        </div>
+      <div>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Studio AI Skills</h4>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/studio/lifetime-all-access" class="hover:text-white transition-colors">Lifetime All-Access (Semua 6 Akun)</a></li>
+          <li><a href="/studio" class="hover:text-white transition-colors">6 Style Akun Studio AI</a></li>
+          <li><a href="/akses/login" class="hover:text-white transition-colors">Login Portal Member (/akses)</a></li>
+          <li><a href="https://lynk.id/habib.creations" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Checkout Resmi: lynk.id/habib.creations</a></li>
+        </ul>
+      </div>
 
+      <div>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Jasa &amp; Katalog</h4>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/jasa" class="hover:text-white transition-colors">Jasa Scraping Komentar (YouTube / TikTok / IG)</a></li>
+          <li><a href="/katalog" class="hover:text-white transition-colors">Katalog 14 Source Code &amp; Dataset</a></li>
+          <li><a href="/katalog?category=dataset-ai" class="hover:text-white transition-colors">Dataset NLP &amp; Model Machine Learning</a></li>
+          <li><a href="/katalog?category=ecourse" class="hover:text-white transition-colors">E-Course &amp; Bank Soal Python</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Beasiswa IT Gratis</h4>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/pijak-2027" class="hover:text-white transition-colors">Pijak 2027 x IBM SkillsBuild</a></li>
+          <li><a href="/ai-camp-2026" class="hover:text-white transition-colors">AI Camp 2026 x DBS Foundation</a></li>
+          <li><a href="mailto:zenmatho62@gmail.com" class="hover:text-white transition-colors">Email: zenmatho62@gmail.com</a></li>
+        </ul>
+      </div>
     </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+      <p>beacode.vercel.app — Transaksi produk digital diproses melalui Lynk.id; koordinasi jasa melalui WhatsApp resmi.</p>
+      <p>Akses Lifetime berlaku selama platform beroperasi. 1 akun hanya untuk penggunaan pribadi.</p>
+    </div>
+  </div>
 </footer>

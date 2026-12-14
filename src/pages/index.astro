@@ -1,27 +1,650 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
-import Programs from '../components/Programs.astro';
-import DigitalProducts from '../components/DigitalProducts.astro';
-import ScholarshipQuickHub from '../components/ScholarshipQuickHub.astro';
-import Certificates from '../components/Certificates.astro';
-import CTABand from '../components/CTABand.astro';
 import Footer from '../components/Footer.astro';
+import {
+  getStudioPacks,
+  getPublicSkillMetadata,
+  getSkillChangelogs,
+  getLegacyProducts,
+  getScholarshipPrograms,
+  formatRupiah,
+} from '../lib/catalog';
+import { getContactWhatsApp } from '../lib/supabase';
+
+const [packs, skills, changelogs, legacyProducts, scholarships] = await Promise.all([
+  getStudioPacks(),
+  getPublicSkillMetadata(),
+  getSkillChangelogs(5),
+  getLegacyProducts(),
+  getScholarshipPrograms(),
+]);
+
+const lifetimePack = packs.find((p) => p.pack_type === 'lifetime') || packs[0];
+const accountPacks = packs.filter((p) => p.pack_type === 'account_pack');
+const topLegacy = legacyProducts.slice(0, 5);
+const waNumber = getContactWhatsApp();
 ---
 
-<Layout 
-    title="Beacode Hub - Portal Beasiswa Coding Resmi & Katalog Aset AI"
-    description="Akses pendaftaran beasiswa IT gratis Pijak 2027 (IBM SkillsBuild) dan AI Camp 2026 (DBS Foundation) lengkap dengan panduan misi wajib, serta katalog produk digital dan workflow animasi AI Gemini oleh habib.creations."
+<Layout
+  title="BEACODE.HUB — Studio AI Skills Lifetime, Jasa Scraping & Beasiswa IT Gratis"
+  description="Portal resmi beacode: akses Lifetime 6 Style Akun & 11 SKILL.md produksi video animasi AI end-to-end, jasa scraping komentar media sosial, katalog source code Lynk.id, dan beasiswa IT gratis."
 >
-	<Navbar />
-    <main>
-        <Hero />
-        <Programs />
-        <DigitalProducts />
-        <ScholarshipQuickHub />
-        <Certificates />
-        <CTABand />
-    </main>
-    <Footer />
+  <Navbar />
+
+  <main class="pt-20 pb-12 px-3 sm:px-6 max-w-[1380px] mx-auto space-y-14">
+
+    <!-- ================================================================ -->
+    <!-- HERO SHELL (Bet500-Inspired Dark Obsidian Rounded Frame + Mascot) -->
+    <!-- ================================================================ -->
+    <section class="relative rounded-[28px] bg-[#0C0E14] border border-white/[0.08] overflow-visible shadow-2xl">
+      <!-- Ambient Ember & Electric Depth Glows -->
+      <div class="absolute inset-0 rounded-[28px] overflow-hidden pointer-events-none">
+        <div class="absolute -top-24 right-[8%] w-[520px] h-[520px] rounded-full bg-ember/25 blur-[130px]"></div>
+        <div class="absolute bottom-0 left-[12%] w-[420px] h-[280px] rounded-full bg-electric/15 blur-[120px]"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_35%,rgba(230,91,27,0.16),transparent_58%)]"></div>
+      </div>
+
+      <div class="relative z-10 px-5 sm:px-10 pt-8 sm:pt-12 pb-10">
+        <!-- Hero Top Split -->
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <!-- Left Editorial Typography & Actions -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-bold text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-lime-pill animate-pulse"></span>
+              <span>6 Style Akun Studio • {skills.length} Panduan &amp; SKILL.md • Update Lifetime</span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.7rem] font-extrabold uppercase tracking-tight leading-[1.03] text-white">
+              BIKIN VIDEO AI.<br />
+              <span class="bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                END TO END.
+              </span>
+            </h1>
+
+            <p class="text-sm sm:text-[15px] text-slate-400 leading-relaxed max-w-xl">
+              Satu portal untuk <strong class="text-white">6 style akun animasi AI</strong> lengkap dengan file <code class="text-orange-300 bg-white/5 px-1.5 py-0.5 rounded text-xs">SKILL.md</code> siap pasang di Claude Code, Codex CLI, &amp; Antigravity — plus jasa scraping komentar untuk riset dan info beasiswa IT gratis.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="/studio/lifetime-all-access" class="btn-electric px-6 py-3 text-sm gap-2">
+                <span>Buka Lifetime {lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 99.000'}</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </a>
+              <a href="/akses/login" class="btn-ghost-dark px-5 py-3 text-sm gap-2">
+                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+                <span>Masuk Portal Member</span>
+              </a>
+            </div>
+
+            <!-- Compact Verified Proof Strip -->
+            <div class="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400 border-t border-white/[0.08]">
+              <div><strong class="text-white font-display text-sm">6</strong> Style Akun Siap Pakai</div>
+              <div><strong class="text-white font-display text-sm">11</strong> File SKILL.md Teruji</div>
+              <div><strong class="text-white font-display text-sm">4</strong> Panduan Pemula Nol-ke-Render</div>
+              <div><strong class="text-emerald-400 font-display text-sm">{scholarships.length}</strong> Beasiswa IT Aktif</div>
+            </div>
+          </div>
+
+          <!-- Right Brand-New Original 3D Mascot -->
+          <div class="lg:col-span-5 flex justify-center lg:justify-end relative">
+            <div class="relative w-72 sm:w-80 lg:w-[370px] aspect-square animate-float-slow">
+              <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-ember/40 via-orange-500/20 to-electric/25 blur-3xl pointer-events-none"></div>
+              <img
+                src="/images/brand/beacode_mascot_hero.jpg"
+                alt="Maskot 3D Resmi BEACODE Studio AI"
+                class="relative z-10 w-full h-full object-contain [mask-image:radial-gradient(circle_at_center,black_46%,transparent_75%)]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- BEACODE ORIGINALS: TILTED LIFETIME CARD + 6 PORTRAIT CARDS   -->
+        <!-- ============================================================ -->
+        <div class="mt-8 sm:mt-10">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-display text-base sm:text-lg font-extrabold tracking-tight text-white uppercase">
+                BEACODE Studio Originals
+              </h2>
+              <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">
+                Lifetime {lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 99.000'} • Satuan Rp 18.000
+              </span>
+            </div>
+            <a href="/studio" class="text-xs font-bold text-slate-300 hover:text-white inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 transition-colors">
+              <span>Lihat Semua</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="flex flex-col xl:flex-row gap-5 items-stretch">
+            <!-- Left Tilted Featured Lifetime Card (Bet500 Breakout Card Signature) -->
+            {lifetimePack && (
+              <a
+                href={`/studio/${lifetimePack.slug}`}
+                class="featured-tilted-card relative xl:w-[235px] shrink-0 rounded-2xl overflow-hidden border border-orange-500/40 shadow-glow-crimson group flex flex-col justify-end min-h-[260px] xl:min-h-[285px]"
+              >
+                <img
+                  src={lifetimePack.cover_image}
+                  alt={lifetimePack.name}
+                  class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#07080C] via-[#07080C]/45 to-transparent"></div>
+                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-lime-pill text-[#07080C] text-[10px] font-black uppercase tracking-wider shadow-md">
+                  ALL-IN • {formatRupiah(lifetimePack.price_idr)}
+                </span>
+                <div class="relative z-10 p-4 text-center space-y-1.5">
+                  <div class="font-display text-xl font-black uppercase tracking-tight text-white drop-shadow">
+                    LIFETIME
+                  </div>
+                  <div class="inline-block px-2.5 py-0.5 rounded-md border border-white/30 bg-black/45 backdrop-blur-sm text-[9px] font-extrabold uppercase tracking-wider text-orange-200">
+                    SEMUA 6 STYLE + UPDATE
+                  </div>
+                </div>
+              </a>
+            )}
+
+            <!-- Right 6 Account Style Portrait Cards (2:3 Saturated Color Rail) -->
+            <div class="flex-1 flex gap-3 overflow-x-auto no-scrollbar pb-2 xl:grid xl:grid-cols-6">
+              {accountPacks.map((pack) => (
+                <a
+                  href={`/studio/${pack.slug}`}
+                  class="studio-portrait-card relative w-[152px] sm:w-[168px] xl:w-auto shrink-0 aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 hover:border-white/30 group flex flex-col justify-end bg-[#0F1117]"
+                  style={`box-shadow: 0 10px 28px -10px ${pack.accent_hex}66;`}
+                >
+                  <img
+                    src={pack.cover_image}
+                    alt={pack.name}
+                    loading="lazy"
+                    class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div
+                    class="absolute inset-0 pointer-events-none"
+                    style={`background: linear-gradient(180deg, ${pack.accent_hex}28 0%, transparent 38%, rgba(7,8,12,0.92) 92%);`}
+                  ></div>
+                  <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-lime-pill text-[#07080C] text-[9px] font-black uppercase tracking-wide shadow">
+                    {formatRupiah(pack.price_idr)}
+                  </span>
+                  <div class="relative z-10 p-3 text-center space-y-1">
+                    <div class="font-display text-sm font-extrabold uppercase tracking-tight text-white leading-tight drop-shadow">
+                      {pack.short_title}
+                    </div>
+                    <div class="inline-block px-2 py-0.5 rounded border border-white/25 bg-black/50 text-[8px] font-bold uppercase tracking-widest text-slate-200">
+                      {pack.badge_text}
+                    </div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- CATEGORY CHIPS + SEARCH PILL BAR (Bet500 Lobby Bar)          -->
+        <!-- ============================================================ -->
+        <div class="mt-7 pt-5 border-t border-white/[0.08] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+            <a href="#lantai" class="px-3.5 py-2 rounded-xl bg-white/12 text-white border border-white/15 text-xs font-bold shrink-0 inline-flex items-center gap-1.5">
+              <span>Lobby Hub</span>
+            </a>
+            <a href="/studio" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
+              Studio AI (6 Akun)
+            </a>
+            <a href="/studio/lifetime-all-access" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-orange-300 hover:text-orange-200 border border-ember/30 text-xs font-bold shrink-0 transition-colors">
+              Lifetime Rp 99rb
+            </a>
+            <a href="/jasa" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
+              Jasa Scraping
+            </a>
+            <a href="#beasiswa" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-emerald-300 hover:text-emerald-200 border border-emerald-500/25 text-xs font-bold shrink-0 transition-colors">
+              Beasiswa Gratis
+            </a>
+            <a href="/katalog" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
+              Katalog 14 Produk
+            </a>
+          </div>
+
+          <form action="/katalog" method="GET" class="relative w-full lg:w-72 shrink-0">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="search"
+              id="hero-catalog-search"
+              name="q"
+              aria-label="Cari produk katalog"
+              placeholder="Cari produk, dataset, python..."
+              class="w-full pl-10 pr-4 py-2 rounded-full bg-white/[0.05] border border-white/10 focus:border-electric text-xs text-white placeholder:text-slate-500 outline-none transition-colors"
+            />
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 3-FLOOR ARCHITECTURE: ANTI-BINGUNG ROUTING                       -->
+    <!-- ================================================================ -->
+    <section id="lantai" class="space-y-5 reveal-on-scroll">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember-bright">Tiga Jalur Utama</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+            Pilih Jalur Sesuai Kebutuhanmu
+          </h2>
+        </div>
+        <p class="text-xs text-slate-400 max-w-md">
+          Semua produk digital diproses via Lynk.id agar aman dan rapi. Khusus jasa scraping dikoordinasikan langsung lewat WhatsApp.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        <!-- Lantai 1: Studio AI -->
+        <div class="p-6 rounded-2xl bg-[#0F1117] border border-ember/30 hover:border-ember/60 transition-all flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-36 h-36 bg-ember/15 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="space-y-3 relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-ember/20 text-orange-300 border border-ember/30">
+                Lantai 1 • Produk Utama
+              </span>
+              <span class="text-[11px] font-bold text-slate-400">Bayar via Lynk.id</span>
+            </div>
+            <h3 class="font-display text-xl font-extrabold text-white">Studio AI Skills &amp; Panduan</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Beli akses Lifetime (Rp 99.000) atau per style akun (Rp 18.000). Dapatkan 11 SKILL.md siap pasang, panduan instalasi Claude Code / Codex / Antigravity dari nol, dan update selamanya di portal <code class="text-slate-200">/akses</code>.
+            </p>
+          </div>
+          <div class="pt-5 mt-5 border-t border-white/[0.08] flex items-center gap-2 relative z-10">
+            <a href="/studio" class="btn-ember text-xs px-4 py-2.5 flex-1">Jelajahi Studio AI</a>
+            <a href="/akses/login" class="btn-ghost-dark text-xs px-3.5 py-2.5">Login</a>
+          </div>
+        </div>
+
+        <!-- Lantai 2: Jasa Scraping -->
+        <div class="p-6 rounded-2xl bg-[#0F1117] border border-electric/30 hover:border-electric/60 transition-all flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-36 h-36 bg-electric/15 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="space-y-3 relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-electric/20 text-sky-300 border border-electric/30">
+                Lantai 2 • Layanan Jasa
+              </span>
+              <span class="text-[11px] font-bold text-slate-400">Order via WhatsApp</span>
+            </div>
+            <h3 class="font-display text-xl font-extrabold text-white">Jasa Scraping Komentar</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Tarik ribuan komentar YouTube, TikTok, atau Instagram ke file CSV bersih untuk riset skripsi dan analisis sentimen. Mulai <strong class="text-white">Rp 10/komentar</strong> atau promo <strong class="text-lime-pill">Rp 5/komentar</strong> (min. 10.000 komentar).
+            </p>
+          </div>
+          <div class="pt-5 mt-5 border-t border-white/[0.08] flex items-center gap-2 relative z-10">
+            <a href="/jasa" class="btn-electric text-xs px-4 py-2.5 flex-1">Hitung Harga &amp; Pesan</a>
+          </div>
+        </div>
+
+        <!-- Lantai 3: Beasiswa Gratis -->
+        <div class="p-6 rounded-2xl bg-[#0F1117] border border-emerald-500/30 hover:border-emerald-500/60 transition-all flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="space-y-3 relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Lantai 3 • 100% Gratis
+              </span>
+              <span class="text-[11px] font-bold text-slate-400">Resmi Dicoding</span>
+            </div>
+            <h3 class="font-display text-xl font-extrabold text-white">Beasiswa Coding &amp; AI</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Panduan lengkap pendaftaran beasiswa gratis <strong class="text-white">Pijak 2027 (IBM SkillsBuild)</strong> dan <strong class="text-white">AI Camp 2026 (DBS Foundation)</strong> beserta contoh tangkapan layar validasi misi wajib.
+            </p>
+          </div>
+          <div class="pt-5 mt-5 border-t border-white/[0.08] flex items-center gap-2 relative z-10">
+            <a href="/pijak-2027" class="btn-ghost-dark text-xs px-3.5 py-2.5 flex-1 border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/15">Pijak 2027</a>
+            <a href="/ai-camp-2026" class="btn-ghost-dark text-xs px-3.5 py-2.5 flex-1 border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/15">AI Camp 2026</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PRICING COMPARISON (Dark Mode Glowing Cards — Lifetime vs Pack)  -->
+    <!-- ================================================================ -->
+    <section class="reveal-on-scroll space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember-bright">Skema Akses Studio AI</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+            Sekali Bayar di Lynk.id, Akses Selamanya
+          </h2>
+        </div>
+        <a href="/studio" class="text-xs font-bold text-sky-400 hover:text-sky-300">
+          Lihat silabus 15 dokumen &amp; preview gratis →
+        </a>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Single Account Pack Card -->
+        <div class="lg:col-span-5 p-6 sm:p-7 rounded-2xl bg-[#0F1117] border border-white/10 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Paket Per Style Akun</span>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] text-slate-300 border border-white/10">6 Pilihan Gaya</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-display text-4xl font-extrabold text-white">Rp 18.000</span>
+              <span class="text-xs text-slate-500 line-through">Rp 45.000</span>
+              <span class="text-xs text-slate-400">/ style akun</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Cocok jika Anda ingin fokus membangun satu gaya channel dulu (misal khusus 3D X-Ray Coba Bikin atau 2.5D Horor Gang Senja).
+            </p>
+            <ul class="space-y-2.5 pt-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                <span>SKILL.md khusus 1 Style Akun pilihan Anda</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                <span>Bonus 4 Panduan Pemula End-to-End (Instalasi CLI &amp; Render)</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                <span>Bonus 3 Master Skill Global (Multi-Scene SFX, Finishing DOF, Micro-Shorts)</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                <span>Update lifetime untuk style akun tersebut di portal /akses</span>
+              </li>
+            </ul>
+          </div>
+          <div class="pt-6 mt-6 border-t border-white/[0.08]">
+            <a href="/studio" class="btn-ghost-dark w-full py-3 text-xs font-extrabold">
+              Pilih 1 dari 6 Style Akun
+            </a>
+          </div>
+        </div>
+
+        <!-- Featured Lifetime All-Access Card (Ember Edge Glow) -->
+        {lifetimePack && (
+          <div class="lg:col-span-7 p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-[#1A100D] via-[#121118] to-[#0F1117] border border-ember/60 shadow-glow-ember flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -top-16 -right-16 w-64 h-64 bg-ember/25 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="space-y-4 relative z-10">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-300">Lifetime All-Access Vault</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-lime-pill text-[#07080C] text-[10px] font-black uppercase">
+                  Paling Hemat • Semua Terbuka
+                </span>
+              </div>
+              <div class="flex items-baseline gap-3 flex-wrap">
+                <span class="font-display text-4xl sm:text-5xl font-extrabold text-white">
+                  {formatRupiah(lifetimePack.price_idr)}
+                </span>
+                {lifetimePack.original_price_idr && (
+                  <span class="text-sm text-slate-400 line-through font-semibold">
+                    {formatRupiah(lifetimePack.original_price_idr)}
+                  </span>
+                )}
+                <span class="text-xs font-semibold text-orange-200">sekali bayar, tanpa langganan</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                {lifetimePack.description}
+              </p>
+              <div class="grid sm:grid-cols-2 gap-2.5 pt-2 text-xs text-slate-200">
+                {lifetimePack.highlights.map((h) => (
+                  <div class="flex items-start gap-2 bg-white/[0.04] p-2.5 rounded-xl border border-white/10">
+                    <svg class="w-4 h-4 text-lime-pill shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    <span>{h}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-center gap-3 relative z-10">
+              <a
+                href={lifetimePack.lynk_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-ember w-full sm:flex-1 py-3.5 text-sm font-extrabold gap-2"
+              >
+                <span>Beli Lifetime via Lynk.id</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+              <a href={`/studio/${lifetimePack.slug}`} class="btn-ghost-dark w-full sm:w-auto px-5 py-3.5 text-xs font-bold">
+                Detail Isi Paket
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- BEASISWA IT GRATIS (Pijak 2027 & AI Camp 2026 — Live Supabase)   -->
+    <!-- ================================================================ -->
+    <section id="beasiswa" class="reveal-on-scroll space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Program Beasiswa Resmi Gratis</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+            Beasiswa Coding &amp; AI Aktif 2026–2027
+          </h2>
+        </div>
+        <div class="text-xs font-mono font-bold text-amber-300 bg-white/[0.04] border border-white/10 px-3 py-1.5 rounded-lg w-fit">
+          Batas Pijak: <span id="home-pijak-countdown">--h --j --m</span>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        {scholarships.map((sch) => (
+          <article class="rounded-2xl bg-[#0F1117] border border-white/10 hover:border-emerald-500/40 transition-all overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-44 bg-[#07080C] overflow-hidden border-b border-white/10">
+                <img src={sch.banner_image} alt={sch.title} class="w-full h-full object-cover opacity-90" loading="lazy" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0F1117] via-transparent to-black/30"></div>
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-500 text-[#07080C] text-[10px] font-black uppercase tracking-wider">
+                  {sch.badge}
+                </span>
+                <span class="absolute bottom-3 left-3 text-[11px] font-bold text-slate-200 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
+                  {sch.provider}
+                </span>
+              </div>
+              <div class="p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-400">
+                  <span>{sch.quota}</span>
+                  <span class="text-amber-300">{sch.deadline_label}</span>
+                </div>
+                <h3 class="font-display text-lg sm:text-xl font-extrabold text-white">{sch.title}</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">{sch.summary}</p>
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                  <strong class="text-amber-300 uppercase text-[10px] tracking-wider block mb-0.5">Syarat Wajib Seleksi</strong>
+                  {sch.mandatory_note}
+                </div>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-2 flex items-center gap-2.5">
+              <a href={sch.details_route} class="btn-ghost-dark text-xs py-2.5 px-4 flex-1">
+                Panduan &amp; Contoh Foto
+              </a>
+              <a
+                href={sch.cta_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-electric text-xs py-2.5 px-4 flex-1 gap-1.5"
+              >
+                <span>Daftar Gratis</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- KATALOG PRODUK LAMA LYNK.ID (5 Unggulan + Direct Buy CTA)        -->
+    <!-- ================================================================ -->
+    <section class="reveal-on-scroll space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">Storefront lynk.id/habib.creations</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+            Source Code, Dataset NLP &amp; Modul Koding
+          </h2>
+        </div>
+        <a href="/katalog" class="btn-ghost-dark text-xs px-4 py-2 w-fit">
+          Lihat Semua {legacyProducts.length} Produk →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        {topLegacy.map((prod) => {
+          const modalPayload = {
+            title: prod.title,
+            category: prod.category,
+            subType: prod.sub_type,
+            techBadge: prod.tech_badge,
+            description: prod.description,
+            price: formatRupiah(prod.price_idr),
+            originalPrice: prod.original_price_idr ? formatRupiah(prod.original_price_idr) : undefined,
+            discountPercent: prod.discount_percent || undefined,
+            deliveryLabel: 'Instan via Lynk.id',
+            image: prod.image_url,
+            link: prod.lynk_url,
+            features: prod.features,
+          };
+          return (
+            <article
+              data-product-json={JSON.stringify(modalPayload)}
+              class="flex flex-col bg-[#0F1117] rounded-2xl border border-white/10 hover:border-electric/60 transition-all overflow-hidden group cursor-pointer"
+            >
+              <div class="aspect-square w-full overflow-hidden bg-black border-b border-white/[0.08]">
+                <img
+                  src={prod.image_url}
+                  alt={prod.title}
+                  loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+              <div class="p-3 flex flex-col flex-1 justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase truncate">{prod.sub_type}</span>
+                    {prod.badge && (
+                      <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">
+                        {prod.badge}
+                      </span>
+                    )}
+                  </div>
+                  <h3 class="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[2.2rem] group-hover:text-sky-300 transition-colors">
+                    {prod.title}
+                  </h3>
+                  <div class="mt-1 text-[10px] text-slate-400 truncate">{prod.tech_badge}</div>
+                </div>
+                <div class="mt-2.5 pt-2 border-t border-white/[0.08] space-y-2">
+                  <div class="flex items-baseline gap-1.5 flex-wrap">
+                    <span class="text-sm font-black text-orange-400">{formatRupiah(prod.price_idr)}</span>
+                    {prod.original_price_idr && (
+                      <span class="text-[10px] text-slate-500 line-through">{formatRupiah(prod.original_price_idr)}</span>
+                    )}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" class="px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">
+                      Detail
+                    </button>
+                    <a
+                      href={prod.lynk_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-direct-buy
+                      class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-electric hover:bg-primary-dark text-white text-[10px] font-extrabold whitespace-nowrap"
+                    >
+                      <span>Beli</span>
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- LIFETIME UPDATE CHANGELOG & DIRECT WHATSAPP SUPPORT              -->
+    <!-- ================================================================ -->
+    <section class="reveal-on-scroll grid lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-lime-pill">Transparansi Update Lifetime</span>
+            <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Riwayat Pembaruan Skill Studio</h3>
+          </div>
+          <a href="/akses/login" class="text-xs font-bold text-sky-400 hover:underline">Buka Portal /akses</a>
+        </div>
+        <div class="space-y-3">
+          {changelogs.map((cl) => (
+            <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white">{cl.title}</span>
+                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-lime-pill/15 text-lime-pill border border-lime-pill/30 shrink-0">
+                  {cl.version}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">{cl.notes}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 p-6 rounded-2xl bg-gradient-to-br from-[#121728] to-[#0F1117] border border-electric/30 flex flex-col justify-between space-y-4">
+        <div class="space-y-2.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">Butuh Jasa Scraping atau Bantuan Akses?</span>
+          <h3 class="font-display text-xl font-extrabold text-white">Koordinasi Langsung via WhatsApp</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Punya daftar URL YouTube / TikTok / Instagram untuk di-scrape menjadi CSV riset, atau sudah bayar di Lynk.id dan butuh aktivasi cepat ke portal member? Hubungi langsung admin resmi kami.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <a href="/jasa" class="btn-electric text-xs py-3 px-4 flex-1">Kalkulator Jasa Scraping</a>
+          <a
+            href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin beacode, saya ingin konsultasi soal paket Studio AI / Jasa Scraping.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ghost-dark text-xs py-3 px-4 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15"
+          >
+            Chat WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <Footer />
+
+  <script>
+    function updatePijakCountdown() {
+      const el = document.getElementById('home-pijak-countdown');
+      if (!el) return;
+      const diff = new Date('2026-12-31T23:59:59+07:00').getTime() - Date.now();
+      if (diff <= 0) {
+        el.textContent = 'Pendaftaran Ditutup';
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      el.textContent = `${d}h ${String(h).padStart(2, '0')}j ${String(m).padStart(2, '0')}m`;
+    }
+    updatePijakCountdown();
+    setInterval(updatePijakCountdown, 30000);
+  </script>
 </Layout>

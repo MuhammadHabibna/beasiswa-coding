@@ -1,0 +1,20 @@
+---
+import { createSupabaseServerClient } from '../../lib/supabase';
+
+const code = Astro.url.searchParams.get('code');
+const nextParam = Astro.url.searchParams.get('next') || '/akses';
+const safeNext = nextParam.startsWith('/') ? nextParam : '/akses';
+
+if (code) {
+  const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+  if (supabase) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      return Astro.redirect(safeNext);
+    }
+    return Astro.redirect(`/akses/login?error=${encodeURIComponent('Tautan login sudah kedaluwarsa. Silakan minta Magic Link baru.')}`);
+  }
+}
+
+return Astro.redirect('/akses/login');
+---

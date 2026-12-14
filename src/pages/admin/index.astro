@@ -1,0 +1,755 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { createSupabaseAdminClient, getSiteUrl } from '../../lib/supabase';
+import { formatRupiah } from '../../lib/catalog';
+
+const admin = createSupabaseAdminClient();
+const siteUrl = getSiteUrl(Astro.request);
+const webhookUrl = `${siteUrl}/api/webhooks/lynk`;
+
+let packs: any[] = [];
+let skills: any[] = [];
+let entitlements: any[] = [];
+let devices: any[] = [];
+let accessLogs: any[] = [];
+let orders: any[] = [];
+let serviceOrders: any[] = [];
+let scholarships: any[] = [];
+let legacyProducts: any[] = [];
+
+if (admin) {
+  const [r1, r2, r3, r4, r5, r6, r7, r8, r9] = await Promise.all([
+    admin.from('studio_packs').select('*').order('sort_order', { ascending: true }),
+    admin.from('skill_documents').select('*').order('sort_order', { ascending: true }),
+    admin.from('entitlements').select('*').order('created_at', { ascending: false }).limit(80),
+    admin.from('user_devices').select('*').order('last_seen_at', { ascending: false }).limit(80),
+    admin.from('access_logs').select('*').order('created_at', { ascending: false }).limit(50),
+    admin.from('orders').select('*').order('created_at', { ascending: false }).limit(50),
+    admin.from('service_orders').select('*').order('created_at', { ascending: false }).limit(50),
+    admin.from('scholarship_programs').select('*').order('sort_order', { ascending: true }),
+    admin.from('legacy_products').select('*').order('sort_order', { ascending: true }),
+  ]);
+  packs = r1.data || [];
+  skills = r2.data || [];
+  entitlements = r3.data || [];
+  devices = r4.data || [];
+  accessLogs = r5.data || [];
+  orders = r6.data || [];
+  serviceOrders = r7.data || [];
+  scholarships = r8.data || [];
+  legacyProducts = r9.data || [];
+}
+---
+
+<Layout title="Admin CMS — BEACODE.HUB" description="Panel manajemen akses member, harga paket Studio AI, update SKILL.md, pesanan scraping, dan beasiswa.">
+  <Navbar />
+
+  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-7xl mx-auto space-y-6">
+
+    <!-- Header Stats -->
+    <section class="p-6 rounded-3xl bg-[#0F1117] border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <span class="text-[10px] font-extrabold uppercase tracking-widest text-ember-bright">Panel Kontrol Admin • Supabase Live</span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">BEACODE Admin CMS</h1>
+        <p class="text-xs text-slate-400 mt-1">
+          Login sebagai <strong class="text-white">{Astro.locals.user?.email}</strong>. Semua perubahan langsung live ke website tanpa deploy ulang.
+        </p>
+      </div>
+      <div class="grid grid-cols-4 gap-2.5 text-center">
+        <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
+          <div class="font-display text-lg font-extrabold text-lime-pill">{entitlements.filter((e) => e.is_active).length}</div>
+          <div class="text-[10px] text-slate-400">Akses Aktif</div>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
+          <div class="font-display text-lg font-extrabold text-white">{skills.length}</div>
+          <div class="text-[10px] text-slate-400">Skills &amp; Guide</div>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
+          <div class="font-display text-lg font-extrabold text-sky-400">{serviceOrders.length}</div>
+          <div class="text-[10px] text-slate-400">Order Jasa</div>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
+          <div class="font-display text-lg font-extrabold text-orange-400">{orders.length}</div>
+          <div class="text-[10px] text-slate-400">Order Lynk</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Tabs Navigation -->
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      <button type="button" data-admin-tab="members" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-extrabold bg-electric text-white shrink-0 cursor-pointer">
+        1. Akses Member &amp; IP
+      </button>
+      <button type="button" data-admin-tab="packs" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F1117] text-slate-300 border border-white/10 shrink-0 cursor-pointer">
+        2. Harga, Lynk &amp; YT Shorts
+      </button>
+      <button type="button" data-admin-tab="skills" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F1117] text-slate-300 border border-white/10 shrink-0 cursor-pointer">
+        3. Update SKILL.md
+      </button>
+      <button type="button" data-admin-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F1117] text-slate-300 border border-white/10 shrink-0 cursor-pointer">
+        4. Webhook &amp; Order Jasa
+      </button>
+      <button type="button" data-admin-tab="catalog" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F1117] text-slate-300 border border-white/10 shrink-0 cursor-pointer">
+        5. Beasiswa &amp; 14 Produk
+      </button>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: GRANT MEMBER ACCESS, ENTITLEMENTS, DEVICES & IP LOGS      -->
+    <!-- ================================================================ -->
+    <section id="tab-members" class="admin-panel space-y-6">
+      <div class="grid lg:grid-cols-12 gap-5">
+        <!-- Quick Grant Form -->
+        <form id="grant-access-form" class="lg:col-span-5 p-6 rounded-2xl bg-[#0F1117] border border-ember/40 space-y-4">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-white">Aktifkan Akses Pembeli (Manual / Instan)</h2>
+            <p class="text-xs text-slate-400">Otomatis buat akun Supabase, generate password sementara + Magic Link + pesan WA siap kirim.</p>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label class="block text-slate-300 font-bold mb-1">Email Pembeli</label>
+              <input type="email" name="email" required placeholder="pembeli@gmail.com" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none focus:border-electric" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Nama Pembeli</label>
+                <input type="text" name="display_name" placeholder="Nama" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">No. WhatsApp</label>
+                <input type="text" name="whatsapp" placeholder="08xxxx" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Paket yang Dibuka</label>
+                <select name="scope" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none">
+                  <option value="all">Lifetime All-Access (Semua 6 Akun)</option>
+                  <option value="pack:nalar-lab">Style: Nalar Lab</option>
+                  <option value="pack:nalar-rasa">Style: Nalar Rasa</option>
+                  <option value="pack:ruang-tadabbur">Style: Ruang Tadabbur</option>
+                  <option value="pack:nalar-berita">Style: Nalar Berita</option>
+                  <option value="pack:coba-bikin">Style: Coba Bikin</option>
+                  <option value="pack:gang-senja">Style: Gang Senja</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Nominal Bayar (Rp)</label>
+                <input type="number" name="amount_idr" value="99000" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-300 font-bold mb-1">Password Khusus (Kosongkan = Auto Generate)</label>
+              <input type="text" name="password" placeholder="Min. 8 karakter (opsional)" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="btn-ember w-full py-3 text-xs font-extrabold">
+            Buat Akun &amp; Aktifkan Akses
+          </button>
+          <div id="grant-result" class="hidden p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs space-y-2"></div>
+        </form>
+
+        <!-- Active Entitlements Table -->
+        <div class="lg:col-span-7 p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
+          <h2 class="font-display text-lg font-extrabold text-white">Daftar Hak Akses Member ({entitlements.length})</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
+                <tr>
+                  <th class="py-2 pr-3">Email</th>
+                  <th class="py-2 pr-3">Paket</th>
+                  <th class="py-2 pr-3">Sumber</th>
+                  <th class="py-2 pr-3">Status</th>
+                  <th class="py-2 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06]">
+                {entitlements.map((e) => (
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium text-white">{e.email}</td>
+                    <td class="py-2.5 pr-3 font-mono text-[11px] text-orange-300">{e.scope}</td>
+                    <td class="py-2.5 pr-3 text-slate-400">{e.granted_by}</td>
+                    <td class="py-2.5 pr-3">
+                      <span class={`px-2 py-0.5 rounded text-[10px] font-bold ${e.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`}>
+                        {e.is_active ? 'Aktif' : 'Dicabut'}
+                      </span>
+                    </td>
+                    <td class="py-2.5 text-right">
+                      <button
+                        type="button"
+                        data-toggle-entitlement={e.id}
+                        data-next-active={String(!e.is_active)}
+                        class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 cursor-pointer"
+                      >
+                        {e.is_active ? 'Cabut' : 'Aktifkan'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Devices & IP Monitoring -->
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-3">
+          <h3 class="font-display text-base font-extrabold text-white">Perangkat &amp; IP Terdaftar ({devices.length})</h3>
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-xs text-left">
+              <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
+                <tr>
+                  <th class="py-2 pr-2">Perangkat</th>
+                  <th class="py-2 pr-2">IP Terakhir</th>
+                  <th class="py-2 text-right">Reset</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06]">
+                {devices.map((d) => (
+                  <tr>
+                    <td class="py-2 pr-2 text-slate-200">{d.device_label}</td>
+                    <td class="py-2 pr-2 font-mono text-[11px] text-sky-300">{d.last_ip}</td>
+                    <td class="py-2 text-right">
+                      <button type="button" data-reset-devices={d.user_id} class="text-[10px] font-bold px-2 py-1 rounded bg-white/10 hover:bg-rose-600 text-white cursor-pointer">
+                        Reset User
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {devices.length === 0 && (
+                  <tr><td colspan="3" class="py-4 text-slate-500 text-center">Belum ada perangkat member tercatat.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-3">
+          <h3 class="font-display text-base font-extrabold text-white">Log Aktivitas &amp; Perubahan IP Terbaru</h3>
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-xs text-left">
+              <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
+                <tr>
+                  <th class="py-2 pr-2">Email</th>
+                  <th class="py-2 pr-2">Aksi</th>
+                  <th class="py-2 pr-2">IP</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.06]">
+                {accessLogs.map((l) => (
+                  <tr>
+                    <td class="py-1.5 pr-2 text-slate-200 truncate max-w-[140px]">{l.email}</td>
+                    <td class="py-1.5 pr-2">
+                      <span class={`font-mono text-[10px] px-1.5 py-0.5 rounded ${l.action === 'device_limit_hit' ? 'bg-rose-500/20 text-rose-300' : l.action === 'ip_change_detected' ? 'bg-amber-500/20 text-amber-300' : 'bg-white/5 text-slate-300'}`}>
+                        {l.action}
+                      </span>
+                    </td>
+                    <td class="py-1.5 pr-2 font-mono text-[10px] text-slate-400">{l.ip_address}</td>
+                  </tr>
+                ))}
+                {accessLogs.length === 0 && (
+                  <tr><td colspan="3" class="py-4 text-slate-500 text-center">Belum ada log akses.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: STUDIO PACKS (PRICE, LYNK URL, YT SHORTS EMBED)           -->
+    <!-- ================================================================ -->
+    <section id="tab-packs" class="admin-panel hidden space-y-4">
+      <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200">
+        Ubah harga (misal Lifetime Rp 99.000 atau per akun Rp 18.000), tempel link checkout produk spesifik di Lynk.id, dan tempel link <strong>YouTube Shorts</strong> untuk menampilkan preview video di halaman produk.
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        {packs.map((p) => (
+          <form class="pack-edit-form p-5 rounded-2xl bg-[#0F1117] border border-white/10 space-y-3 text-xs">
+            <input type="hidden" name="slug" value={p.slug} />
+            <div class="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
+              <div>
+                <div class="font-display text-sm font-extrabold text-white">{p.name}</div>
+                <div class="text-[10px] font-mono text-slate-400">slug: {p.slug}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-lime-pill text-[#07080C] text-[10px] font-black">{formatRupiah(p.price_idr)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-slate-400 mb-1">Harga Jual (Rp)</label>
+                <input type="number" name="price_idr" value={p.price_idr} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Harga Coret (Rp)</label>
+                <input type="number" name="original_price_idr" value={p.original_price_idr || ''} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">URL Checkout Lynk.id</label>
+              <input type="url" name="lynk_url" value={p.lynk_url} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">URL Contoh Video YouTube Shorts (Opsional)</label>
+              <input type="url" name="youtube_shorts_url" value={p.youtube_shorts_url || ''} placeholder="https://www.youtube.com/shorts/..." class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-slate-400 mb-1">Kata Kunci Webhook Lynk</label>
+                <input type="text" name="lynk_match_key" value={p.lynk_match_key || ''} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Tagline Singkat</label>
+                <input type="text" name="tagline" value={p.tagline} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none" />
+              </div>
+            </div>
+            <button type="submit" class="btn-electric text-xs px-4 py-2 w-full">Simpan Perubahan Paket</button>
+          </form>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: UPDATE SKILL.MD & PUBLISH LIFETIME CHANGELOG              -->
+    <!-- ================================================================ -->
+    <section id="tab-skills" class="admin-panel hidden space-y-4">
+      <div class="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span>Edit langsung dokumen SKILL.md di sini agar semua member Lifetime langsung menerima update, atau jalankan <code class="text-orange-300 bg-black/50 px-1.5 py-0.5 rounded">npm run sync:skills</code> dari terminal lokal.</span>
+      </div>
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-4 space-y-2 max-h-[650px] overflow-y-auto pr-1">
+          {skills.map((s, idx) => (
+            <button
+              type="button"
+              data-select-skill={JSON.stringify(s)}
+              class={`skill-select-btn w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${idx === 0 ? 'bg-electric/15 border-electric text-white' : 'bg-[#0F1117] border-white/10 text-slate-300 hover:border-white/25'}`}
+            >
+              <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span>{s.pack_slug}</span>
+                <span class="text-lime-pill">{s.version}</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-0.5 line-clamp-2">{s.title}</div>
+            </button>
+          ))}
+        </div>
+
+        <form id="skill-editor-form" class="lg:col-span-8 p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4 text-xs">
+          <input type="hidden" name="id" id="se-id" value={skills[0]?.id || ''} />
+          <input type="hidden" name="pack_slug" id="se-pack" value={skills[0]?.pack_slug || ''} />
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-slate-300 font-bold mb-1">Judul Dokumen</label>
+              <input type="text" name="title" id="se-title" value={skills[0]?.title || ''} class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-300 font-bold mb-1">Versi (cth: v1.1)</label>
+              <input type="text" name="version" id="se-version" value={skills[0]?.version || 'v1.0'} class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white font-mono outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Ringkasan Singkat (Tampil di Silabus Publik)</label>
+            <input type="text" name="summary" id="se-summary" value={skills[0]?.summary || ''} class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Isi Lengkap Markdown (SKILL.md)</label>
+            <textarea name="markdown_content" id="se-md" rows="16" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 text-slate-200 font-mono text-xs outline-none">{skills[0]?.markdown_content || ''}</textarea>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-slate-300 font-bold mb-1">Catatan Update (Changelog)</label>
+              <input type="text" name="changelog_note" id="se-note" placeholder="Contoh: Tambah aturan kamera baru..." class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+            </div>
+            <div class="space-y-2 pt-3">
+              <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                <input type="checkbox" name="post_changelog" id="se-post-cl" checked class="accent-electric" />
+                <span>Posting ke Riwayat Update Publik</span>
+              </label>
+              <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                <input type="checkbox" name="is_free_preview" id="se-free" checked={skills[0]?.is_free_preview} class="accent-emerald-500" />
+                <span>Jadikan Preview Gratis</span>
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="btn-ember px-6 py-3 text-xs font-extrabold w-full sm:w-auto">
+            Simpan &amp; Publikasikan Update Skill
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: LYNK.ID WEBHOOK & JASA SCRAPING ORDERS                    -->
+    <!-- ================================================================ -->
+    <section id="tab-orders" class="admin-panel hidden space-y-6">
+      <div class="p-5 rounded-2xl bg-[#0F1117] border border-electric/40 space-y-2">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Endpoint Webhook Lynk.id Otomatis</div>
+        <p class="text-xs text-slate-300">
+          Tempel URL berikut di <strong>Dashboard Lynk.id → Settings → Integrations → Webhooks</strong>, lalu simpan Merchant Key ke Vercel Env Variable <code class="text-orange-300">LYNK_MERCHANT_KEY</code>:
+        </p>
+        <div class="px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 font-mono text-xs text-lime-pill select-all">
+          {webhookUrl}
+        </div>
+      </div>
+
+      <!-- Service Orders (Jasa Scraping) -->
+      <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
+        <h2 class="font-display text-lg font-extrabold text-white">Pesanan Jasa Scraping Masuk ({serviceOrders.length})</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
+              <tr>
+                <th class="py-2 pr-3">Kode</th>
+                <th class="py-2 pr-3">Pemesan &amp; WA</th>
+                <th class="py-2 pr-3">Platform &amp; Jumlah</th>
+                <th class="py-2 pr-3">Estimasi</th>
+                <th class="py-2 pr-3">Link Target</th>
+                <th class="py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.06]">
+              {serviceOrders.map((so) => (
+                <tr>
+                  <td class="py-2.5 pr-3 font-mono text-sky-300">{so.order_code}</td>
+                  <td class="py-2.5 pr-3">
+                    <div class="font-bold text-white">{so.customer_name}</div>
+                    <div class="text-[11px] text-slate-400">{so.customer_whatsapp}</div>
+                  </td>
+                  <td class="py-2.5 pr-3">
+                    <span class="uppercase font-bold text-white">{so.platform}</span>
+                    <div class="text-[11px] text-slate-400">{Number(so.comment_qty).toLocaleString('id-ID')} komentar</div>
+                  </td>
+                  <td class="py-2.5 pr-3 font-bold text-orange-400">{formatRupiah(so.estimated_total_idr)}</td>
+                  <td class="py-2.5 pr-3 max-w-[200px] truncate text-slate-400" title={so.target_urls}>{so.target_urls}</td>
+                  <td class="py-2.5">
+                    <select data-service-status={so.id} class="px-2 py-1 rounded-lg bg-[#07080C] border border-white/15 text-xs text-white">
+                      {['inquiry_wa', 'confirmed', 'processing', 'completed', 'cancelled'].map((st) => (
+                        <option value={st} selected={so.status === st}>{st}</option>
+                      ))}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+              {serviceOrders.length === 0 && (
+                <tr><td colspan="6" class="py-5 text-center text-slate-500">Belum ada pesanan jasa scraping.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Lynk Orders -->
+      <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
+        <h2 class="font-display text-lg font-extrabold text-white">Riwayat Order Lynk.id &amp; Manual ({orders.length})</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
+              <tr>
+                <th class="py-2 pr-3">Ref ID</th>
+                <th class="py-2 pr-3">Email Pembeli</th>
+                <th class="py-2 pr-3">Produk</th>
+                <th class="py-2 pr-3">Scope</th>
+                <th class="py-2">Nominal</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.06]">
+              {orders.map((o) => (
+                <tr>
+                  <td class="py-2 pr-3 font-mono text-[11px] text-slate-300">{o.ref_id}</td>
+                  <td class="py-2 pr-3 text-white">{o.customer_email}</td>
+                  <td class="py-2 pr-3 text-slate-300">{o.product_name}</td>
+                  <td class="py-2 pr-3 font-mono text-orange-300">{o.granted_scope || '-'}</td>
+                  <td class="py-2 font-bold text-emerald-300">{formatRupiah(o.amount_idr)}</td>
+                </tr>
+              ))}
+              {orders.length === 0 && (
+                <tr><td colspan="5" class="py-5 text-center text-slate-500">Belum ada order tercatat.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: SCHOLARSHIPS & 14 LEGACY LYNK.ID PRODUCTS                 -->
+    <!-- ================================================================ -->
+    <section id="tab-catalog" class="admin-panel hidden space-y-6">
+      <div class="space-y-3">
+        <h2 class="font-display text-lg font-extrabold text-white">Kelola Program Beasiswa</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          {scholarships.map((sc) => (
+            <form class="sch-edit-form p-5 rounded-2xl bg-[#0F1117] border border-white/10 space-y-3 text-xs">
+              <input type="hidden" name="id" value={sc.id} />
+              <div class="font-display text-sm font-extrabold text-white">{sc.title}</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-slate-400 mb-1">Badge Status</label>
+                  <input type="text" name="badge" value={sc.badge} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Teks Deadline</label>
+                  <input type="text" name="deadline_label" value={sc.deadline_label} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Link Pendaftaran (Referral)</label>
+                <input type="url" name="cta_link" value={sc.cta_link} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Penekanan Syarat Wajib</label>
+                <textarea name="mandatory_note" rows="2" class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white">{sc.mandatory_note}</textarea>
+              </div>
+              <button type="submit" class="btn-electric text-xs px-4 py-2">Simpan Beasiswa</button>
+            </form>
+          ))}
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="font-display text-lg font-extrabold text-white">Kelola 14 Produk Katalog Lama Lynk.id</h2>
+        <div class="grid md:grid-cols-2 gap-3">
+          {legacyProducts.map((lp) => (
+            <form class="legacy-edit-form p-4 rounded-2xl bg-[#0F1117] border border-white/10 space-y-2.5 text-xs">
+              <input type="hidden" name="id" value={lp.id} />
+              <div class="font-bold text-white truncate">{lp.title}</div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Harga (Rp)</label>
+                  <input type="number" name="price_idr" value={lp.price_idr} class="w-full px-2.5 py-1.5 rounded-lg bg-[#07080C] border border-white/15 text-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Badge</label>
+                  <input type="text" name="badge" value={lp.badge || ''} class="w-full px-2.5 py-1.5 rounded-lg bg-[#07080C] border border-white/15 text-white" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="btn-ghost-dark text-[11px] py-1.5 w-full">Simpan</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-0.5">URL Produk Lynk.id</label>
+                <input type="url" name="lynk_url" value={lp.lynk_url} class="w-full px-2.5 py-1.5 rounded-lg bg-[#07080C] border border-white/15 text-slate-300" />
+              </div>
+            </form>
+          ))}
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <Footer />
+
+  <script>
+    async function postAdmin(payload: Record<string, any>) {
+      const res = await fetch('/api/admin/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memproses permintaan.');
+      return data;
+    }
+
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.admin-tab-btn');
+    const panels = document.querySelectorAll('.admin-panel');
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-admin-tab');
+        tabBtns.forEach((b) => {
+          b.classList.remove('bg-electric', 'text-white');
+          b.classList.add('bg-[#0F1117]', 'text-slate-300', 'border', 'border-white/10');
+        });
+        btn.classList.add('bg-electric', 'text-white');
+        btn.classList.remove('bg-[#0F1117]', 'text-slate-300', 'border', 'border-white/10');
+        panels.forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`tab-${target}`)?.classList.remove('hidden');
+      });
+    });
+
+    // Grant access form
+    const grantForm = document.getElementById('grant-access-form') as HTMLFormElement | null;
+    const grantRes = document.getElementById('grant-result');
+    grantForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(grantForm);
+      try {
+        const data = await postAdmin({
+          action: 'grant_access',
+          email: fd.get('email'),
+          display_name: fd.get('display_name'),
+          whatsapp: fd.get('whatsapp'),
+          scope: fd.get('scope'),
+          amount_idr: fd.get('amount_idr'),
+          password: fd.get('password'),
+        });
+        if (grantRes) {
+          grantRes.innerHTML = `
+            <div class="font-bold text-emerald-300">Akses berhasil diaktifkan untuk ${data.email}!</div>
+            <div>Password: <strong class="font-mono text-white">${data.password}</strong></div>
+            <textarea rows="5" class="w-full p-2 rounded-lg bg-[#07080C] border border-white/10 text-[11px] text-slate-200 font-mono">${data.share_text}</textarea>
+            ${data.wa_url ? `<a href="${data.wa_url}" target="_blank" class="btn-electric text-xs px-3 py-2 inline-flex">Kirim Detail Akses ke WA Pembeli</a>` : ''}
+          `;
+          grantRes.classList.remove('hidden');
+        }
+      } catch (err: any) {
+        alert(err.message);
+      }
+    });
+
+    // Toggle entitlement
+    document.querySelectorAll('[data-toggle-entitlement]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await postAdmin({
+            action: 'toggle_entitlement',
+            id: btn.getAttribute('data-toggle-entitlement'),
+            is_active: btn.getAttribute('data-next-active') === 'true',
+          });
+          window.location.reload();
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
+    });
+
+    // Reset devices
+    document.querySelectorAll('[data-reset-devices]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Reset semua perangkat terdaftar untuk user ini?')) return;
+        try {
+          await postAdmin({ action: 'reset_devices', user_id: btn.getAttribute('data-reset-devices') });
+          window.location.reload();
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
+    });
+
+    // Pack edit forms
+    document.querySelectorAll('.pack-edit-form').forEach((f) => {
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(f as HTMLFormElement);
+        try {
+          await postAdmin({
+            action: 'update_pack',
+            slug: fd.get('slug'),
+            price_idr: fd.get('price_idr'),
+            original_price_idr: fd.get('original_price_idr'),
+            lynk_url: fd.get('lynk_url'),
+            youtube_shorts_url: fd.get('youtube_shorts_url'),
+            lynk_match_key: fd.get('lynk_match_key'),
+            tagline: fd.get('tagline'),
+          });
+          alert('Paket berhasil disimpan ke Supabase!');
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
+    });
+
+    // Skill selector & editor
+    document.querySelectorAll('.skill-select-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = JSON.parse(btn.getAttribute('data-select-skill') || '{}');
+        (document.getElementById('se-id') as HTMLInputElement).value = s.id || '';
+        (document.getElementById('se-pack') as HTMLInputElement).value = s.pack_slug || '';
+        (document.getElementById('se-title') as HTMLInputElement).value = s.title || '';
+        (document.getElementById('se-version') as HTMLInputElement).value = s.version || 'v1.0';
+        (document.getElementById('se-summary') as HTMLInputElement).value = s.summary || '';
+        (document.getElementById('se-md') as HTMLTextAreaElement).value = s.markdown_content || '';
+        (document.getElementById('se-free') as HTMLInputElement).checked = Boolean(s.is_free_preview);
+        document.querySelectorAll('.skill-select-btn').forEach((b) => {
+          b.classList.remove('bg-electric/15', 'border-electric');
+          b.classList.add('bg-[#0F1117]', 'border-white/10');
+        });
+        btn.classList.add('bg-electric/15', 'border-electric');
+        btn.classList.remove('bg-[#0F1117]', 'border-white/10');
+      });
+    });
+
+    const skillForm = document.getElementById('skill-editor-form') as HTMLFormElement | null;
+    skillForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(skillForm);
+      try {
+        await postAdmin({
+          action: 'update_skill',
+          id: fd.get('id'),
+          pack_slug: fd.get('pack_slug'),
+          title: fd.get('title'),
+          version: fd.get('version'),
+          summary: fd.get('summary'),
+          markdown_content: fd.get('markdown_content'),
+          changelog_note: fd.get('changelog_note'),
+          post_changelog: (document.getElementById('se-post-cl') as HTMLInputElement)?.checked,
+          is_free_preview: (document.getElementById('se-free') as HTMLInputElement)?.checked,
+        });
+        alert('SKILL.md berhasil diperbarui! Semua member langsung menerima versi terbaru.');
+      } catch (err: any) {
+        alert(err.message);
+      }
+    });
+
+    // Service order status update
+    document.querySelectorAll('[data-service-status]').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        try {
+          await postAdmin({
+            action: 'update_service_order',
+            id: sel.getAttribute('data-service-status'),
+            status: (sel as HTMLSelectElement).value,
+          });
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
+    });
+
+    // Scholarship edit forms
+    document.querySelectorAll('.sch-edit-form').forEach((f) => {
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(f as HTMLFormElement);
+        try {
+          await postAdmin({
+            action: 'update_scholarship',
+            id: fd.get('id'),
+            badge: fd.get('badge'),
+            deadline_label: fd.get('deadline_label'),
+            cta_link: fd.get('cta_link'),
+            mandatory_note: fd.get('mandatory_note'),
+          });
+          alert('Data beasiswa berhasil diperbarui!');
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
+    });
+
+    // Legacy product edit forms
+    document.querySelectorAll('.legacy-edit-form').forEach((f) => {
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(f as HTMLFormElement);
+        try {
+          await postAdmin({
+            action: 'update_legacy_product',
+            id: fd.get('id'),
+            price_idr: fd.get('price_idr'),
+            badge: fd.get('badge'),
+            lynk_url: fd.get('lynk_url'),
+          });
+          alert('Produk katalog berhasil disimpan!');
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
+    });
+  </script>
+</Layout>

@@ -12,6 +12,11 @@ import FAQ from '../components/FAQ.astro';
 import CTABand from '../components/CTABand.astro';
 import Footer from '../components/Footer.astro';
 import { pijak2027 } from '../data/programs';
+import { getScholarshipPrograms } from '../lib/catalog';
+const liveList = await getScholarshipPrograms();
+const livePijak = liveList.find((s) => s.id === 'pijak-2027');
+const pijakCta = livePijak?.cta_link || pijak2027.ctaLink;
+const pijakBadge = livePijak?.badge || 'Pendaftaran Terbuka';
 ---
 
 <Layout 
@@ -21,12 +26,12 @@ import { pijak2027 } from '../data/programs';
     <Navbar />
     <main class="pt-16">
         <!-- Dedicated Program Breadcrumb Subheader -->
-        <section class="bg-[#0F172A] text-white py-12 sm:py-16 px-4 border-b border-slate-800">
+        <section class="bg-[#0C0E14] text-white py-12 sm:py-16 px-4 border-b border-white/10">
             <div class="max-w-7xl mx-auto px-0 sm:px-2">
                 <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold mb-4">
                     <a href="/" class="hover:text-white transition-colors">Beranda</a>
                     <span>/</span>
-                    <a href="/#programs" class="hover:text-white transition-colors">Beasiswa</a>
+                    <a href="/#beasiswa" class="hover:text-white transition-colors">Beasiswa</a>
                     <span>/</span>
                     <span class="text-sky-400">Pijak 2027</span>
                 </div>
@@ -35,9 +40,9 @@ import { pijak2027 } from '../data/programs';
                     <div class="max-w-2xl space-y-2.5">
                         <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            Pendaftaran Terbuka • Kuota 60.000 Peserta
+                            {pijakBadge} • Kuota 60.000 Peserta
                         </div>
-                        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
                             Beasiswa Pijak 2027 (IBM SkillsBuild x Dicoding)
                         </h1>
                         <p class="text-sm text-slate-300 leading-relaxed">
@@ -45,10 +50,10 @@ import { pijak2027 } from '../data/programs';
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3 shrink-0">
-                        <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary px-6 py-3.5 text-sm font-bold shadow-md">
+                        <a href={pijakCta} target="_blank" rel="noopener noreferrer" class="btn-electric px-6 py-3.5 text-sm font-bold shadow-md">
                             Daftar Resmi Pijak 2027
                         </a>
-                        <a href="#path" class="inline-flex items-center justify-center px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold transition-colors">
+                        <a href="#path" class="btn-ghost-dark px-5 py-3.5 text-sm">
                             Lihat Kurikulum
                         </a>
                     </div>

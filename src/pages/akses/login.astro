@@ -1,0 +1,193 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { getContactWhatsApp } from '../../lib/supabase';
+
+const nextUrl = Astro.url.searchParams.get('next') || '/akses';
+const errorParam = Astro.url.searchParams.get('error') || '';
+const waNumber = getContactWhatsApp();
+---
+
+<Layout title="Login Portal Member Studio AI | BEACODE.HUB" description="Masuk ke Portal Member BEACODE Studio AI untuk mengakses panduan end-to-end dan file SKILL.md yang telah dibeli via Lynk.id.">
+  <Navbar />
+
+  <main class="pt-28 pb-20 px-4 max-w-md mx-auto">
+    <div class="rounded-3xl bg-[#0F1117] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-52 h-52 bg-ember/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 space-y-2 text-center">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-extrabold uppercase tracking-widest text-orange-300">
+          Portal Akses Member
+        </span>
+        <h1 class="font-display text-2xl font-extrabold text-white">Masuk ke Studio AI</h1>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Gunakan email yang Anda daftarkan saat checkout di <strong class="text-slate-200">Lynk.id</strong>.
+        </p>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="relative z-10 grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#07080C] border border-white/10">
+        <button
+          type="button"
+          data-login-tab="password"
+          class="login-tab-btn py-2 rounded-lg text-xs font-bold bg-electric text-white transition-all cursor-pointer"
+        >
+          Email &amp; Password
+        </button>
+        <button
+          type="button"
+          data-login-tab="magic"
+          class="login-tab-btn py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer"
+        >
+          Kirim Magic Link
+        </button>
+      </div>
+
+      {errorParam && (
+        <div class="relative z-10 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-200">
+          {errorParam}
+        </div>
+      )}
+
+      <form id="member-login-form" class="relative z-10 space-y-4">
+        <input type="hidden" name="mode" id="login-mode" value="password" />
+        <input type="hidden" name="next" value={nextUrl} />
+
+        <div class="space-y-1.5">
+          <label for="login-email" class="text-xs font-bold text-slate-300 block">Alamat Email Pembeli</label>
+          <input
+            type="email"
+            id="login-email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder="nama@email.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-sm text-white placeholder:text-slate-500 outline-none"
+          />
+        </div>
+
+        <div id="password-group" class="space-y-1.5">
+          <label for="login-password" class="text-xs font-bold text-slate-300 block">Password Akun</label>
+          <input
+            type="password"
+            id="login-password"
+            name="password"
+            autocomplete="current-password"
+            placeholder="Masukkan password Anda"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-sm text-white placeholder:text-slate-500 outline-none"
+          />
+          <p class="text-[11px] text-slate-500">
+            Baru pertama kali login? Pilih tab <strong class="text-slate-300">Kirim Magic Link</strong> di atas agar tautan masuk dikirim ke email Anda.
+          </p>
+        </div>
+
+        <div id="magic-hint" class="hidden p-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-[11px] text-sky-200 leading-relaxed">
+          Kami akan mengirim link masuk 1-klik ke email Anda. Setelah masuk, Anda dapat mengatur password sendiri di dashboard member.
+        </div>
+
+        <div id="login-msg" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+        <button type="submit" id="login-submit" class="btn-electric w-full py-3 text-sm font-extrabold">
+          Masuk ke Portal Member
+        </button>
+      </form>
+
+      <div class="relative z-10 pt-4 border-t border-white/[0.08] space-y-2.5 text-center text-xs text-slate-400">
+        <p>
+          Belum punya paket? <a href="/studio" class="text-orange-400 font-bold hover:underline">Lihat Paket Studio AI (Mulai Rp 18rb)</a>
+        </p>
+        <p>
+          Sudah bayar di Lynk.id tapi akses belum masuk?{' '}
+          <a
+            href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin beacode, saya sudah bayar paket Studio AI di Lynk.id. Mohon bantu aktivasi akses portal /akses untuk email saya:')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-emerald-400 font-bold hover:underline"
+          >
+            Konfirmasi via WhatsApp
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+
+  <script>
+    const tabBtns = document.querySelectorAll('.login-tab-btn');
+    const modeInput = document.getElementById('login-mode') as HTMLInputElement | null;
+    const pwGroup = document.getElementById('password-group');
+    const pwInput = document.getElementById('login-password') as HTMLInputElement | null;
+    const magicHint = document.getElementById('magic-hint');
+    const submitBtn = document.getElementById('login-submit') as HTMLButtonElement | null;
+    const msgBox = document.getElementById('login-msg');
+    const form = document.getElementById('member-login-form') as HTMLFormElement | null;
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-login-tab') || 'password';
+        if (modeInput) modeInput.value = mode;
+        tabBtns.forEach((b) => {
+          b.classList.remove('bg-electric', 'text-white');
+          b.classList.add('text-slate-400');
+        });
+        btn.classList.add('bg-electric', 'text-white');
+        btn.classList.remove('text-slate-400');
+
+        if (mode === 'magic') {
+          pwGroup?.classList.add('hidden');
+          magicHint?.classList.remove('hidden');
+          if (pwInput) pwInput.required = false;
+          if (submitBtn) submitBtn.textContent = 'Kirim Magic Link ke Email';
+        } else {
+          pwGroup?.classList.remove('hidden');
+          magicHint?.classList.add('hidden');
+          if (pwInput) pwInput.required = true;
+          if (submitBtn) submitBtn.textContent = 'Masuk ke Portal Member';
+        }
+      });
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!submitBtn || !msgBox) return;
+
+      const fd = new FormData(form);
+      const mode = String(fd.get('mode') || 'password');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Memproses...';
+      msgBox.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: fd.get('email'),
+            password: fd.get('password'),
+            mode,
+            next: fd.get('next'),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal login.');
+
+        if (data.redirect) {
+          window.location.href = data.redirect;
+          return;
+        }
+        msgBox.className = 'p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200';
+        msgBox.textContent = data.message || 'Cek email Anda untuk tautan login.';
+        msgBox.classList.remove('hidden');
+      } catch (err: any) {
+        msgBox.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-200';
+        msgBox.textContent = err.message || 'Terjadi kesalahan.';
+        msgBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = mode === 'magic' ? 'Kirim Magic Link ke Email' : 'Masuk ke Portal Member';
+      }
+    });
+  </script>
+</Layout>

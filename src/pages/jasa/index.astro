@@ -1,0 +1,370 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { getContactWhatsApp } from '../../lib/supabase';
+
+const waNumber = getContactWhatsApp();
+---
+
+<Layout
+  title="Jasa Scraping Komentar Media Sosial — Mulai Rp 5/Komentar | BEACODE.HUB"
+  description="Jasa penarikan data komentar YouTube, TikTok, dan Instagram ke format CSV rapi untuk kebutuhan riset, skripsi, dan analisis sentimen. Estimasi harga instan & koordinasi langsung via WhatsApp."
+>
+  <Navbar />
+
+  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto space-y-12">
+
+    <!-- Header -->
+    <section class="rounded-3xl bg-[#0C0E14] border border-white/10 p-6 sm:p-10 relative overflow-hidden">
+      <div class="absolute -top-24 right-0 w-96 h-96 bg-electric/20 rounded-full blur-[120px] pointer-events-none"></div>
+      <div class="relative z-10 max-w-3xl space-y-3">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric/15 border border-electric/30 text-[11px] font-bold text-sky-300">
+          Lantai 2 • Jasa Data &amp; Scraping Komentar
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white leading-[1.06]">
+          JASA SCRAPING KOMENTAR.<br />
+          <span class="text-sky-400">CEPAT, RAPI, SIAP OLAH CSV.</span>
+        </h1>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Cocok untuk kebutuhan riset skripsi, analisis sentimen NLP, atau riset konten. Tarif transparan <strong class="text-white">Rp 10/komentar</strong>, dan otomatis mendapat harga promo <strong class="text-lime-pill">Rp 5/komentar</strong> untuk pemesanan minimal 10.000 komentar. Koordinasi link dan pembayaran dilakukan langsung melalui WhatsApp resmi agar jumlah dan format data 100% sesuai kebutuhan Anda.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5-Step Transparent Process (Required by User) -->
+    <section class="space-y-4">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">Cara Kerja &amp; Alur Transaksi</span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white mt-0.5">5 Langkah Pesan Jasa Scraping</h2>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        {[
+          { step: '01', title: 'Pilih Platform & Link', desc: 'Tentukan platform (YouTube, TikTok, atau Instagram) dan tempel daftar URL video/postingan.' },
+          { step: '02', title: 'Hitung Estimasi', desc: 'Sistem menghitung estimasi otomatis (Rp 10/komentar atau promo Rp 5/komentar >= 10.000).' },
+          { step: '03', title: 'Kirim ke WhatsApp', desc: 'Pesanan tersimpan dengan kode unik (SCR-XXXXXX) dan langsung membuka chat WhatsApp terisi otomatis.' },
+          { step: '04', title: 'Konfirmasi & Bayar', desc: 'Admin memverifikasi jumlah komentar publik tersedia & mengirim instruksi pembayaran sebelum dikerjakan.' },
+          { step: '05', title: 'Terima File CSV', desc: 'Data komentar diekspor bersih dalam format CSV/Excel siap muat ke Python, Pandas, atau Excel.' },
+        ].map((item) => (
+          <div class="p-4 rounded-2xl bg-[#0F1117] border border-white/10 space-y-1.5">
+            <span class="text-xs font-mono font-black text-lime-pill">STEP {item.step}</span>
+            <h3 class="text-sm font-bold text-white">{item.title}</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Interactive Order Calculator & Form -->
+    <section class="grid lg:grid-cols-12 gap-6 items-start">
+      <form id="scraping-order-form" class="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-[#0F1117] border border-white/10 space-y-5">
+        <div class="flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-white">Formulir &amp; Kalkulator Estimasi</h2>
+            <p class="text-xs text-slate-400">Data tercatat rapi lalu otomatis diarahkan ke WhatsApp Admin.</p>
+          </div>
+          <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-lime-pill text-[#07080C]">
+            Promo 10K+ = Rp 5
+          </span>
+        </div>
+
+        <!-- Platform Picker -->
+        <div class="space-y-2">
+          <label class="text-xs font-bold text-slate-300 block">1. Pilih Platform Target</label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="platform" value="youtube" checked class="peer sr-only" />
+              <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 peer-checked:border-electric peer-checked:bg-electric/15 text-center transition-all">
+                <div class="text-xs font-extrabold text-white">YouTube</div>
+                <div class="text-[10px] text-emerald-300 mt-0.5">Official API • Paling Cepat</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="platform" value="tiktok" class="peer sr-only" />
+              <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 peer-checked:border-electric peer-checked:bg-electric/15 text-center transition-all">
+                <div class="text-xs font-extrabold text-white">TikTok</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Konfirmasi di WA</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="platform" value="instagram" class="peer sr-only" />
+              <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 peer-checked:border-electric peer-checked:bg-electric/15 text-center transition-all">
+                <div class="text-xs font-extrabold text-white">Instagram</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Konfirmasi di WA</div>
+              </div>
+            </label>
+          </div>
+          <p id="platform-note" class="text-[11px] text-slate-400">
+            YouTube menggunakan jalur resmi YouTube Data API v3, mendukung penarikan hingga puluhan ribu komentar secara stabil.
+          </p>
+        </div>
+
+        <!-- Quantity Slider + Input -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="comment_qty" class="text-xs font-bold text-slate-300">2. Target Jumlah Komentar</label>
+            <div class="flex gap-1.5">
+              {[1000, 5000, 10000, 25000].map((preset) => (
+                <button
+                  type="button"
+                  data-qty-preset={preset}
+                  class="text-[10px] font-bold px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.14] text-slate-200 border border-white/10 cursor-pointer"
+                >
+                  {preset >= 1000 ? `${preset / 1000}K` : preset}
+                </button>
+              ))}
+            </div>
+          </div>
+          <input
+            type="number"
+            id="comment_qty"
+            name="comment_qty"
+            min="100"
+            max="500000"
+            step="100"
+            value="10000"
+            class="w-full px-4 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-sm font-bold text-white outline-none"
+          />
+          <input
+            type="range"
+            id="comment_qty_range"
+            min="1000"
+            max="50000"
+            step="1000"
+            value="10000"
+            class="w-full accent-electric cursor-pointer"
+          />
+        </div>
+
+        <!-- Customer Details -->
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="customer_name" class="text-xs font-bold text-slate-300 block">3. Nama Anda</label>
+            <input
+              type="text"
+              id="customer_name"
+              name="customer_name"
+              required
+              placeholder="Contoh: Budi Santoso"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="customer_whatsapp" class="text-xs font-bold text-slate-300 block">4. Nomor WhatsApp Aktif</label>
+            <input
+              type="tel"
+              id="customer_whatsapp"
+              name="customer_whatsapp"
+              required
+              placeholder="08xxxxxxxxxx"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="target_urls" class="text-xs font-bold text-slate-300 block">5. Link Video / Postingan Target (Bisa Lebih dari 1 Link)</label>
+          <textarea
+            id="target_urls"
+            name="target_urls"
+            rows="3"
+            required
+            placeholder="Tempel 1 atau beberapa URL video/postingan di sini (pisahkan per baris)..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none"
+          ></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="notes" class="text-xs font-bold text-slate-300 block">Catatan Tambahan (Opsional)</label>
+          <input
+            type="text"
+            id="notes"
+            name="notes"
+            placeholder="Contoh: Minta kolom username dianonimkan untuk keperluan skripsi..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none"
+          />
+        </div>
+
+        <div id="order-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+
+        <button type="submit" id="order-submit-btn" class="btn-electric w-full py-3.5 text-sm font-extrabold gap-2">
+          <span>Simpan Pesanan &amp; Lanjut ke WhatsApp Admin</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </form>
+
+      <!-- Live Price Summary & Terms Column -->
+      <aside class="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+        <div class="p-6 rounded-3xl bg-gradient-to-br from-[#121933] to-[#0F1117] border border-electric/40 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Ringkasan Estimasi</span>
+            <span id="summary-tier-badge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-lime-pill text-[#07080C]">
+              Tarif Promo Aktif
+            </span>
+          </div>
+
+          <div class="space-y-2 text-xs border-y border-white/10 py-4">
+            <div class="flex justify-between text-slate-300">
+              <span>Platform</span>
+              <strong id="summary-platform" class="text-white uppercase">YOUTUBE</strong>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Target Komentar</span>
+              <strong id="summary-qty" class="text-white">10.000 komentar</strong>
+            </div>
+            <div class="flex justify-between text-slate-300">
+              <span>Tarif per Komentar</span>
+              <strong id="summary-unit" class="text-lime-pill">Rp 5 / komentar</strong>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] text-slate-400 font-semibold">Estimasi Total Biaya</div>
+            <div id="summary-total" class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-0.5">
+              Rp 50.000
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Format output: CSV / Excel (tanggal, teks komentar, jumlah like, jumlah balasan, dan opsi anonimisasi username).
+            </p>
+          </div>
+        </div>
+
+        <!-- Terms & Data Ethics Notice -->
+        <div class="p-5 rounded-2xl bg-[#0F1117] border border-white/10 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Ketentuan Layanan &amp; Privasi Data</h3>
+          <ul class="space-y-1.5 text-[11px] text-slate-400 leading-relaxed list-disc pl-4">
+            <li>Hanya melayani pengambilan komentar pada postingan/video yang bersifat publik (tanpa membobol akun privat).</li>
+            <li>Tersedia opsi <strong class="text-slate-200">anonimisasi username</strong> secara gratis untuk menjaga kepatuhan riset akademis dan privasi.</li>
+            <li>Pembeli bertanggung jawab penuh atas penggunaan data dan dilarang menggunakan hasil untuk doxing, spam, atau pelanggaran hukum.</li>
+            <li>Untuk TikTok &amp; Instagram, admin akan mengecek keterbacaan link dan biaya operasional final sebelum pembayaran dilakukan.</li>
+          </ul>
+          <div class="pt-2">
+            <a
+              href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin beacode, saya mau tanya-tanya dulu soal jasa scraping komentar.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block text-xs font-bold text-emerald-400 hover:text-emerald-300"
+            >
+              Ingin tanya dulu sebelum isi form? <span class="whitespace-nowrap">Chat WhatsApp 0857-3047-0740 →</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+  </main>
+
+  <Footer />
+
+  <script>
+    const form = document.getElementById('scraping-order-form') as HTMLFormElement | null;
+    const qtyInput = document.getElementById('comment_qty') as HTMLInputElement | null;
+    const qtyRange = document.getElementById('comment_qty_range') as HTMLInputElement | null;
+    const platformNote = document.getElementById('platform-note');
+    const summaryPlatform = document.getElementById('summary-platform');
+    const summaryQty = document.getElementById('summary-qty');
+    const summaryUnit = document.getElementById('summary-unit');
+    const summaryTotal = document.getElementById('summary-total');
+    const summaryTierBadge = document.getElementById('summary-tier-badge');
+    const feedbackBox = document.getElementById('order-feedback');
+    const submitBtn = document.getElementById('order-submit-btn') as HTMLButtonElement | null;
+
+    const platformNotes: Record<string, string> = {
+      youtube: 'YouTube menggunakan jalur resmi YouTube Data API v3, mendukung penarikan hingga puluhan ribu komentar secara stabil.',
+      tiktok: 'TikTok membutuhkan konfirmasi jumlah komentar publik & estimasi biaya akhir oleh admin di WhatsApp sebelum pembayaran.',
+      instagram: 'Instagram membutuhkan konfirmasi ketersediaan komentar publik pada link target oleh admin di WhatsApp sebelum pembayaran.',
+    };
+
+    function recalc() {
+      const qty = Math.max(100, Number(qtyInput?.value || 1000));
+      const selectedPlatform = (document.querySelector('input[name="platform"]:checked') as HTMLInputElement)?.value || 'youtube';
+      const isPromo = qty >= 10000;
+      const unit = isPromo ? 5 : 10;
+      const total = qty * unit;
+
+      if (summaryPlatform) summaryPlatform.textContent = selectedPlatform.toUpperCase();
+      if (platformNote) platformNote.textContent = platformNotes[selectedPlatform] || '';
+      if (summaryQty) summaryQty.textContent = `${qty.toLocaleString('id-ID')} komentar`;
+      if (summaryUnit) {
+        summaryUnit.textContent = `Rp ${unit} / komentar`;
+        summaryUnit.className = isPromo ? 'text-lime-pill font-bold' : 'text-white font-bold';
+      }
+      if (summaryTotal) summaryTotal.textContent = 'Rp ' + total.toLocaleString('id-ID');
+      if (summaryTierBadge) {
+        if (isPromo) {
+          summaryTierBadge.textContent = 'Tarif Promo Aktif';
+          summaryTierBadge.className = 'text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-lime-pill text-[#07080C]';
+        } else {
+          summaryTierBadge.textContent = 'Tarif Reguler (10K+ Jadi Rp 5)';
+          summaryTierBadge.className = 'text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300';
+        }
+      }
+    }
+
+    qtyInput?.addEventListener('input', () => {
+      if (qtyRange) qtyRange.value = String(Math.min(50000, Math.max(1000, Number(qtyInput.value || 1000))));
+      recalc();
+    });
+    qtyRange?.addEventListener('input', () => {
+      if (qtyInput) qtyInput.value = qtyRange.value;
+      recalc();
+    });
+    document.querySelectorAll('[data-qty-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-qty-preset') || '10000';
+        if (qtyInput) qtyInput.value = val;
+        if (qtyRange) qtyRange.value = val;
+        recalc();
+      });
+    });
+    document.querySelectorAll('input[name="platform"]').forEach((r) => {
+      r.addEventListener('change', recalc);
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!submitBtn || !feedbackBox) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyimpan pesanan...';
+      feedbackBox.classList.add('hidden');
+
+      const fd = new FormData(form);
+      const payload = {
+        customer_name: fd.get('customer_name'),
+        customer_whatsapp: fd.get('customer_whatsapp'),
+        platform: fd.get('platform'),
+        target_urls: fd.get('target_urls'),
+        comment_qty: Number(fd.get('comment_qty')),
+        notes: fd.get('notes'),
+      };
+
+      try {
+        const res = await fetch('/api/service-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal membuat pesanan.');
+
+        feedbackBox.className = 'p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200 space-y-2';
+        feedbackBox.innerHTML = `
+          <div>Pesanan tercatat dengan kode <strong class="text-white font-mono">${data.order_code}</strong>. Mengarahkan ke WhatsApp Admin...</div>
+          <a href="${data.wa_url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-extrabold text-lime-pill underline">Klik di sini jika WhatsApp tidak otomatis terbuka</a>
+        `;
+        feedbackBox.classList.remove('hidden');
+        window.open(data.wa_url, '_blank', 'noopener,noreferrer');
+      } catch (err: any) {
+        feedbackBox.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-200';
+        feedbackBox.textContent = err.message || 'Terjadi kesalahan jaringan.';
+        feedbackBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Simpan Pesanan &amp; Lanjut ke WhatsApp Admin</span>';
+      }
+    });
+
+    recalc();
+  </script>
+</Layout>

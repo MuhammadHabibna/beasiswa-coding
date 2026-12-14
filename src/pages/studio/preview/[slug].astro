@@ -1,0 +1,61 @@
+---
+import { marked } from 'marked';
+import Layout from '../../../layouts/Layout.astro';
+import Navbar from '../../../components/Navbar.astro';
+import Footer from '../../../components/Footer.astro';
+import { createSupabaseAdminClient } from '../../../lib/supabase';
+
+const slug = Astro.params.slug || '';
+const admin = createSupabaseAdminClient();
+
+let doc: any = null;
+if (admin && slug) {
+  const { data } = await admin
+    .from('skill_documents')
+    .select('*')
+    .eq('slug', slug)
+    .eq('is_free_preview', true)
+    .maybeSingle();
+  doc = data;
+}
+
+if (!doc) {
+  return Astro.redirect('/studio');
+}
+
+const renderedHtml = await marked.parse(doc.markdown_content || '');
+---
+
+<Layout title={`${doc.title} (Preview Gratis) | BEACODE.HUB`} description={doc.summary}>
+  <Navbar />
+
+  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-4xl mx-auto space-y-6">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold">
+        <a href="/studio" class="hover:text-white">Studio AI</a>
+        <span>/</span>
+        <span class="text-emerald-300">Preview Gratis</span>
+      </div>
+      <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded bg-white/10 text-slate-300">
+        Versi {doc.version}
+      </span>
+    </div>
+
+    <article class="p-6 sm:p-8 rounded-3xl bg-[#0F1117] border border-white/10">
+      <div class="skill-prose" set:html={renderedHtml} />
+    </article>
+
+    <section class="p-6 rounded-2xl bg-gradient-to-r from-[#1A100D] to-[#111526] border border-ember/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-orange-300">Siap Praktik End-to-End?</div>
+        <h2 class="font-display text-lg font-extrabold text-white">Buka 14 Panduan &amp; SKILL.md Lainnya di Portal Member</h2>
+        <p class="text-xs text-slate-300">Akses Lifetime All-Access Rp 99.000 atau mulai dari 1 Style Akun Rp 18.000 via Lynk.id.</p>
+      </div>
+      <a href="/studio/lifetime-all-access" class="btn-ember px-5 py-3 text-xs font-extrabold shrink-0">
+        Buka Lifetime All-Access
+      </a>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>

@@ -1,31 +1,33 @@
 ---
-import { pijak2027, aicamp2026 } from '../data/programs';
-import { lynkStoreInfo } from '../data/digitalProducts';
+import { getScholarshipPrograms } from '../lib/catalog';
+const scholarships = await getScholarshipPrograms();
+const pijak = scholarships.find((s) => s.id === 'pijak-2027');
+const aicamp = scholarships.find((s) => s.id === 'ai-camp-2026');
 ---
-<section class="bg-[#0F172A] py-16 px-4 relative overflow-hidden text-white border-b border-slate-800">
+<section class="bg-[#0C0E14] py-16 px-4 relative overflow-hidden text-white border-t border-white/10">
     <div class="max-w-7xl mx-auto px-0 sm:px-2 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
         <div class="max-w-2xl space-y-3">
-            <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400 block">Siap Memulai Langkah Anda?</span>
-            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
-                Daftar Beasiswa Gratis Sekarang atau Jelajahi Katalog Aset AI
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember-bright block">Siap Memulai Langkah Anda?</span>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                Daftar Beasiswa Gratis Sekarang atau Buka Studio AI Lifetime
             </h2>
-            <p class="text-sm text-slate-300 leading-relaxed">
-                Registrasi program beasiswa resmi dilakukan langsung melalui Dicoding.com, sementara seluruh aset source code, dataset, dan workflow animasi AI tersedia melalui storefront habib.creations di Lynk.id.
+            <p class="text-sm text-slate-400 leading-relaxed">
+                Registrasi program beasiswa resmi dilakukan langsung melalui Dicoding.com, sementara seluruh paket Studio AI Skills (Lifetime Rp 99.000 / Per Akun Rp 18.000) dan aset coding diproses melalui Lynk.id.
             </p>
         </div>
         
         <div class="flex flex-wrap items-center gap-3 shrink-0 w-full lg:w-auto">
-             <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-xs sm:text-sm px-5 py-3.5 flex-1 sm:flex-none">
+            <a href={pijak?.cta_link || 'https://www.dicoding.com/pijak/registration?ref=4086292'} target="_blank" rel="noopener noreferrer" class="btn-electric text-xs sm:text-sm px-5 py-3.5 flex-1 sm:flex-none">
                 <span>Daftar Pijak 2027</span>
                 <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
             </a>
 
-            <a href={aicamp2026.ctaLink} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center font-bold text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-all duration-200 rounded-xl px-5 py-3.5 text-xs sm:text-sm flex-1 sm:flex-none">
+            <a href={aicamp?.cta_link || 'https://www.dicoding.com/aicamp/registration?ref=4086292'} target="_blank" rel="noopener noreferrer" class="btn-ghost-dark px-5 py-3.5 text-xs sm:text-sm flex-1 sm:flex-none">
                 <span>Daftar AI Camp DBS</span>
             </a>
 
-            <a href={lynkStoreInfo.storeUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center font-bold text-slate-900 bg-amber-300 hover:bg-amber-200 transition-all duration-200 rounded-xl px-5 py-3.5 text-xs sm:text-sm w-full sm:w-auto">
-                <span>Buka Lynk.id</span>
+            <a href="/studio/lifetime-all-access" class="btn-ember px-5 py-3.5 text-xs sm:text-sm w-full sm:w-auto">
+                <span>Studio AI Lifetime</span>
             </a>
         </div>
     </div>

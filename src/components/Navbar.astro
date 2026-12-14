@@ -1,162 +1,146 @@
 ---
-import { pijak2027 } from '../data/programs';
-const pathname = Astro.url.pathname;
+const currentPath = Astro.url.pathname;
+const user = Astro.locals.user;
+const isAdmin = Astro.locals.isAdmin;
+
+const navLinks = [
+  { href: '/studio', label: 'Studio AI', badge: 'NEW', match: ['/studio'] },
+  { href: '/jasa', label: 'Jasa Scraping', match: ['/jasa'] },
+  { href: '/pijak-2027', label: 'Beasiswa', match: ['/pijak-2027', '/ai-camp-2026'] },
+  { href: '/katalog', label: 'Katalog Kode', match: ['/katalog'] },
+];
+
+function isActive(matches: string[]) {
+  return matches.some((m) => currentPath === m || currentPath.startsWith(m + '/'));
+}
 ---
-<nav class="fixed w-full z-50 top-0 start-0 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-    <!-- Brand -->
-    <a href="/" class="flex items-center space-x-2.5 shrink-0 group outline-none">
-        <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-0.5 group-hover:border-primary transition-colors">
-            <img src="/images/pijak_logo.svg" alt="Beasiswa Coding" class="w-8 h-8 rounded-lg object-contain" />
-        </div>
-        <div class="flex flex-col">
-            <div class="flex items-center gap-1">
-                <span class="font-extrabold text-base sm:text-lg text-dark-slate tracking-tight leading-none">beacode</span>
-                <span class="text-[10px] font-extrabold bg-slate-900 text-white px-1.5 py-0.5 rounded uppercase tracking-wider hidden sm:inline">Hub</span>
-            </div>
-            <span class="text-[10px] font-semibold text-slate-500 tracking-tight hidden sm:inline">Beasiswa IT &amp; Katalog AI</span>
-        </div>
+
+<header class="fixed top-0 inset-x-0 z-50 bg-[#07080C]/90 backdrop-blur-md border-b border-white/[0.08]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <!-- Brand Wordmark (Bet500 Bold Geometric Caps Style) -->
+    <a href="/" class="flex items-center gap-2.5 group shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-ember-bright to-ember flex items-center justify-center shadow-glow-ember">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+      </div>
+      <span class="font-display text-lg font-extrabold tracking-tight text-white">
+        BEACODE<span class="text-slate-400">.HUB</span>
+      </span>
     </a>
 
-    <!-- Quick Catalog Search Bar (Desktop Marketplace Utility ala Geraikita / Itemku) -->
-    <form action="/katalog" method="GET" class="hidden lg:flex items-center flex-1 max-w-sm mx-2 relative">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
-        <input 
-            type="search" 
-            name="q" 
-            placeholder="Cari skill animasi Gemini, source code, dataset..." 
-            class="w-full pl-9 pr-14 py-1.5 text-xs font-medium bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-primary rounded-xl outline-none transition-all text-dark-slate placeholder:text-slate-400"
-        />
-        <span class="absolute right-2.5 text-[10px] font-bold text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded">Enter</span>
-    </form>
+    <!-- Center Navigation -->
+    <nav class="hidden md:flex items-center gap-1" aria-label="Navigasi utama">
+      {navLinks.map((item) => {
+        const active = isActive(item.match);
+        return (
+          <a
+            href={item.href}
+            class={`relative px-3.5 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 ${
+              active ? 'text-white bg-white/[0.06]' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+            }`}
+          >
+            <span>{item.label}</span>
+            {item.badge && (
+              <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-lime-pill text-[#07080C] leading-none">
+                {item.badge}
+              </span>
+            )}
+            {active && (
+              <span class="absolute bottom-0.5 left-3.5 right-3.5 h-[2px] rounded-full bg-electric" />
+            )}
+          </a>
+        );
+      })}
+    </nav>
 
-    <!-- Desktop Menu -->
-    <div class="hidden md:flex items-center gap-1 lg:gap-2 text-xs lg:text-sm font-semibold">
-        <a href="/#programs" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-50 transition-colors">
-            Beasiswa
-        </a>
-        <a href="/katalog" class={`px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${pathname.startsWith('/katalog') ? 'bg-blue-50 text-primary font-bold' : 'text-slate-600 hover:text-primary hover:bg-slate-50'}`}>
-            <span>Katalog Produk</span>
-            <span class="text-[9px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded uppercase">Menu</span>
-        </a>
-        <a href="/pijak-2027" class={`px-2.5 py-1.5 rounded-lg transition-colors ${pathname.startsWith('/pijak-2027') ? 'bg-blue-50 text-primary font-bold' : 'text-slate-600 hover:text-primary hover:bg-slate-50'}`}>
-            Pijak 2027
-        </a>
-        <a href="/ai-camp-2026" class={`px-2.5 py-1.5 rounded-lg transition-colors ${pathname.startsWith('/ai-camp-2026') ? 'bg-blue-50 text-primary font-bold' : 'text-slate-600 hover:text-primary hover:bg-slate-50'}`}>
-            AI Camp DBS
-        </a>
-        <div class="pl-2 flex items-center gap-2">
-            <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-xs font-bold px-3.5 py-2 shadow-xs">
-                Daftar Pijak
+    <!-- Right Action Area -->
+    <div class="flex items-center gap-2 shrink-0">
+      {user ? (
+        <>
+          {isAdmin && (
+            <a
+              href="/admin"
+              class={`hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                currentPath.startsWith('/admin')
+                  ? 'bg-ember/20 text-orange-300 border-ember/50'
+                  : 'bg-white/[0.05] text-slate-300 border-white/10 hover:text-white'
+              }`}
+            >
+              Admin CMS
             </a>
-        </div>
-    </div>
+          )}
+          <a href="/akses" class="btn-electric text-xs px-3.5 py-2 gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            <span>Portal Member</span>
+          </a>
+        </>
+      ) : (
+        <>
+          <a
+            href="/akses/login"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-colors"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Login Akses</span>
+          </a>
+          <a href="/studio/lifetime-all-access" class="btn-electric text-xs px-3.5 py-2 gap-1.5">
+            <span>Lifetime Access</span>
+          </a>
+        </>
+      )}
 
-    <!-- Mobile Menu Button -->
-    <div class="flex items-center gap-2 md:hidden">
-        <a href="/katalog" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-dark-slate border border-slate-200">
-            Katalog
-        </a>
-        <button id="mobile-menu-btn" type="button" class="inline-flex items-center p-2 w-9 h-9 justify-center text-slate-600 rounded-xl hover:bg-slate-100 hover:text-slate-900 focus:outline-none z-50 relative transition-all" aria-controls="mobile-drawer" aria-expanded="false" aria-label="Buka menu navigasi">
-            <svg class="w-5 h-5 hamburger-icon" aria-hidden="true" fill="none" viewBox="0 0 17 14">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
-            </svg>
-            <svg class="w-5 h-5 close-icon hidden" aria-hidden="true" fill="none" viewBox="0 0 14 14">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-            </svg>
-        </button>
+      <!-- Mobile Menu Toggle -->
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white bg-white/[0.05] border border-white/10 cursor-pointer"
+        aria-label="Buka menu navigasi"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
     </div>
   </div>
 
-  <!-- Mobile Drawer Overlay -->
-  <div id="mobile-drawer" class="fixed inset-0 z-40 bg-white transform translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col pt-20 px-5 pb-24 shadow-2xl overflow-y-auto">
-      <!-- Mobile search -->
-      <form action="/katalog" method="GET" class="mb-5 relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
-          <input 
-              type="search" 
-              name="q" 
-              placeholder="Cari produk digital, skill animasi..." 
-              class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl outline-none focus:border-primary focus:bg-white"
-          />
-      </form>
-
-      <ul class="flex flex-col space-y-2 text-sm font-bold w-full">
-        <li>
-          <a href="/" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Beranda Utama</span>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </a>
-        </li>
-        <li>
-          <a href="/katalog" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl bg-blue-50/70 text-primary border border-blue-100 transition-all">
-              <span>Katalog Menu Produk &amp; Skills</span>
-              <span class="text-[10px] font-extrabold bg-primary text-white px-2 py-0.5 rounded-full">Lynk.id</span>
-          </a>
-        </li>
-        <li>
-          <a href="/pijak-2027" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Panduan Beasiswa Pijak 2027</span>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </a>
-        </li>
-        <li>
-          <a href="/ai-camp-2026" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Panduan AI Camp DBS 2026</span>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </a>
-        </li>
-        <li>
-          <a href="/#programs" class="mobile-link flex items-center justify-between py-3 px-4 rounded-xl text-slate-800 hover:bg-slate-50 hover:text-primary transition-all">
-              <span>Bandingkan Beasiswa Aktif</span>
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-          </a>
-        </li>
-        <li class="pt-3 grid grid-cols-2 gap-2.5">
-          <a href={pijak2027.ctaLink} target="_blank" rel="noopener noreferrer" class="mobile-link btn-dicoding-primary py-3 px-3 text-xs font-extrabold">
-              Daftar Pijak 2027
-          </a>
-          <a href="https://www.dicoding.com/aicamp/registration?ref=4086292" target="_blank" rel="noopener noreferrer" class="mobile-link btn-dicoding-navy py-3 px-3 text-xs font-extrabold">
-              Daftar AI Camp DBS
-          </a>
-        </li>
-      </ul>
-      
-      <div class="mt-auto pt-6 border-t border-slate-100 text-center">
-           <p class="text-xs font-semibold text-slate-500">Beacode Hub • Portal Beasiswa IT &amp; habib.creations</p>
-      </div>
+  <!-- Mobile Drawer -->
+  <div id="mobile-menu-drawer" class="hidden md:hidden bg-[#0F1117] border-t border-white/10 px-4 py-4 space-y-2">
+    <a href="/studio" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/[0.04] text-sm font-bold text-white">
+      <span>Studio AI (Lifetime &amp; 6 Style Akun)</span>
+      <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-lime-pill text-[#07080C]">NEW</span>
+    </a>
+    <a href="/jasa" class="block px-3 py-2.5 rounded-xl hover:bg-white/[0.04] text-sm font-semibold text-slate-200">
+      Jasa Scraping Komentar (WhatsApp)
+    </a>
+    <a href="/pijak-2027" class="block px-3 py-2.5 rounded-xl hover:bg-white/[0.04] text-sm font-semibold text-slate-200">
+      Beasiswa Pijak 2027 (IBM SkillsBuild)
+    </a>
+    <a href="/ai-camp-2026" class="block px-3 py-2.5 rounded-xl hover:bg-white/[0.04] text-sm font-semibold text-slate-200">
+      AI Camp 2026 (DBS Foundation)
+    </a>
+    <a href="/katalog" class="block px-3 py-2.5 rounded-xl hover:bg-white/[0.04] text-sm font-semibold text-slate-200">
+      Katalog Source Code &amp; Dataset Lynk.id
+    </a>
+    <div class="pt-2 border-t border-white/10 flex gap-2">
+      <a href={user ? '/akses' : '/akses/login'} class="btn-ghost-dark text-xs py-2.5 flex-1">
+        {user ? 'Portal Member' : 'Login Akses'}
+      </a>
+      {isAdmin && (
+        <a href="/admin" class="btn-ember text-xs py-2.5 flex-1">Admin CMS</a>
+      )}
+    </div>
   </div>
-</nav>
+</header>
 
 <script>
-    const btn = document.getElementById('mobile-menu-btn');
-    const drawer = document.getElementById('mobile-drawer');
-    const hamburgerIcon = document.querySelector('.hamburger-icon');
-    const closeIcon = document.querySelector('.close-icon');
-    const mobileLinks = document.querySelectorAll('.mobile-link');
-
-    if (btn && drawer && hamburgerIcon && closeIcon) {
-        btn.addEventListener('click', () => {
-            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-            btn.setAttribute('aria-expanded', String(!isExpanded));
-            drawer.classList.toggle('translate-x-full');
-            hamburgerIcon.classList.toggle('hidden');
-            closeIcon.classList.toggle('hidden');
-            document.body.classList.toggle('overflow-hidden');
-        });
-
-        mobileLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                drawer.classList.add('translate-x-full');
-                btn.setAttribute('aria-expanded', 'false');
-                hamburgerIcon.classList.remove('hidden');
-                closeIcon.classList.add('hidden');
-                document.body.classList.remove('overflow-hidden');
-            });
-        });
-    }
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const drawer = document.getElementById('mobile-menu-drawer');
+  toggleBtn?.addEventListener('click', () => {
+    drawer?.classList.toggle('hidden');
+  });
 </script>

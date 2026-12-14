@@ -1,80 +1,239 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
-import MarketplaceCatalog from '../components/MarketplaceCatalog.astro';
 import Footer from '../components/Footer.astro';
-import { lynkStoreInfo } from '../data/digitalProducts';
+import { getLegacyProducts, formatRupiah } from '../lib/catalog';
+
+const products = await getLegacyProducts();
+const initialQ = Astro.url.searchParams.get('q') || '';
+const initialCategory = Astro.url.searchParams.get('category') || 'all';
+
+const categories = [
+  { key: 'all', label: 'Semua Produk', count: products.length },
+  { key: 'source-code', label: 'Source Code & Web', count: products.filter((p) => p.category_key === 'source-code').length },
+  { key: 'dataset-ai', label: 'Dataset & Model AI', count: products.filter((p) => p.category_key === 'dataset-ai').length },
+  { key: 'ecourse', label: 'E-Course & Kuis', count: products.filter((p) => p.category_key === 'ecourse').length },
+];
 ---
 
-<Layout 
-    title="Katalog Menu Produk Digital, Source Code & Skills Animasi AI | habib.creations"
-    description="Katalog menu produk digital dari habib.creations di Lynk.id: paket workflow cara membuat animasi 3D dan 2.5D dengan Gemini & Claude, Agent Skills Pack, source code Next.js, dataset NLP Indonesia, serta modul ML."
+<Layout
+  title="Katalog Source Code, Dataset NLP & Modul Koding — lynk.id/habib.creations | BEACODE.HUB"
+  description="Katalog lengkap 14 produk digital source code web, dataset analisis sentimen, dan e-course Python/ML di lynk.id/habib.creations dengan tombol beli langsung per produk."
 >
-    <Navbar />
-    <main class="pt-16">
-        <!-- Storefront Subheader -->
-        <section class="bg-[#0F172A] text-white py-10 px-4 border-b border-slate-800">
-            <div class="max-w-7xl mx-auto px-0 sm:px-2 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div class="max-w-2xl space-y-2">
-                    <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold">
-                        <a href="/" class="hover:text-white transition-colors">Beranda</a>
-                        <span>/</span>
-                        <span class="text-sky-400">Katalog Menu Produk</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
-                        Katalog Produk Digital &amp; AI Animation Hub
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Jelajahi aset digital instan di <strong class="text-white">lynk.id/{lynkStoreInfo.username}</strong> serta preview rilis terbaru paket workflow membuat video animasi AI menggunakan Gemini, Claude, Three.js, dan Canvas 2.5D.
-                    </p>
-                </div>
+  <Navbar />
 
-                <div class="flex items-center gap-4 bg-slate-900/90 border border-slate-700/80 p-3.5 rounded-2xl shrink-0">
-                    <div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kreator Resmi</div>
-                        <div class="text-sm font-extrabold text-white">{lynkStoreInfo.username}</div>
-                    </div>
-                    <a href={lynkStoreInfo.storeUrl} target="_blank" rel="noopener noreferrer" class="btn-dicoding-primary text-xs font-bold px-4 py-2.5">
-                        Buka Lynk.id
-                    </a>
-                </div>
+  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-7xl mx-auto space-y-8">
+    <!-- Top Header -->
+    <section class="rounded-3xl bg-[#0C0E14] border border-white/10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold">
+          <a href="/" class="hover:text-white">Beranda</a>
+          <span>/</span>
+          <span class="text-sky-400">Katalog Source Code &amp; Dataset</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+          Katalog Produk Digital Lynk.id
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Seluruh 14 aset coding, dataset riset NLP, dan e-course siap unduh instan. Setiap tombol <strong class="text-white">Beli Produk</strong> mengarah langsung ke halaman produk spesifik di <strong class="text-slate-200">lynk.id/habib.creations</strong>.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href="/studio" class="btn-ember text-xs px-4 py-2.5">Lihat Studio AI (Lifetime Rp 99rb)</a>
+        <a href="https://lynk.id/habib.creations" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark text-xs px-4 py-2.5">
+          Buka Storefront Lynk.id
+        </a>
+      </div>
+    </section>
+
+    <!-- Category Chips + Search & Sort Toolbar -->
+    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+        {categories.map((c) => (
+          <button
+            type="button"
+            data-kcat={c.key}
+            class={`kcat-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors shrink-0 cursor-pointer ${
+              initialCategory === c.key
+                ? 'bg-electric text-white border-electric'
+                : 'bg-[#0F1117] text-slate-300 border-white/10 hover:border-white/25'
+            }`}
+          >
+            {c.label} <span class="opacity-70 ml-1">({c.count})</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="relative flex-1 sm:w-64">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input
+            type="search"
+            id="k-search"
+            value={initialQ}
+            placeholder="Cari source code, dataset, python..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0F1117] border border-white/10 focus:border-electric text-xs text-white placeholder:text-slate-500 outline-none"
+          />
+        </div>
+        <select id="k-sort" class="px-3 py-2 rounded-xl bg-[#0F1117] border border-white/10 text-xs font-bold text-white outline-none">
+          <option value="default">Urutan Unggulan</option>
+          <option value="price-asc">Harga Termurah</option>
+          <option value="price-desc">Harga Tertinggi</option>
+          <option value="discount">Diskon Terbesar</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="text-xs text-slate-400">
+      Menampilkan <strong id="k-count" class="text-white">{products.length}</strong> produk aktif di Lynk.id
+    </div>
+
+    <!-- High-Density 5-Col Desktop / 2-Col Mobile Dark Grid -->
+    <div id="k-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+      {products.map((prod, idx) => {
+        const modalPayload = {
+          title: prod.title,
+          category: prod.category,
+          subType: prod.sub_type,
+          techBadge: prod.tech_badge,
+          description: prod.description,
+          price: formatRupiah(prod.price_idr),
+          originalPrice: prod.original_price_idr ? formatRupiah(prod.original_price_idr) : undefined,
+          discountPercent: prod.discount_percent || undefined,
+          deliveryLabel: 'Instan via Lynk.id',
+          image: prod.image_url,
+          link: prod.lynk_url,
+          features: prod.features,
+        };
+        return (
+          <article
+            data-kcard
+            data-cat={prod.category_key}
+            data-price={prod.price_idr}
+            data-disc={prod.discount_percent || 0}
+            data-order={idx}
+            data-haystack={`${prod.title} ${prod.category} ${prod.sub_type} ${prod.tech_badge} ${prod.description}`.toLowerCase()}
+            data-product-json={JSON.stringify(modalPayload)}
+            class="flex flex-col bg-[#0F1117] rounded-2xl border border-white/10 hover:border-electric/60 transition-all overflow-hidden group cursor-pointer"
+          >
+            <div class="aspect-square w-full overflow-hidden bg-black border-b border-white/[0.08]">
+              <img src={prod.image_url} alt={prod.title} loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
             </div>
-        </section>
-
-        <!-- Full Geraikita / Itemku Style Catalog With Left Sidebar Filter -->
-        <MarketplaceCatalog showSidebar={true} showPromo={false} sectionId="katalog-menu" />
-
-        <!-- Studio Craft & Workflow Transparency Section -->
-        <section class="bg-white py-12 px-4 border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-0 sm:px-2">
-                <div class="mb-6">
-                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-primary block mb-1">Dalam Persiapan Rilis</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-dark-slate">Ekosistem Pembuatan Animasi AI dari Gemini &amp; Agent Skills</h2>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
-                        Komponen inti dari folder produksi konten yang akan tersedia dalam bentuk paket skill, kode engine, dan panduan sistematis.
-                    </p>
+            <div class="p-3 flex flex-col flex-1 justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-[10px] font-bold text-slate-400 uppercase truncate">{prod.sub_type}</span>
+                  {prod.badge && (
+                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">
+                      {prod.badge}
+                    </span>
+                  )}
                 </div>
-
-                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">
-                        <div class="text-xs font-extrabold text-primary">1. 9 Agentic SKILL.md Playbooks</div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Aturan pacing shot 1,2–2,8 detik, Hukum Show-Every-Noun, Cold-Open Hook, dan guardrail anti-bug spasial.</p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">
-                        <div class="text-xs font-extrabold text-indigo-700">2. Engine 3D Three.js &amp; Rig</div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Sistem rig karakter 3D prosedural, Comic-Ink Stroke, X-Ray Cutaway fisika, dan kontrol kamera sinematik via kode.</p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">
-                        <div class="text-xs font-extrabold text-emerald-700">3. Canvas 2.5D Diorama &amp; POV</div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Render ilustrasi 2.5D tematik (panggung desa, meja malam taktil, match-cut samudra) tanpa frame-by-frame manual.</p>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">
-                        <div class="text-xs font-extrabold text-rose-700">4. Auto-Sync VO &amp; Micro-SFX</div>
-                        <p class="text-xs text-slate-600 leading-relaxed">Penyelarasan timing kata offline berbasis faster-whisper, compaction jeda hening, dan Contact Sheet QA 16-frame.</p>
-                    </div>
+                <h2 class="text-xs sm:text-[13px] font-bold text-white leading-snug line-clamp-2 min-h-[2.25rem] group-hover:text-sky-300 transition-colors">
+                  {prod.title}
+                </h2>
+                <div class="mt-1 text-[11px] text-slate-400 truncate">{prod.tech_badge}</div>
+              </div>
+              <div class="mt-2.5 pt-2 border-t border-white/[0.08] space-y-2">
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                  <span class="text-sm sm:text-base font-black text-orange-400">{formatRupiah(prod.price_idr)}</span>
+                  {prod.original_price_idr && (
+                    <span class="text-[10px] text-slate-500 line-through">{formatRupiah(prod.original_price_idr)}</span>
+                  )}
+                  {prod.discount_percent && (
+                    <span class="text-[10px] font-extrabold text-rose-400">-{prod.discount_percent}%</span>
+                  )}
                 </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-[11px] font-bold shrink-0 cursor-pointer">
+                    Detail
+                  </button>
+                  <a
+                    href={prod.lynk_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-direct-buy
+                    title={`Beli langsung di ${prod.lynk_url}`}
+                    class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-electric hover:bg-primary-dark text-white text-[11px] font-extrabold whitespace-nowrap"
+                  >
+                    <span class="hidden sm:inline">Beli Produk</span>
+                    <span class="sm:hidden">Beli</span>
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                  </a>
+                </div>
+              </div>
             </div>
-        </section>
-    </main>
-    <Footer />
+          </article>
+        );
+      })}
+    </div>
+
+    <div id="k-empty" class="hidden py-12 text-center rounded-2xl bg-[#0F1117] border border-white/10 space-y-2">
+      <p class="text-sm font-bold text-white">Produk tidak ditemukan.</p>
+      <p class="text-xs text-slate-400">Coba kata kunci lain atau tampilkan semua kategori.</p>
+    </div>
+  </main>
+
+  <Footer />
+
+  <script define:vars={{ initialCategory }}>
+    let activeCat = initialCategory || 'all';
+    const searchEl = document.getElementById('k-search');
+    const sortEl = document.getElementById('k-sort');
+    const gridEl = document.getElementById('k-grid');
+    const countEl = document.getElementById('k-count');
+    const emptyEl = document.getElementById('k-empty');
+    const cards = Array.from(document.querySelectorAll('[data-kcard]'));
+
+    function runFilter() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      const sort = sortEl?.value || 'default';
+
+      const sorted = [...cards].sort((a, b) => {
+        const pa = Number(a.getAttribute('data-price') || 0);
+        const pb = Number(b.getAttribute('data-price') || 0);
+        const da = Number(a.getAttribute('data-disc') || 0);
+        const db = Number(b.getAttribute('data-disc') || 0);
+        const oa = Number(a.getAttribute('data-order') || 0);
+        const ob = Number(b.getAttribute('data-order') || 0);
+        if (sort === 'price-asc') return pa - pb;
+        if (sort === 'price-desc') return pb - pa;
+        if (sort === 'discount') return db - da || oa - ob;
+        return oa - ob;
+      });
+
+      let visible = 0;
+      sorted.forEach((c) => {
+        gridEl?.appendChild(c);
+        const cat = c.getAttribute('data-cat');
+        const hay = c.getAttribute('data-haystack') || '';
+        const ok = (activeCat === 'all' || cat === activeCat) && (!q || hay.includes(q));
+        c.classList.toggle('hidden', !ok);
+        if (ok) visible++;
+      });
+
+      if (countEl) countEl.textContent = String(visible);
+      emptyEl?.classList.toggle('hidden', visible > 0);
+    }
+
+    document.querySelectorAll('.kcat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.getAttribute('data-kcat') || 'all';
+        document.querySelectorAll('.kcat-btn').forEach((b) => {
+          const isAct = b.getAttribute('data-kcat') === activeCat;
+          b.classList.toggle('bg-electric', isAct);
+          b.classList.toggle('text-white', isAct);
+          b.classList.toggle('border-electric', isAct);
+          b.classList.toggle('bg-[#0F1117]', !isAct);
+          b.classList.toggle('text-slate-300', !isAct);
+          b.classList.toggle('border-white/10', !isAct);
+        });
+        runFilter();
+      });
+    });
+
+    searchEl?.addEventListener('input', runFilter);
+    sortEl?.addEventListener('change', runFilter);
+    runFilter();
+  </script>
 </Layout>
