@@ -872,19 +872,22 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                                 <summary class="list-none px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-white dark:hover:bg-white/[0.04] select-none">
                                   <span class="text-xs font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</span>
                                   <div class="flex items-center gap-2 shrink-0">
-                                    {unlocked ? (
-                                      <>
-                                        <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[10px] px-3 py-1">Baca</a>
-                                        <a href={`/api/access/download/${doc.slug}`} class="btn-ghost-dark text-[10px] px-2.5 py-1">Unduh</a>
-                                      </>
-                                    ) : (
-                                      <a href="/studio/lifetime-all-access" class="btn-ember text-[10px] px-3 py-1">Buka</a>
-                                    )}
+                                    <span class="font-mono text-[10px] text-slate-400">{doc.version}</span>
                                     <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                   </div>
                                 </summary>
-                                <div class="px-3.5 pb-3 pt-1 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-white/[0.05]">
-                                  {doc.summary}
+                                <div class="px-3.5 pb-3 pt-2 space-y-2.5 border-t border-slate-100 dark:border-white/[0.05]">
+                                  <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
+                                  <div class="flex items-center gap-2">
+                                    {unlocked ? (
+                                      <>
+                                        <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[10px] px-3.5 py-1.5">Baca &amp; Salin</a>
+                                        <a href={`/api/access/download/${doc.slug}`} class="btn-ghost-dark text-[10px] px-3 py-1.5">Unduh .md</a>
+                                      </>
+                                    ) : (
+                                      <a href="/studio/lifetime-all-access" class="btn-ember text-[10px] px-3.5 py-1.5">Buka Lifetime</a>
+                                    )}
+                                  </div>
                                 </div>
                               </details>
                             );
@@ -1244,9 +1247,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                             <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</span>
                           </div>
                           <div class="flex items-center gap-2 shrink-0">
-                            {unlocked && (
-                              <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[10px] px-3 py-1">Buka</a>
-                            )}
+                            <span class="hidden sm:inline font-mono text-[10px] text-slate-400">{doc.version}</span>
                             <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                           </div>
                         </summary>
@@ -1312,9 +1313,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                             </div>
                           </div>
                           <div class="flex items-center gap-2 shrink-0">
-                            {unlocked && (
-                              <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[10px] px-3 py-1">Buka</a>
-                            )}
+                            <span class="hidden sm:inline font-mono text-[10px] text-slate-400">{doc.version}</span>
                             <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                           </div>
                         </summary>
@@ -1359,7 +1358,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   <span class="text-[11px] text-slate-500">Pasang sesuai akun pilihan Anda</span>
                 </div>
 
-                <div class="grid md:grid-cols-2 gap-3.5">
+                <div class="grid md:grid-cols-2 gap-3.5 items-start">
                   {ACCOUNT_STYLE_GUIDES.map((st) => {
                     const groupDocs = st.accountSkillSlugs.map((sl) => skillBySlug.get(sl)).filter(Boolean);
                     return (
@@ -1397,9 +1396,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                                 <summary class="list-none px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03] select-none">
                                   <span class="text-xs font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</span>
                                   <div class="flex items-center gap-1.5 shrink-0">
-                                    {unlocked && (
-                                      <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[10px] px-2.5 py-1">Buka</a>
-                                    )}
+                                    <span class="font-mono text-[10px] text-slate-400">{doc.version}</span>
                                     <svg class="w-3.5 h-3.5 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                   </div>
                                 </summary>
@@ -1467,9 +1464,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                             <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</span>
                           </div>
                           <div class="flex items-center gap-2 shrink-0">
-                            {unlocked && (
-                              <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[10px] px-3 py-1">Baca</a>
-                            )}
+                            <span class="hidden sm:inline font-mono text-[10px] text-slate-400">{doc.version}</span>
                             <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                           </div>
                         </summary>

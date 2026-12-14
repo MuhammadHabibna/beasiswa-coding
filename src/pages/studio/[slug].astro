@@ -547,7 +547,10 @@ const tabGroups = [
         const src = btn.getAttribute('data-frame-src');
         const h = btn.getAttribute('data-frame-handle') || '';
         const l = btn.getAttribute('data-frame-label') || '';
-        if (heroImg && src) heroImg.src = src;
+        if (heroImg && src) {
+          heroImg.src = src;
+          heroImg.alt = `${h} ${l}`.trim();
+        }
         if (heroHandle) heroHandle.textContent = h;
         if (heroLabel) heroLabel.textContent = l;
         frameBtns.forEach((b) => {
