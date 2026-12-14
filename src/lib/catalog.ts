@@ -99,7 +99,7 @@ export function extractYouTubeId(url: string | null | undefined): string | null 
   const patterns = [
     /youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/,
     /youtu\.be\/([a-zA-Z0-9_-]{6,})/,
-    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{6,})/,
+    /youtube\.com\/watch\?(?:[^#]*&)?v=([a-zA-Z0-9_-]{6,})/,
     /youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/,
   ];
   for (const p of patterns) {
@@ -107,6 +107,28 @@ export function extractYouTubeId(url: string | null | undefined): string | null 
     if (m?.[1]) return m[1];
   }
   return null;
+}
+
+export function parseYouTubeUrls(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  return raw
+    .split(/[\r\n,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export function extractYouTubeIds(raw: string | null | undefined): string[] {
+  const urls = parseYouTubeUrls(raw);
+  const seen = new Set<string>();
+  const ids: string[] = [];
+  for (const u of urls) {
+    const id = extractYouTubeId(u);
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      ids.push(id);
+    }
+  }
+  return ids;
 }
 
 export function userHasPackAccess(

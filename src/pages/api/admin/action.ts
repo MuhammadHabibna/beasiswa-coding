@@ -6,6 +6,7 @@ import {
   generateStrongPassword,
   writeAdminAuditLog,
 } from '../../../lib/security';
+import { extractYouTubeId, parseYouTubeUrls } from '../../../lib/catalog';
 
 function jsonRes(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -372,13 +373,39 @@ export const POST: APIRoute = async ({ request, locals }) => {
   // 6. Update Studio Pack
   if (action === 'update_pack') {
     const slug = String(body.slug || '');
+    const rawYtList: string[] = Array.isArray(body.youtube_shorts_urls)
+      ? body.youtube_shorts_urls.map((u: unknown) => String(u || '').trim()).filter(Boolean)
+      : parseYouTubeUrls(typeof body.youtube_shorts_url === 'string' ? body.youtube_shorts_url : '');
+
+    if (rawYtList.length > 10) {
+      return jsonRes({ error: 'Maksimal 10 URL contoh video YouTube Shorts per paket.' }, 400);
+    }
+
+    const seenYtIds = new Set<string>();
+    const cleanYtUrls: string[] = [];
+    for (const rawUrl of rawYtList) {
+      const ytId = extractYouTubeId(rawUrl);
+      if (!ytId) {
+        return jsonRes(
+          { error: `URL YouTube tidak valid: "${rawUrl}". Gunakan tautan youtube.com/shorts/..., youtu.be/..., atau youtube.com/watch?v=...` },
+          400
+        );
+      }
+      if (!seenYtIds.has(ytId)) {
+        seenYtIds.add(ytId);
+        cleanYtUrls.push(rawUrl);
+      }
+    }
+
+    const serializedYtUrls = cleanYtUrls.length > 0 ? cleanYtUrls.join('\n') : null;
+
     const { error } = await admin
       .from('studio_packs')
       .update({
         price_idr: Math.max(0, Math.floor(Number(body.price_idr) || 0)),
         original_price_idr: body.original_price_idr ? Math.max(0, Math.floor(Number(body.original_price_idr))) : null,
         lynk_url: String(body.lynk_url || 'https://lynk.id/habib.creations').trim(),
-        youtube_shorts_url: body.youtube_shorts_url ? String(body.youtube_shorts_url).trim() : null,
+        youtube_shorts_url: serializedYtUrls,
         lynk_match_key: body.lynk_match_key ? String(body.lynk_match_key).trim() : null,
         tagline: String(body.tagline || '').trim(),
         is_active: body.is_active !== false,
@@ -392,11 +419,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
       adminEmail,
       action: 'update_pack',
       target: slug,
-      details: { price_idr: Number(body.price_idr) || 0 },
+      details: { price_idr: Number(body.price_idr) || 0, youtube_count: cleanYtUrls.length },
       ip: locals.clientIp,
     });
 
-    return jsonRes({ ok: true });
+    return jsonRes({ ok: true, youtube_count: cleanYtUrls.length });
   }
 
   // 7. Update Skill Document + Optional Changelog

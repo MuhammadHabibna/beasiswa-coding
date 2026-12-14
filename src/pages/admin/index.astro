@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import { createSupabaseAdminClient, getEnv, getSiteUrl } from '../../lib/supabase';
-import { formatRupiah } from '../../lib/catalog';
+import { formatRupiah, parseYouTubeUrls } from '../../lib/catalog';
 
 const admin = createSupabaseAdminClient();
 const siteUrl = getSiteUrl(Astro.request);
@@ -355,9 +355,44 @@ const profileByEmail = new Map(profiles.map((p) => [(p.email || '').toLowerCase(
               <label class="block text-slate-400 mb-1">URL Checkout Lynk.id</label>
               <input type="url" name="lynk_url" value={p.lynk_url} class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none" />
             </div>
-            <div>
-              <label class="block text-slate-400 mb-1">URL Contoh Video YouTube Shorts (Opsional)</label>
-              <input type="url" name="youtube_shorts_url" value={p.youtube_shorts_url || ''} placeholder="https://www.youtube.com/shorts/..." class="w-full px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none" />
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-slate-400">URL Contoh Video YouTube Shorts (Opsional, maks. 10)</label>
+                <button
+                  type="button"
+                  class="add-yt-btn px-2.5 py-1 rounded-md bg-electric/20 border border-electric/40 text-sky-300 hover:bg-electric/30 text-[10px] font-bold transition-colors"
+                >
+                  + Tambah Video
+                </button>
+              </div>
+              <div class="yt-urls-list space-y-2">
+                {(() => {
+                  const urls = parseYouTubeUrls(p.youtube_shorts_url);
+                  const rows = urls.length > 0 ? urls : [''];
+                  return rows.map((ytUrl, idx) => (
+                    <div class="yt-url-row flex items-center gap-2">
+                      <span class="yt-row-num text-[10px] font-mono text-slate-500 w-6 shrink-0 text-center">#{idx + 1}</span>
+                      <input
+                        type="url"
+                        name="youtube_shorts_urls[]"
+                        value={ytUrl}
+                        placeholder="https://www.youtube.com/shorts/..."
+                        class="yt-url-input flex-1 px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none focus:border-electric"
+                      />
+                      <button
+                        type="button"
+                        class="remove-yt-btn px-2.5 py-2 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 hover:bg-red-500/25 text-[10px] font-bold shrink-0"
+                        title="Hapus baris URL video"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  ));
+                })()}
+              </div>
+              <p class="text-[10px] text-slate-500">
+                Mendukung link <code class="text-slate-300">youtube.com/shorts/...</code>, <code class="text-slate-300">youtu.be/...</code>, atau <code class="text-slate-300">youtube.com/watch?v=...</code>.
+              </p>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
@@ -827,11 +862,78 @@ const profileByEmail = new Map(profiles.map((p) => [(p.email || '').toLowerCase(
       });
     });
 
-    // Pack edit forms
+    // Dynamic multi-YouTube Shorts URL rows per pack form
+    function renumberYtRows(listEl: Element) {
+      listEl.querySelectorAll('.yt-url-row').forEach((row, idx) => {
+        const num = row.querySelector('.yt-row-num');
+        if (num) num.textContent = '#' + (idx + 1);
+      });
+    }
+
+    function createYtRow(listEl: Element, initialValue = '') {
+      const row = document.createElement('div');
+      row.className = 'yt-url-row flex items-center gap-2';
+
+      const num = document.createElement('span');
+      num.className = 'yt-row-num text-[10px] font-mono text-slate-500 w-6 shrink-0 text-center';
+      num.textContent = '#1';
+
+      const inp = document.createElement('input');
+      inp.type = 'url';
+      inp.name = 'youtube_shorts_urls[]';
+      inp.value = initialValue;
+      inp.placeholder = 'https://www.youtube.com/shorts/...';
+      inp.className = 'yt-url-input flex-1 px-3 py-2 rounded-lg bg-[#07080C] border border-white/15 text-white outline-none focus:border-electric';
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'remove-yt-btn px-2.5 py-2 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 hover:bg-red-500/25 text-[10px] font-bold shrink-0';
+      delBtn.title = 'Hapus baris URL video';
+      delBtn.textContent = 'Hapus';
+
+      row.append(num, inp, delBtn);
+      listEl.appendChild(row);
+      renumberYtRows(listEl);
+      return inp;
+    }
+
     document.querySelectorAll('.pack-edit-form').forEach((f) => {
+      const listEl = f.querySelector('.yt-urls-list');
+      const addBtn = f.querySelector('.add-yt-btn');
+
+      if (addBtn && listEl) {
+        addBtn.addEventListener('click', () => {
+          const currentCount = listEl.querySelectorAll('.yt-url-row').length;
+          if (currentCount >= 10) {
+            alert('Maksimal 10 contoh video YouTube Shorts per paket.');
+            return;
+          }
+          const newInput = createYtRow(listEl, '');
+          newInput.focus();
+        });
+
+        listEl.addEventListener('click', (ev) => {
+          const target = ev.target as HTMLElement | null;
+          if (!target || !target.classList.contains('remove-yt-btn')) return;
+          const row = target.closest('.yt-url-row');
+          if (!row) return;
+          const rows = listEl.querySelectorAll('.yt-url-row');
+          if (rows.length <= 1) {
+            const inp = row.querySelector('.yt-url-input') as HTMLInputElement | null;
+            if (inp) inp.value = '';
+          } else {
+            row.remove();
+            renumberYtRows(listEl);
+          }
+        });
+      }
+
       f.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(f as HTMLFormElement);
+        const ytUrls = Array.from(f.querySelectorAll('.yt-url-input'))
+          .map((el) => (el as HTMLInputElement).value.trim())
+          .filter(Boolean);
         try {
           await postAdmin({
             action: 'update_pack',
@@ -839,11 +941,11 @@ const profileByEmail = new Map(profiles.map((p) => [(p.email || '').toLowerCase(
             price_idr: fd.get('price_idr'),
             original_price_idr: fd.get('original_price_idr'),
             lynk_url: fd.get('lynk_url'),
-            youtube_shorts_url: fd.get('youtube_shorts_url'),
+            youtube_shorts_urls: ytUrls,
             lynk_match_key: fd.get('lynk_match_key'),
             tagline: fd.get('tagline'),
           });
-          alert('Paket berhasil disimpan ke Supabase!');
+          alert('Paket berhasil disimpan ke Supabase (' + ytUrls.length + ' contoh video tersimpan)!');
         } catch (err: any) {
           alert(err.message);
         }

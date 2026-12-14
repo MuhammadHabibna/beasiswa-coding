@@ -6,7 +6,7 @@ import {
   getStudioPacks,
   getPublicSkillMetadata,
   formatRupiah,
-  extractYouTubeId,
+  extractYouTubeIds,
   userHasPackAccess,
 } from '../../lib/catalog';
 
@@ -23,7 +23,25 @@ if (!pack) {
 
 const otherPacks = packs.filter((p) => p.slug !== pack.slug);
 const isLifetime = pack.pack_type === 'lifetime';
-const ytId = extractYouTubeId(pack.youtube_shorts_url);
+
+// Collect own YouTube Shorts sample videos; for Lifetime pack, if none set explicitly,
+// automatically aggregate sample videos from the 6 account style packs.
+const ownYtIds = extractYouTubeIds(pack.youtube_shorts_url);
+const ytItems: Array<{ id: string; label: string }> =
+  ownYtIds.length > 0
+    ? ownYtIds.map((id, i) => ({ id, label: `Contoh ${i + 1}` }))
+    : isLifetime
+    ? packs
+        .filter((p) => p.pack_type === 'account_pack')
+        .flatMap((p) =>
+          extractYouTubeIds(p.youtube_shorts_url).map((id, i) => ({
+            id,
+            label: i === 0 ? p.short_title : `${p.short_title} #${i + 1}`,
+          }))
+        )
+        .filter((item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx)
+    : [];
+const primaryYt = ytItems[0] || null;
 const user = Astro.locals.user;
 const entitlements = Astro.locals.entitlements || [];
 const isAdmin = Astro.locals.isAdmin;
@@ -69,17 +87,37 @@ const includedSkills = isLifetime
       ></div>
 
       <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-start">
-        <!-- Left Portrait Artwork OR YouTube Shorts Embed -->
+        <!-- Left Portrait Artwork OR Multi-Video YouTube Shorts Player -->
         <div class="lg:col-span-4 space-y-3">
-          {ytId ? (
-            <div class="aspect-[9/16] w-full max-w-[290px] mx-auto rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl">
-              <iframe
-                src={`https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1`}
-                title={`Contoh Video ${pack.name}`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
-                class="w-full h-full"
-              ></iframe>
+          {primaryYt ? (
+            <div class="w-full max-w-[290px] mx-auto space-y-2.5">
+              <div class="aspect-[9/16] w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl">
+                <iframe
+                  id="main-shorts-iframe"
+                  src={`https://www.youtube.com/embed/${primaryYt.id}?rel=0&modestbranding=1`}
+                  title={`Contoh Video ${pack.name}`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                  class="w-full h-full"
+                ></iframe>
+              </div>
+              {ytItems.length > 1 && (
+                <div class="flex flex-wrap items-center justify-center gap-1.5">
+                  {ytItems.map((item, idx) => (
+                    <button
+                      type="button"
+                      data-switch-yt={item.id}
+                      class={`yt-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
+                        idx === 0
+                          ? 'bg-electric text-white border-electric'
+                          : 'bg-white/[0.05] text-slate-300 border-white/10 hover:border-white/30'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div class="aspect-[2/3] w-full max-w-[290px] mx-auto rounded-2xl overflow-hidden border border-white/15 bg-[#0F1117] relative shadow-2xl">
@@ -182,6 +220,48 @@ const includedSkills = isLifetime
       </div>
     </section>
 
+    <!-- Multi-Video Shorts Showcase Gallery (shown when 2+ sample Shorts exist) -->
+    {ytItems.length > 1 && (
+      <section class="space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-orange-400">Galeri Video Contoh</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+              {ytItems.length} Contoh Hasil Video YouTube Shorts
+            </h2>
+          </div>
+          <span class="text-xs text-slate-400">Klik kartu mana saja untuk memutar langsung</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {ytItems.map((item) => (
+            <div
+              class="yt-gallery-card relative aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0F1117] group cursor-pointer"
+              data-play-yt={item.id}
+            >
+              <img
+                src={`https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`}
+                alt={`${pack.name} - ${item.label}`}
+                loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-ember/90 group-hover:bg-ember text-white flex items-center justify-center shadow-xl transition-transform group-hover:scale-110">
+                  <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+              <div class="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[10px] font-bold text-white truncate">
+                  {item.label}
+                </span>
+                <span class="text-[10px] font-bold text-lime-pill">Putar</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
     <!-- Included Skill Documents List -->
     <section class="space-y-4">
       <div class="flex items-center justify-between">
@@ -261,4 +341,49 @@ const includedSkills = isLifetime
   </main>
 
   <Footer />
+
+  {ytItems.length > 1 && (
+    <script>
+      const mainIframe = document.getElementById('main-shorts-iframe') as HTMLIFrameElement | null;
+      const switchBtns = document.querySelectorAll('.yt-switch-btn');
+
+      function selectMainVideo(ytId: string) {
+        if (mainIframe) {
+          mainIframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(ytId) + '?rel=0&modestbranding=1&autoplay=1';
+        }
+        switchBtns.forEach((btn) => {
+          const isMatch = btn.getAttribute('data-switch-yt') === ytId;
+          btn.classList.toggle('bg-electric', isMatch);
+          btn.classList.toggle('text-white', isMatch);
+          btn.classList.toggle('border-electric', isMatch);
+          btn.classList.toggle('bg-white/[0.05]', !isMatch);
+          btn.classList.toggle('text-slate-300', !isMatch);
+          btn.classList.toggle('border-white/10', !isMatch);
+        });
+      }
+
+      switchBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-switch-yt');
+          if (id) selectMainVideo(id);
+        });
+      });
+
+      document.querySelectorAll('.yt-gallery-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-play-yt');
+          if (!id || card.getAttribute('data-loaded') === 'true') return;
+          card.setAttribute('data-loaded', 'true');
+          const iframe = document.createElement('iframe');
+          iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?rel=0&modestbranding=1&autoplay=1';
+          iframe.title = 'Contoh Video YouTube Shorts';
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+          iframe.className = 'w-full h-full border-0';
+          card.innerHTML = '';
+          card.appendChild(iframe);
+        });
+      });
+    </script>
+  )}
 </Layout>
