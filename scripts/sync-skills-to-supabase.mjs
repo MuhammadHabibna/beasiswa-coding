@@ -94,12 +94,18 @@ function sanitizeSkillMarkdown(raw, meta) {
   // Redact any accidental secret pattern
   text = text.replace(/\b(sk_[a-zA-Z0-9_-]{16,}|sb_secret_[a-zA-Z0-9_-]{12,}|ghp_[a-zA-Z0-9]{20,})\b/g, '[REDACTED_KEY]');
 
+  // Normalize em-dash and en-dash cleanly (zero U+2013 / U+2014 anywhere)
+  text = text.replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, '$1-$2');
+  text = text.replace(/\|\s*[\u2013\u2014]\s*\|/g, '| - |');
+  text = text.replace(/\s+[\u2013\u2014]\s+/g, ', ');
+  text = text.replace(/[\u2013\u2014]/g, ' - ');
+
   // Clean double spaces introduced by emoji stripping
   text = text.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 
   const header = [
-    `> **Paket:** ${meta.packLabel} | **Versi:** ${VERSION_TAG} | **Format:** SKILL.md Siap Pasang`,
-    `> **Cara pakai cepat:** Simpan file ini sebagai \`.agents/skills/${meta.slug}/SKILL.md\` (Antigravity / Codex) atau \`.claude/skills/${meta.slug}/SKILL.md\` (Claude Code), lalu sebut nama skill ini di prompt Anda.`,
+    `> **Paket:** ${meta.packLabel} | **Versi:** ${VERSION_TAG} | **Format:** SKILL.md Siap Pasang  `,
+    `> **Cara pakai cepat:** Simpan file ini sebagai \`.agents/skills/${meta.slug}/SKILL.md\` (Antigravity / Codex) atau \`.claude/skills/${meta.slug}/SKILL.md\` (Claude Code), lalu panggil nama skill ini di prompt Anda.`,
     '',
     '---',
     '',
@@ -118,7 +124,7 @@ const STUDIO_PACKS = [
     pack_type: 'lifetime',
     price_idr: 39000,
     original_price_idr: 199000,
-    tagline: 'Satu kali bayar Rp 39.000 — langsung buka seluruh panduan 7 langkah end-to-end, 6 style akun animasi AI, 16 SKILL.md siap pasang, dan update selamanya.',
+    tagline: 'Satu kali bayar Rp 39.000 untuk membuka panduan 7 langkah, 6 style akun animasi AI, 16 SKILL.md siap pasang, dan pembaruan selamanya.',
     description:
       'Akses penuh seumur hidup untuk seluruh ekosistem Studio Animasi AI BEACODE. Tanpa perlu beli terpisah per akun: langsung dapatkan alur panduan terstruktur dari nol sampai render, 6 style akun siap pilih, 6 Master Skill Global, 3 Skill Lintas Akun, 7 Skill Khusus Akun, prompt siap salin, serta seluruh pembaruan skill di masa depan.',
     cover_image: '/images/studio/pack_lifetime.jpg',
@@ -126,7 +132,7 @@ const STUDIO_PACKS = [
     highlights: [
       'Akses penuh seluruh 6 Style Akun (Nalar Lab, Nalar Rasa, Ruang Tadabbur, Nalar Berita, Coba Bikin, Gang Senja)',
       '16 file SKILL.md terstruktur (6 Global + 3 Lintas Akun + 7 Khusus Akun) + Technical Guardrails',
-      'Panduan interaktif 7 langkah dari nol: setup alat, bikin karakter, 3D/2D via kode, naskah, suara, storyboard, render',
+      'Panduan interaktif 7 langkah dari nol: setup alat, buat karakter, 3D/2D via kode, naskah, suara, storyboard, render',
       'Kompatibel langsung di Claude Code, Antigravity, Codex CLI, dan Gemini CLI',
       'Update seumur hidup gratis di portal /akses tanpa biaya tambahan',
     ],

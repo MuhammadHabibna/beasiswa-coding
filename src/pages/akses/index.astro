@@ -93,12 +93,12 @@ Mulai sekarang simpan setiap file baru ke folder yang cocok. File .env nanti say
 
 const revisionPromptText = `Revisi video [JUDUL]:
 NASKAH & SUARA
-- [detik] [masalah], [maunya seperti apa].
+- [detik] [masalah], [hasil yang diinginkan].
 VISUAL
-- [detik] [masalah], [maunya seperti apa].
+- [detik] [masalah], [hasil yang diinginkan].
 TEKS & SUBTITLE
-- [detik] [masalah], [maunya seperti apa].
-Tunjukkan dulu gambar shot yang diubah sebelum render ulang penuh.`;
+- [detik] [masalah], [hasil yang diinginkan].
+Tampilkan dulu gambar shot yang diubah sebelum render ulang penuh.`;
 
 const anyErrorPromptText = `Muncul error ini saat proses produksi:
 [TEMPEL PESAN ERROR UTUH DI SINI]
@@ -136,7 +136,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
 }
 ---
 
-<Layout title="Portal Guide Studio Animasi AI — BEACODE.HUB" description="Panduan interaktif bertahap dari nol sampai video animasi AI siap upload, lengkap dengan 6 style akun dan 16 file SKILL.md siap pasang.">
+<Layout title="Portal Guide Studio Animasi AI | BEACODE.HUB" description="Panduan interaktif bertahap dari nol sampai video animasi AI siap upload, lengkap dengan 6 style akun dan 16 file SKILL.md siap pasang.">
   <Navbar />
 
   <main class="pt-20 pb-20 px-4 sm:px-6 max-w-[1260px] mx-auto">
@@ -323,7 +323,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   Selamat datang di Guide Studio Animasi AI
                 </h1>
                 <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                  Di portal ini kamu belajar membuat video animasi pendek vertikal 9:16 (3D, 2.5D, maupun 2D) secara end-to-end menggunakan AI Coding Agent dan <strong>16 file SKILL.md</strong> siap pasang — tanpa perlu menguasai Blender, coding manual, atau tampil di depan kamera.
+                  Portal ini memandu Anda memproduksi video animasi vertikal 9:16 (3D, 2.5D, maupun 2D) secara end-to-end memakai AI Coding Agent dan <strong>16 file SKILL.md</strong> siap pasang, tanpa perlu menguasai Blender, coding manual, atau tampil di depan kamera.
                 </p>
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                   <button type="button" data-complete-next="mulai" data-next="persiapan" class="btn-ink text-xs sm:text-sm px-6 py-3 gap-2">
@@ -347,24 +347,24 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   Apa itu Studio Animasi AI &amp; SKILL.md?
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Jika kamu meminta AI biasa membuat animasi, hasilnya sering kaku, karakter berubah-ubah, kamera diam, atau teks terpotong. File <strong class="text-slate-900 dark:text-white">SKILL.md</strong> adalah "buku SOP sutradara" dalam format teks terstruktur yang dibaca oleh Claude Code, Antigravity, Codex CLI, atau Gemini CLI. Begitu dipasang, AI langsung tahu standar kamera, pencahayaan, pacing 1,2–2,8 detik per shot, efek suara, hingga checklist QA sebelum render.
+                  Saat meminta AI biasa membuat animasi, hasilnya sering kaku, karakter berubah bentuk, kamera statis, atau teks terpotong. File <strong class="text-slate-900 dark:text-white">SKILL.md</strong> adalah panduan SOP sutradara dalam format teks terstruktur untuk Claude Code, Antigravity, Codex CLI, dan Gemini CLI. Setelah dipasang, AI mengikuti standar kamera, pencahayaan, pacing 1,2 sampai 2,8 detik per shot, efek suara, hingga checklist QA sebelum render.
                 </p>
                 <div class="grid sm:grid-cols-3 gap-3 pt-1">
                   <div class="bc-card-muted p-4 space-y-1">
-                    <div class="text-xs font-extrabold text-slate-900 dark:text-white">1. Kamu Mengarahkan</div>
-                    <p class="text-xs text-slate-600 dark:text-slate-400">Pilih 1 dari 6 style akun, tentukan topik, lalu tempel prompt yang sudah disiapkan.</p>
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white">1. Anda Mengarahkan</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">Pilih 1 dari 6 style akun, tentukan topik, lalu tempel prompt yang telah disiapkan.</p>
                   </div>
                   <div class="bc-card-muted p-4 space-y-1">
                     <div class="text-xs font-extrabold text-slate-900 dark:text-white">2. AI Membangun</div>
                     <p class="text-xs text-slate-600 dark:text-slate-400">AI membaca SKILL.md, menulis naskah, membangun karakter 3D/2D lewat kode, dan menyusun storyboard.</p>
                   </div>
                   <div class="bc-card-muted p-4 space-y-1">
-                    <div class="text-xs font-extrabold text-slate-900 dark:text-white">3. Kamu Cek &amp; Render</div>
-                    <p class="text-xs text-slate-600 dark:text-slate-400">Lihat gambar storyboard dulu, minta revisi singkat jika ada yang kurang pas, lalu render MP4 siap upload.</p>
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white">3. Anda Verifikasi &amp; Render</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">Periksa contact sheet storyboard terlebih dahulu, berikan revisi terarah bila perlu, lalu render MP4 siap publikasi.</p>
                   </div>
                 </div>
                 <div class="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span class="font-semibold">Yang tidak perlu kamu kuasai:</span>
+                  <span class="font-semibold">Yang tidak perlu Anda kuasai:</span>
                   <span class="px-2.5 py-1 rounded-full border border-slate-200 dark:border-white/10 line-through">Skill Blender 3D</span>
                   <span class="px-2.5 py-1 rounded-full border border-slate-200 dark:border-white/10 line-through">Skill Coding Manual</span>
                   <span class="px-2.5 py-1 rounded-full border border-slate-200 dark:border-white/10 line-through">Skill Editing Berat</span>
@@ -377,7 +377,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">Tiga Aturan Main Wajib</h3>
                   <ol class="space-y-2 text-xs text-slate-600 dark:text-slate-300 list-decimal pl-4">
                     <li><strong class="text-slate-900 dark:text-white">1 konsep cerita = 1 sesi AI.</strong> Kerjakan langkah 1 sampai 7 di sesi yang sama. Cerita baru, buka sesi baru agar aturan tidak campur.</li>
-                    <li><strong class="text-slate-900 dark:text-white">Ganti semua teks di kurung siku.</strong> Contoh <code class="text-amber-600 dark:text-amber-300">[TOPIKMU]</code> diganti topik nyatamu, dan tanda kurungnya dihapus.</li>
+                    <li><strong class="text-slate-900 dark:text-white">Ganti seluruh teks di dalam kurung siku.</strong> Contoh: <code class="text-amber-600 dark:text-amber-300">[TOPIK ANDA]</code> diganti topik sebenarnya, lalu hapus tanda kurungnya.</li>
                     <li><strong class="text-slate-900 dark:text-white">Selalu lihat dulu, baru render.</strong> Naskah &amp; storyboard dicek dulu sebelum render penuh. Salah di awal murah; salah setelah render mahal waktu.</li>
                   </ol>
                 </div>
@@ -391,7 +391,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                     </div>
                     <div class="flex items-start gap-2.5">
                       <span class="px-2 py-0.5 rounded bg-[#14171F] text-amber-300 font-mono text-[10px] shrink-0">[EMAS]</span>
-                      <span>Bagian yang wajib kamu ubah sesuai topik atau nama karaktermu sendiri.</span>
+                      <span>Bagian yang wajib Anda sesuaikan dengan topik atau nama karakter pilihan Anda.</span>
                     </div>
                     <div class="flex items-start gap-2.5">
                       <span class="px-2 py-0.5 rounded bg-[#FFFBF2] border border-[#F3DFC1] text-[#78350F] font-bold text-[10px] shrink-0">Tips</span>
@@ -492,7 +492,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                 </div>
 
                 <div class="bc-tip-box">
-                  <strong>Tips Keamanan:</strong> File <code class="font-mono font-bold">.env</code> (tempat menyimpan API Key ElevenLabs jika nanti berlangganan) selalu dibuat manual oleh Anda sendiri — jangan pernah menempelkan API Key di kotak chat.
+                  <strong>Tips Keamanan:</strong> File <code class="font-mono font-bold">.env</code> (tempat menyimpan API Key ElevenLabs jika berlangganan) wajib dibuat manual oleh Anda sendiri. Jangan pernah menempelkan API Key di kolom chat.
                 </div>
               </div>
 
@@ -519,7 +519,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   Memahami 3 Lapis SKILL.md &amp; Cara Memasangnya
                 </h2>
                 <p class="text-sm text-slate-600 dark:text-slate-300">
-                  Seluruh <strong>16 file SKILL.md</strong> (+ 1 referensi teknis) di BEACODE memakai awalan nama folder yang langsung menjelaskan cakupannya — jadi kamu tidak perlu menebak skill mana dipakai untuk akun mana.
+                  Seluruh <strong>16 file SKILL.md</strong> (plus 1 referensi teknis) di BEACODE memakai awalan nama folder yang jelas, sehingga Anda langsung mengetahui cakupan setiap skill untuk masing-masing akun.
                 </p>
               </div>
 
@@ -621,7 +621,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   </div>
                 </div>
                 <p class="text-xs text-slate-500">
-                  Cukup unduh file `.md` dari Tahap 04 atau Tahap 07, taruh di folder sesuai nama skill-nya, lalu sebut nama skill tersebut di prompt kamu.
+                  Unduh file <code>.md</code> dari Tahap 04 atau Tahap 07, simpan di folder sesuai nama skill, lalu panggil nama skill tersebut di prompt Anda.
                 </p>
               </div>
 
@@ -762,7 +762,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   Pilih Style Animasi dari 6 Akun Studio
                 </h2>
                 <p class="text-sm text-slate-600 dark:text-slate-300">
-                  Seluruh 6 style akun sudah termasuk di akses Lifetime All-Access kamu. Klik salah satu kartu di bawah untuk melihat daftar lengkap <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-xs">SKILL.md</code> (termasuk akun yang memiliki 2 skill) dan prompt starter-nya.
+                  Seluruh 6 style akun sudah termasuk di akses Lifetime All-Access Anda. Klik salah satu kartu di bawah untuk melihat daftar lengkap <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-xs">SKILL.md</code> (termasuk akun yang memiliki 2 skill) beserta prompt awalnya.
                 </p>
               </div>
 
@@ -933,7 +933,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   Cara Memberi Revisi &amp; Solusi 6 Error Umum
                 </h2>
                 <p class="text-sm text-slate-600 dark:text-slate-300">
-                  Revisi yang spesifik membuat video beres dalam satu putaran. Tonton sampai habis dulu, catat detiknya, lalu kirim seluruh revisi dalam satu pesan terkelompok.
+                  Revisi yang spesifik membuat perbaikan selesai dalam satu putaran. Tonton video hingga selesai, catat timestamp-nya, lalu kirim seluruh revisi dalam satu pesan terkelompok.
                 </p>
               </div>
 
@@ -969,7 +969,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
               <!-- Tabel 6 Error Umum -->
               <div class="bc-card overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 font-bold text-xs text-slate-900 dark:text-white">
-                  6 Error yang Paling Sering Muncul &amp; Cara Beresinnya
+                  6 Error yang Paling Sering Muncul dan Solusinya
                 </div>
                 <div class="overflow-x-auto">
                   <table class="w-full text-xs text-left">
@@ -996,7 +996,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
               <!-- Universal Error Prompt -->
               <div class="bc-prompt-box">
                 <div class="flex items-center justify-between px-4 py-2 bg-white/[0.04] border-b border-white/10 text-[11px]">
-                  <span class="font-bold text-slate-300">PROMPT · KETEMU ERROR LAIN? TEMPEL PESAN UTUH</span>
+                  <span class="font-bold text-slate-300">PROMPT · MENGALAMI ERROR LAIN? TEMPEL PESAN UTUH</span>
                   <button type="button" data-copy-text={anyErrorPromptText} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] cursor-pointer">
                     Salin Prompt
                   </button>

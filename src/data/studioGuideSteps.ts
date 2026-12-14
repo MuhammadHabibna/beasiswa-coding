@@ -54,7 +54,7 @@ Tampilkan contact sheet frame-nya agar terlihat jelas, lalu simpan ringkasannya 
         label: 'Opsi B · Pakai Salah Satu Style BEACODE',
         targetTool: 'Claude Code / Antigravity / Codex',
         text: `Baca skill [NAMA_SKILL_AKUN, misal: nalarlab-cerita-nalar-sehari-hari] dan skill global yang relevan di folder .agents/skills/.
-Saya ingin membuat video animasi vertikal 9:16 durasi 45-60 detik tentang [TOPIKMU].
+Saya ingin membuat video animasi vertikal 9:16 durasi 45-60 detik tentang [TOPIK ANDA].
 Rangkum aturan gaya, palet warna, tempo shot, dan pola naskah ke file gaya.md di folder proyek. Tampilkan dulu sebelum lanjut.`,
       },
     ],
@@ -66,8 +66,8 @@ Rangkum aturan gaya, palet warna, tempo shot, dan pola naskah ke file gaya.md di
   },
   {
     num: 2,
-    title: 'Bikin Karakter & Kunci Warna HEX',
-    shortDesc: 'Desain karakter cukup sekali di ChatGPT / Gemini, lalu dipakai berulang di semua episode.',
+    title: 'Buat Karakter & Kunci Warna HEX',
+    shortDesc: 'Desain karakter dibuat satu kali di ChatGPT / Gemini, lalu dipakai berulang di semua episode.',
     summary:
       'Karakter yang mudah diingat punya 5 syarat: peran & sifat jelas (menentukan ekspresi), siluet berbeda jauh satu sama lain, satu ciri khas yang terlihat walau kecil di layar HP, turnaround sheet bersih (4 pose + 4 ekspresi, tanpa teks/logo), dan daftar kode warna HEX per bagian badan.',
     tip: 'Kerjakan karakter ke-1 dan ke-2 di satu chat yang sama agar pencahayaan, proporsi, dan gaya gambarnya benar-benar satu dunia.',
@@ -76,7 +76,7 @@ Rangkum aturan gaya, palet warna, tempo shot, dan pola naskah ke file gaya.md di
       {
         label: '2.1 · Konsep 2 Karakter Original',
         targetTool: 'ChatGPT / Gemini',
-        text: `Saya mau bikin seri video animasi pendek tentang [TOPIKMU].
+        text: `Saya ingin membuat seri video animasi pendek tentang [TOPIK ANDA].
 Butuh 2 karakter maskot original yang mudah dikenali:
 1) [PERAN KARAKTER 1], sifatnya [SIFAT]
 2) [PERAN KARAKTER 2], sifatnya [SIFAT]
@@ -110,7 +110,7 @@ Background polos. Tanpa teks, tanpa angka, tanpa logo.`,
     summary:
       'Rahasia animasi AI yang konsisten adalah mendefinisikan karakter sekali di file khusus (misal karakter/karakter.js untuk Three.js 3D atau SVG/Canvas untuk 2D), lengkap dengan fungsi ganti ekspresi dan pose. Semua adegan memanggil file yang sama, tidak menggambar ulang dari nol.',
     tip: 'Selalu akhiri prompt dengan kalimat "Kalau ada yang kurang jelas dari gambar, tanya dulu" agar AI tidak menebak proporsi atau warna.',
-    mistake: 'Membuat ulang bentuk karakter langsung di dalam tiap file adegan — akibatnya wajah dan warna berubah di setiap shot.',
+    mistake: 'Membuat ulang bentuk karakter langsung di dalam tiap file adegan, sehingga wajah dan warna berubah di setiap shot.',
     prompts: [
       {
         label: 'Bangun Karakter 3D (Three.js) + Viewer',
@@ -142,13 +142,13 @@ Buat sedikit lebih bulat dan ekspresif, lalu tampilkan gambar before dan after-n
     summary:
       'Gunakan pola yang terbukti menahan retensi: Hook 5 detik pertama (situasi nyata + pemicu rasa penasaran) -> kalimat jembatan singkat -> 3-4 langkah penjelasan dengan analogi sehari-hari -> penutup yang membalik anggapan. Pilih 1 dari 6 format cerita: Bahasa Bayi, Kita Bongkar, Eskalasi Absurd, Waspada Modus, Mitos vs Fakta, atau Sejarah Singkat.',
     tip: 'Kunci naskah dan cek ulang seluruh angka/fakta SEBELUM membuat suara. Satu angka salah berarti harus generate ulang audio dan membuang kuota kredit.',
-    mistake: 'Langsung bikin audio dari draf pertama tanpa verifikasi klaim fakta dan tanpa menghitung durasi kata (target ~100-110 kata untuk 40 detik, atau ~150-170 kata untuk 60 detik).',
+    mistake: 'Langsung membuat audio dari draf pertama tanpa verifikasi klaim fakta dan tanpa menghitung durasi kata (target 100-110 kata untuk 40 detik, atau 150-170 kata untuk 60 detik).',
     prompts: [
       {
         label: 'Tulis Naskah + 5 Alternatif Hook',
         targetTool: 'Claude Code / Antigravity / Codex',
         text: `Baca gaya.md dan skill akun yang aktif.
-Tulis naskah narasi [40 / 60] detik tentang [TOPIKMU] dengan format [Kita Bongkar / Mitos vs Fakta / Eskalasi Absurd / Sejarah Singkat].
+Tulis naskah narasi [40 / 60] detik tentang [TOPIK ANDA] dengan format [Kita Bongkar / Mitos vs Fakta / Eskalasi Absurd / Sejarah Singkat].
 Sertakan 5 alternatif hook pembuka (maksimal 12 kata per hook, tanpa salam pembuka).
 Sertakan cek fakta untuk setiap klaim angka atau mekanisme.
 Tampilkan naskahnya dulu, jangan lanjut sebelum saya setujui.`,
@@ -162,7 +162,7 @@ Tampilkan naskahnya dulu, jangan lanjut sebelum saya setujui.`,
   },
   {
     num: 5,
-    title: 'Bikin Suara Narasi & Timing Kata',
+    title: 'Buat Suara Narasi & Timing Kata',
     shortDesc: 'Gunakan ElevenLabs untuk monetisasi komersial, atau edge-tts / suara sendiri untuk latihan gratis.',
     summary:
       'Suara menentukan setengah kualitas video. Untuk latihan gratis, pakai edge-tts + Whisper lokal (0 kredit). Untuk konten monetisasi komersial, gunakan ElevenLabs minimal paket Starter atau rekaman suara sendiri. Setelah audio jadi, ekstrak timestamp per kata agar pergantian adegan terkunci presisi ke kalimat.',
@@ -194,7 +194,7 @@ Ekstrak timing tiap kata dan kalimatnya, lalu cek apakah total durasinya sesuai 
     title: 'Storyboard 1 Frame per Shot (Cek Sebelum Render)',
     shortDesc: 'Kunci setiap shot ke satu kalimat narasi dan periksa tampilan contact sheet sebelum full render.',
     summary:
-      'Satu gambar storyboard dirender dalam hitungan detik, sedangkan render video penuh bisa memakan beberapa menit. Jadi seluruh koreksi posisi kamera, ukuran label, ekspresi karakter, dan ruang aman subtitle WAJIB dibereskan di tahap ini.',
+      'Satu gambar storyboard dirender dalam hitungan detik, sedangkan render video penuh memakan beberapa menit. Seluruh koreksi posisi kamera, ukuran label, ekspresi karakter, dan ruang aman subtitle wajib diselesaikan pada tahap ini.',
     tip: 'Pastikan bagian bawah 20% layar (zona tombol TikTok/Reels/Shorts) bersih dari teks penting dan objek utama.',
     mistake: 'Langsung render 1.200+ frame tanpa melihat contact sheet storyboard terlebih dahulu.',
     prompts: [
@@ -259,8 +259,8 @@ export const ACCOUNT_STYLE_GUIDES: AccountStyleGuideMeta[] = [
     lintasSkillSlugs: ['lintas-multiscene-sfx-hook', 'lintas-absurd-micro-shorts'],
     globalScope: 'all6',
     starterPrompt: `Aktifkan skill nalarlab-cerita-nalar-sehari-hari (atau nalarlab-drama-3d-standar-minimal), lintas-multiscene-sfx-hook, dan 6 skill global-3d di .agents/skills/.
-Buat konsep & naskah 60 detik bergaya Nalar Lab 3D Comic-Stroke tentang [TOPIKMU].
-Tampilkan hook + naskah + rencana shot dulu sebelum masuk tahap audio dan storyboard.`,
+Buat konsep & naskah 60 detik bergaya Nalar Lab 3D Comic-Stroke tentang [TOPIK ANDA].
+Tampilkan hook, naskah, dan rencana shot dulu sebelum masuk tahap audio dan storyboard.`,
   },
   {
     slug: 'nalar-rasa',
@@ -275,7 +275,7 @@ Tampilkan hook + naskah + rencana shot dulu sebelum masuk tahap audio dan storyb
     lintasSkillSlugs: ['lintas-multiscene-sfx-hook', 'lintas-mode-taktil-kaca-chibi'],
     globalScope: 'finishingOnly',
     starterPrompt: `Aktifkan skill nalarrasa-produksi-stickman-2d, lintas-mode-taktil-kaca-chibi, dan global-finishing-bayangan-dof-cta di .agents/skills/.
-Buat konsep & naskah 45 detik bergaya Nalar Rasa 2D hangat (suasana ruangan malam + metafora visual) tentang [TOPIKMU].
+Buat konsep & naskah 45 detik bergaya Nalar Rasa 2D hangat (suasana ruangan malam dan metafora visual) tentang [TOPIK ANDA].
 Tampilkan naskah dan rencana 3-4 adegan dulu sebelum lanjut.`,
   },
   {
@@ -295,7 +295,7 @@ Tampilkan naskah dan rencana 3-4 adegan dulu sebelum lanjut.`,
     ],
     globalScope: 'all6',
     starterPrompt: `Aktifkan skill ruangtadabbur-produksi-kisah, lintas-mode-taktil-kaca-chibi, dan 6 skill global-3d di .agents/skills/.
-Buat konsep kisah hikmah 50 detik bergaya Pure Visual Storyteller (minim teks di layar) tentang [TOPIKMU].
+Buat konsep kisah hikmah 50 detik bergaya Pure Visual Storyteller (minim teks di layar) tentang [TOPIK ANDA].
 Tampilkan naskah dan pilihan mode visualnya dulu sebelum lanjut.`,
   },
   {

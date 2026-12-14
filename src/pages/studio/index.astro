@@ -32,8 +32,8 @@ const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePac
 ---
 
 <Layout
-  title={`Studio Animasi AI — Lifetime All-Access ${lifetimePrice} | BEACODE.HUB`}
-  description={`Satu akses Lifetime All-Access ${lifetimePrice} untuk panduan 7 langkah end-to-end, 6 style akun animasi AI & 16 SKILL.md siap pasang di Claude Code, Codex CLI, dan Antigravity.`}
+  title={`Studio Animasi AI | Lifetime All-Access ${lifetimePrice} | BEACODE.HUB`}
+  description={`Satu akses Lifetime All-Access ${lifetimePrice} untuk panduan 7 langkah, 6 style akun animasi AI, dan 16 SKILL.md siap pasang di Claude Code, Codex CLI, serta Antigravity.`}
 >
   <Navbar />
 
@@ -52,7 +52,7 @@ const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePac
             <span class="text-ember">1 AKSES LIFETIME {lifetimePrice}.</span>
           </h1>
           <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-            Bukan jualan satuan yang bikin bingung — sekali bayar <strong class="text-slate-900 dark:text-white">{lifetimePrice}</strong> (harga normal <span class="line-through">{lifetimeOrig}</span>), Anda langsung membuka <strong class="text-slate-900 dark:text-white">Portal Guide 7 Langkah</strong>, seluruh <strong class="text-slate-900 dark:text-white">6 Style Akun Studio</strong>, serta <strong class="text-slate-900 dark:text-white">{skills.length} dokumen panduan &amp; SKILL.md</strong> siap pasang di Claude Code, Codex CLI, maupun Antigravity.
+            Cukup satu kali pembayaran <strong class="text-slate-900 dark:text-white">{lifetimePrice}</strong> (harga normal <span class="line-through">{lifetimeOrig}</span>) untuk mengakses <strong class="text-slate-900 dark:text-white">Portal Guide 7 Langkah</strong>, seluruh <strong class="text-slate-900 dark:text-white">6 Style Akun Studio</strong>, dan <strong class="text-slate-900 dark:text-white">{skills.length} dokumen panduan serta SKILL.md</strong> siap pasang di Claude Code, Codex CLI, dan Antigravity.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-1">
             {lifetimePack && (
@@ -165,7 +165,7 @@ const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePac
       <!-- Group 1: Setup Guides -->
       <div class="space-y-3">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-ember">
-          Tahap 1 — {setupDocs.length} Panduan Pemula End-to-End (Instalasi CLI, Model AI, Render)
+          Tahap 1: {setupDocs.length} Panduan Pemula End-to-End (Instalasi CLI, Model AI, Render)
         </h3>
         <div class="grid md:grid-cols-2 gap-3">
           {setupDocs.map((doc) => {
@@ -207,7 +207,7 @@ const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePac
       <!-- Group 2: Global Skills (6) -->
       <div class="space-y-3">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-electric dark:text-sky-300">
-          Tahap 2 — {globalDocs.length} Global Skill 3D Sinematik &amp; Finishing (global-*)
+          Tahap 2: {globalDocs.length} Global Skill 3D Sinematik &amp; Finishing (global-*)
         </h3>
         <div class="grid md:grid-cols-3 gap-3">
           {globalDocs.map((doc) => {
@@ -240,7 +240,7 @@ const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePac
       {lintasDocs.length > 0 && (
         <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-            Tahap 3 — {lintasDocs.length} Skill Lintas Akun / Format Khusus (lintas-*)
+            Tahap 3: {lintasDocs.length} Skill Lintas Akun / Format Khusus (lintas-*)
           </h3>
           <div class="grid md:grid-cols-3 gap-3">
             {lintasDocs.map((doc) => {
@@ -273,7 +273,7 @@ const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePac
       <!-- Group 4: Per-Account Skills (8 docs across 6 accounts) -->
       <div class="space-y-3">
         <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-lime-pill">
-          Tahap 4 — {accountDocs.length} SKILL.md &amp; Guardrail Spesifik 6 Style Akun
+          Tahap 4: {accountDocs.length} SKILL.md &amp; Guardrail Spesifik 6 Style Akun
         </h3>
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-3">
           {accountDocs.map((doc) => {

@@ -100,7 +100,7 @@ export const pijak2027: ProgramData = {
             badgeColor: "blue",
             courses: [
                 {
-                    category: "IBM SkillsBuild – AI Course",
+                    category: "IBM SkillsBuild: AI Course",
                     items: [
                         "Mastering the Art of Prompting",
                         "Turn Ideas Into Prototypes With Vibe Coding",
@@ -112,7 +112,7 @@ export const pijak2027: ProgramData = {
                     ]
                 },
                 {
-                    category: "IBM SkillsBuild – Career Development Course",
+                    category: "IBM SkillsBuild: Career Development Course",
                     items: [
                         "Lifelong Professional Skills Plan"
                     ]
@@ -178,7 +178,7 @@ export const pijak2027: ProgramData = {
         {
             step: 1,
             title: "Periode Pendaftaran & Seleksi Administrasi",
-            date: "12 November – 31 Desember 2026",
+            date: "12 November s.d. 31 Desember 2026",
             description: "Registrasi online, pengisian formulir, penandatanganan komitmen, serta penyelesaian kelas prasyarat di platform IBM SkillsBuild.",
             badge: "SEDANG DIBUKA"
         },
@@ -191,7 +191,7 @@ export const pijak2027: ProgramData = {
         {
             step: 3,
             title: "Periode Belajar Beasiswa Intensif & Progresif",
-            date: "Februari – Juni 2027",
+            date: "Februari s.d. Juni 2027",
             description: "Pembelajaran intensif kurikulum web dev & IBM Agentic Coding, kelas soft skills, mentoring rutin bersama instruktur, dan pengerjaan Capstone Project."
         },
         {
@@ -294,7 +294,7 @@ export const pijak2027: ProgramData = {
                 "Bagikan ke rekan & pastikan mereka menyelesaikan minimal 1 course di IBM SkillsBuild (bukan hanya daftar)",
                 "Bawa minimal 50 PathMate valid untuk masuk hitungan Leaderboard"
             ],
-            deadline: "12 November – 31 Desember 2026 (Pengumuman Januari 2027)"
+            deadline: "12 November s.d. 31 Desember 2026 (Pengumuman Januari 2027)"
         },
         twibbon: {
             title: "Twibbon Challenge 2027",
@@ -303,11 +303,11 @@ export const pijak2027: ProgramData = {
             hashtag: "#Pijak2027 #Pijak2027TwibbonChallenge #TumbuhBersamaPijak",
             steps: [
                 "Unduh template twibbon resmi di twb.nz/pijak2027 dan pasang foto terbaik Anda",
-                "Unggah ke Instagram dengan 3 slide: Slide 1 Foto Twibbon, Slide 2–3 Info Program",
+                "Unggah ke Instagram dengan 3 slide: Slide 1 Foto Twibbon, Slide 2 dan 3 Info Program",
                 "Tulis caption inspiratif alasan ingin menjadi talenta IT bersama Pijak 2027",
                 "Gunakan hashtag resmi dan submit link postingan ke formulir pendaftaran"
             ],
-            deadline: "12 November – 31 Desember 2026"
+            deadline: "12 November s.d. 31 Desember 2026"
         }
     }
 };
@@ -468,14 +468,14 @@ export const aicamp2026 = {
         {
             step: 1,
             title: "Pendaftaran & Masa Belajar Beasiswa Microlearning",
-            date: "20 November 2026 – 31 Januari 2027",
+            date: "20 November 2026 s.d. 31 Januari 2027",
             note: "Khusus Murid SMK jalur Intensif ditutup lebih awal pada 31 Desember 2026.",
             badge: "SEDANG DIBUKA"
         },
         {
             step: 2,
             title: "Periode Seleksi & Penawaran Beasiswa Intensif",
-            date: "23 November 2026 – 5 Februari 2027",
+            date: "23 November 2026 s.d. 5 Februari 2027",
             note: "Batas periode seleksi khusus Murid SMK berlangsung hingga 8 Januari 2027."
         },
         {
