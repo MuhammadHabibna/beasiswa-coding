@@ -1,7 +1,6 @@
 ---
 const currentPath = Astro.url.pathname;
 const user = Astro.locals.user;
-const isAdmin = Astro.locals.isAdmin;
 
 const navLinks = [
   { href: '/studio', label: 'Studio AI', badge: 'RP 39RB', match: ['/studio'] },
@@ -73,26 +72,12 @@ function isActive(matches: string[]) {
       </button>
 
       {user ? (
-        <>
-          {isAdmin && (
-            <a
-              href="/admin"
-              class={`hidden sm:inline-flex items-center px-3 py-2 rounded-full text-xs font-bold border transition-colors ${
-                currentPath.startsWith('/admin')
-                  ? 'bg-ember/15 text-ember border-ember/40 dark:text-orange-300'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 dark:bg-white/[0.05] dark:text-slate-300 dark:border-white/10 dark:hover:text-white'
-              }`}
-            >
-              Admin CMS
-            </a>
-          )}
-          <a href="/akses" class="btn-ink text-xs px-4 py-2 gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            <span>Portal Guide</span>
-          </a>
-        </>
+        <a href="/akses" class="btn-ink text-xs px-4 py-2 gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Portal Guide</span>
+        </a>
       ) : (
         <>
           <a
@@ -140,12 +125,9 @@ function isActive(matches: string[]) {
       Katalog Source Code &amp; Dataset Lynk.id
     </a>
     <div class="pt-2 border-t border-slate-200 dark:border-white/10 flex gap-2">
-      <a href={user ? '/akses' : '/akses/login'} class="btn-ghost-dark text-xs py-2.5 flex-1">
+      <a href={user ? '/akses' : '/akses/login'} class="btn-ink text-xs py-2.5 flex-1">
         {user ? 'Portal Guide' : 'Login Member'}
       </a>
-      {isAdmin && (
-        <a href="/admin" class="btn-ember text-xs py-2.5 flex-1">Admin CMS</a>
-      )}
     </div>
   </div>
 </header>

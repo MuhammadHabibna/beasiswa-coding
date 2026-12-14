@@ -282,3 +282,11 @@ html.reveal-init .reveal-on-scroll.visible {
 .skill-prose a {
   @apply text-electric dark:text-sky-400 underline hover:opacity-80;
 }
+
+/* Hide default browser disclosure triangle on custom accordion rows */
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::marker {
+  content: '';
+}

@@ -11,18 +11,19 @@ import {
 } from '../../lib/catalog';
 import {
   ACCOUNT_STYLE_GUIDES,
+  ACCOUNT_HANDLE_MAP,
   LINTAS_ACCOUNTS_MAP,
+  SKILL_PREVIEW_IMAGES,
   ANIMATION_25_STYLES,
 } from '../../data/studioGuideSteps';
 
 const [packs, skills, changelogs] = await Promise.all([
   getStudioPacks(),
   getPublicSkillMetadata(),
-  getSkillChangelogs(8),
+  getSkillChangelogs(6),
 ]);
 
 const lifetimePack = packs.find((p) => p.pack_type === 'lifetime') || packs[0];
-const accountPacks = packs.filter((p) => p.pack_type === 'account_pack');
 const user = Astro.locals.user;
 const entitlements = Astro.locals.entitlements || [];
 const isAdmin = Astro.locals.isAdmin;
@@ -31,124 +32,122 @@ const setupDocs = skills.filter((s) => s.pack_slug === 'core-setup');
 const globalDocs = skills.filter((s) => s.pack_slug === 'global-cinema');
 const lintasDocs = skills.filter((s) => s.pack_slug === 'lintas-akun');
 const accountDocs = skills.filter((s) => s.doc_type === 'account_skill');
-const skillBySlug = new Map(skills.map((s) => [s.slug, s]));
 
 const lifetimePrice = lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 39.000';
 const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePack.original_price_idr) : 'Rp 199.000';
+
+const tabGroups = [
+  { key: 'account_skill', label: 'Khusus 6 Akun', count: accountDocs.length },
+  { key: 'global_skill', label: 'Skill Global', count: globalDocs.length },
+  { key: 'workflow_prompt', label: 'Lintas Konten', count: lintasDocs.length },
+  { key: 'setup_guide', label: 'Panduan Dasar', count: setupDocs.length },
+];
 ---
 
 <Layout
-  title={`Studio Animasi AI | Lifetime All-Access ${lifetimePrice} | BEACODE.HUB`}
-  description={`Satu akses Lifetime All-Access ${lifetimePrice} untuk panduan 7 langkah, 6 style akun animasi AI, dan 16 SKILL.md siap pasang di Claude Code, Codex CLI, serta Antigravity.`}
+  title={`Studio Animasi AI | Lifetime ${lifetimePrice} | BEACODE.HUB`}
+  description={`Satu akses Lifetime ${lifetimePrice} untuk 6 gaya akun animasi AI, 16 file SKILL.md siap pasang, panduan 7 langkah, dan pembaruan 25 gaya animasi.`}
 >
   <Navbar />
 
   <main class="pt-24 pb-16 px-4 sm:px-6 max-w-7xl mx-auto space-y-12">
 
-    <!-- Studio Header Banner -->
+    <!-- Minimal Visual-First Hero -->
     <section class="relative rounded-3xl bg-white dark:bg-[#0C0E14] border border-slate-200 dark:border-white/10 p-6 sm:p-10 overflow-hidden shadow-sm">
-      <div class="absolute -top-24 right-0 w-[400px] h-[400px] bg-ember/[0.08] dark:bg-ember/20 rounded-full blur-[120px] pointer-events-none"></div>
+      <div class="absolute -top-24 right-0 w-[360px] h-[360px] bg-ember/[0.08] dark:bg-ember/20 rounded-full blur-[120px] pointer-events-none"></div>
       <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-8 space-y-4">
+        <div class="lg:col-span-7 space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-ember/15 border border-orange-200 dark:border-ember/30 text-[11px] font-bold text-ember dark:text-orange-300">
-            <span>Lantai 1 • Lifetime All-Access {lifetimePrice} (Sekali Bayar)</span>
+            <span>Lifetime All-Access · {lifetimePrice}</span>
+            <span class="text-slate-400 line-through font-normal">{lifetimeOrig}</span>
           </div>
-          <h1 class="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-slate-900 dark:text-white leading-[1.05]">
-            6 STYLE ANIMASI AI.<br />
-            <span class="text-ember">1 AKSES LIFETIME {lifetimePrice}.</span>
+
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.06]">
+            6 Gaya Akun Animasi AI.<br />
+            <span class="text-ember">Satu Akses Selamanya.</span>
           </h1>
-          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-            Cukup satu kali pembayaran <strong class="text-slate-900 dark:text-white">{lifetimePrice}</strong> (harga normal <span class="line-through">{lifetimeOrig}</span>) untuk mengakses <strong class="text-slate-900 dark:text-white">Portal Guide 7 Langkah</strong>, seluruh <strong class="text-slate-900 dark:text-white">6 Style Akun Studio</strong>, dan <strong class="text-slate-900 dark:text-white">{skills.length} dokumen panduan serta SKILL.md</strong> siap pasang di Claude Code, Codex CLI, dan Antigravity.
+
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+            Panduan 7 langkah, 16 <code class="font-mono text-xs text-ember">SKILL.md</code> siap pasang (Claude Code, Codex, Antigravity), dan update gratis 25 gaya animasi.
           </p>
-          <div class="flex flex-wrap items-center gap-3 pt-1">
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
             {lifetimePack && (
               <a
                 href={lifetimePack.lynk_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-ink px-6 py-3 text-sm gap-2"
+                class="btn-ember px-6 py-3 text-sm gap-2"
               >
-                <span>Buka Lifetime {lifetimePrice} via Lynk.id</span>
+                <span>Beli Lifetime {lifetimePrice}</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               </a>
             )}
-            <a href="#silabus" class="btn-ghost-dark px-5 py-3 text-sm">Lihat {skills.length} Silabus &amp; Preview</a>
-            <a href={user ? '/akses' : '/akses/login'} class="btn-ghost-dark px-5 py-3 text-sm text-electric dark:text-sky-300 border-electric/30">
-              {user ? 'Buka Portal Guide' : 'Sudah Beli? Login'}
+            <a href="#silabus" class="btn-ghost-dark px-5 py-3 text-sm">Lihat Isi Paket</a>
+            <a href={user ? '/akses' : '/akses/login'} class="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-2 py-2">
+              {user ? 'Portal Member ->' : 'Login Member ->'}
             </a>
           </div>
         </div>
 
-        <div class="lg:col-span-4">
-          {lifetimePack && (
-            <a
-              href={`/studio/${lifetimePack.slug}`}
-              class="block rounded-2xl overflow-hidden border border-ember/50 shadow-glow-crimson relative aspect-[4/3] lg:aspect-[3/4] max-h-[300px] mx-auto group"
-            >
-              <img src={lifetimePack.cover_image} alt={lifetimePack.name} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#07080C] via-[#07080C]/40 to-transparent"></div>
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-lime-pill text-[#07080C] text-[10px] font-black uppercase">
-                ALL-IN • {lifetimePrice}
-              </span>
-              <div class="absolute bottom-4 inset-x-4">
-                <div class="font-display text-xl font-black text-white uppercase">LIFETIME ALL-ACCESS</div>
-                <div class="text-[11px] text-orange-200 mt-0.5">6 Style Akun + 16 SKILL.md + Guide Interaktif</div>
+        <!-- Right: 3-Card Real Video Screenshot Fan -->
+        <div class="lg:col-span-5 flex items-center justify-center gap-3">
+          {[
+            { src: '/images/studio/real/nalar_lab_drama.jpg', handle: '@nalar.lab_', shift: '-rotate-3 translate-y-2' },
+            { src: '/images/studio/real/coba_bikin_main.jpg', handle: '@cobabikin.id', shift: 'z-10 scale-105' },
+            { src: '/images/studio/real/nalar_rasa_main.jpg', handle: '@nalar.rasa_', shift: 'rotate-3 translate-y-2' },
+          ].map((shot) => (
+            <div class={`relative w-28 sm:w-32 aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/15 bg-[#0F1117] shadow-lg ${shot.shift}`}>
+              <img src={shot.src} alt={shot.handle} class="w-full h-full object-cover" />
+              <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/85 to-transparent">
+                <div class="font-mono text-[10px] font-bold text-white truncate text-center">{shot.handle}</div>
               </div>
-            </a>
-          )}
+            </div>
+          ))}
         </div>
       </div>
     </section>
 
-    <!-- 6 Portrait Account Styles Included in Lifetime -->
-    <section class="space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+    <!-- Visual-First 6 Akun Portrait Showcase (Real Latest Video Screenshots) -->
+    <section class="space-y-4">
+      <div class="flex items-end justify-between gap-2 flex-wrap">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">Semua Terbuka dalam 1 Akses</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
-            6 Style Akun yang Bisa Anda Pilih di Portal /akses
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">6 Akun Rujukan</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            Cuplikan Hasil Video Terbaru
           </h2>
         </div>
-        <p class="text-xs text-slate-600 dark:text-slate-400">Klik style untuk melihat detail skill (termasuk akun dengan 2 skill) dan contoh YouTube Shorts.</p>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Klik akun untuk melihat contoh dan detail skill</span>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {accountPacks.map((pack) => {
-          const unlocked = userHasPackAccess(entitlements, isAdmin, pack.slug);
-          const count = accountDocs.filter((d) => d.pack_slug === pack.slug).length;
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        {ACCOUNT_STYLE_GUIDES.map((st) => {
+          const unlocked = userHasPackAccess(entitlements, isAdmin, st.slug);
           return (
             <a
-              href={`/studio/${pack.slug}`}
-              class="studio-portrait-card relative rounded-2xl overflow-hidden bc-card hover:border-ember/50 flex flex-col justify-between group"
+              href={`/studio/${st.slug}`}
+              class="studio-portrait-card relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 hover:border-ember/60 group bg-[#0F1117]"
             >
-              <div class="relative aspect-[2/3] w-full overflow-hidden">
-                <img src={pack.cover_image} alt={pack.name} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
-                <div
-                  class="absolute inset-0"
-                  style={`background: linear-gradient(180deg, ${pack.accent_hex}25 0%, transparent 40%, rgba(7,8,12,0.95) 95%);`}
-                ></div>
-                <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1">
-                  <span class="px-2 py-0.5 rounded-full bg-white/95 text-slate-900 text-[9px] font-black uppercase">
-                    {count > 1 ? `${count} Dokumen` : '1 Skill'}
+              <img
+                src={st.cover}
+                alt={`${st.handle} ${st.shortTag}`}
+                loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-black/20"></div>
+              <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1">
+                <span class="px-2 py-0.5 rounded-full bg-white/95 text-slate-900 text-[9px] font-black">
+                  {st.accountSkillSlugs.length > 1 ? `${st.accountSkillSlugs.length} File` : '1 Skill'}
+                </span>
+                {unlocked && (
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-[#07080C] text-[9px] font-black">
+                    Aktif
                   </span>
-                  {unlocked && (
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-[#07080C] text-[9px] font-black uppercase">
-                      Aktif
-                    </span>
-                  )}
-                </div>
-                <div class="absolute bottom-3 inset-x-3 text-center space-y-1">
-                  <div class="font-display text-sm font-black uppercase text-white leading-tight">{pack.short_title}</div>
-                  <div class="inline-block px-2 py-0.5 rounded border border-white/25 bg-black/55 text-[8px] font-bold uppercase tracking-widest text-slate-200">
-                    {pack.badge_text}
-                  </div>
-                </div>
+                )}
               </div>
-              <div class="p-3 bg-white dark:bg-[#0F1117] border-t border-slate-200/80 dark:border-white/[0.08] space-y-1.5">
-                <p class="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-snug">{pack.tagline}</p>
-                <div class="text-[11px] font-extrabold text-ember group-hover:underline">
-                  Lihat Style &amp; Demo →
-                </div>
+              <div class="absolute bottom-3 inset-x-3 text-white space-y-0.5">
+                <div class="font-mono text-xs font-extrabold truncate">{st.handle}</div>
+                <div class="text-[10px] text-slate-200 truncate">{st.shortTag}</div>
               </div>
             </a>
           );
@@ -156,297 +155,242 @@ const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePac
       </div>
     </section>
 
-    <!-- Complete Clustered Syllabus: Global vs Cross-Content vs Per-Account -->
-    <section id="silabus" class="space-y-8">
+    <!-- Tabbed Progressive-Disclosure Syllabus (Low Text, Dropdown Descriptions) -->
+    <section id="silabus" class="bc-card p-5 sm:p-7 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">Katalog Tercluster di Portal /akses</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
-            Isi Lengkap {skills.length} Panduan &amp; SKILL.md (Dipisah Global vs Konten)
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">
+            Silabus Tercluster ({skills.length} File)
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            Skill Global vs Khusus Akun
           </h2>
         </div>
-        <span class="text-xs text-slate-600 dark:text-slate-400">Panduan #01 terbuka gratis sebagai preview kualitas.</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Klik baris mana saja untuk membuka deskripsi</span>
       </div>
 
-      <!-- Cluster 1: Global Skills (6) -->
-      <div class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 pb-2 border-b border-slate-200 dark:border-white/10">
-          <div>
-            <span class="inline-block px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-500/20 text-electric dark:text-sky-300 text-[10px] font-extrabold uppercase tracking-wider">Cluster 1 · Berlaku di Semua Proyek</span>
-            <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white mt-1">
-              {globalDocs.length} Skill Global: Fondasi Kualitas Video
-            </h3>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Dipasang di semua proyek 3D (dan finishing untuk 2D/3D).</p>
-        </div>
-        <div class="grid md:grid-cols-3 gap-3">
-          {globalDocs.map((doc) => {
-            const canOpen = userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
-            return (
-              <div class="p-4 rounded-2xl bc-card border-l-4 border-l-electric flex flex-col justify-between gap-3">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-extrabold uppercase text-electric dark:text-sky-300">
-                      {doc.slug === 'global-finishing-bayangan-dof-cta' ? 'Global · Semua 2D & 3D' : 'Global · Khusus 3D'}
+      <!-- Segmented Tabs -->
+      <div class="flex flex-wrap gap-1.5 pb-2 border-b border-slate-200/80 dark:border-white/10">
+        {tabGroups.map((t, idx) => (
+          <button
+            type="button"
+            data-studio-tab={t.key}
+            class={`studio-tab-btn px-3.5 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+              idx === 0
+                ? 'bg-[#111318] text-white border-[#111318] dark:bg-white dark:text-[#111318] dark:border-white'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 dark:bg-white/[0.04] dark:text-slate-300 dark:border-white/10'
+            }`}
+          >
+            {t.label} ({t.count})
+          </button>
+        ))}
+      </div>
+
+      <!-- Clean Accordion List -->
+      <div class="divide-y divide-slate-200/80 dark:divide-white/[0.08] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl overflow-hidden bg-white dark:bg-[#0C0E14]">
+        {skills.map((doc) => {
+          const canOpen = doc.is_free_preview || userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
+          const previewImg = SKILL_PREVIEW_IMAGES[doc.slug];
+          const handleLabel = ACCOUNT_HANDLE_MAP[doc.pack_slug];
+          const lintasCompat = LINTAS_ACCOUNTS_MAP[doc.slug] || [];
+          const defaultVisible = doc.doc_type === 'account_skill';
+          return (
+            <details
+              data-studio-row={doc.doc_type}
+              class={`studio-acc-row group ${defaultVisible ? '' : 'hidden'}`}
+            >
+              <summary class="list-none px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/90 dark:hover:bg-white/[0.03] transition-colors select-none">
+                <div class="flex items-center gap-3 min-w-0">
+                  {previewImg ? (
+                    <img
+                      src={previewImg.src}
+                      alt={doc.title}
+                      loading="lazy"
+                      class="w-7 h-10 rounded-md object-cover border border-slate-200 dark:border-white/10 shrink-0"
+                    />
+                  ) : (
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-[10px] font-mono font-bold text-slate-500 flex items-center justify-center shrink-0">
+                      {doc.doc_type === 'setup_guide' ? 'DOC' : 'MD'}
                     </span>
-                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 shrink-0">{doc.version}</span>
-                  </div>
-                  <h4 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">{doc.title}</h4>
-                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
-                </div>
-                {canOpen ? (
-                  <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-xs py-2">Buka &amp; Salin SKILL.md</a>
-                ) : (
-                  <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-white/[0.06] text-[11px] text-slate-500">
-                    <span>Termasuk Lifetime</span>
-                    <a href="/studio/lifetime-all-access" class="text-ember font-bold hover:underline">Buka {lifetimePrice}</a>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <!-- Cluster 2: Lintas Konten Skills (3) -->
-      {lintasDocs.length > 0 && (
-        <div class="space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 pb-2 border-b border-slate-200 dark:border-white/10">
-            <div>
-              <span class="inline-block px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Cluster 2 · Penguat Retensi &amp; Variasi</span>
-              <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white mt-1">
-                {lintasDocs.length} Skill Lintas Konten (Lintas Akun)
-              </h3>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Bisa dikombinasikan pada beberapa gaya akun sesuai labelnya.</p>
-          </div>
-          <div class="grid md:grid-cols-3 gap-3">
-            {lintasDocs.map((doc) => {
-              const canOpen = userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
-              const compat = LINTAS_ACCOUNTS_MAP[doc.slug] || [];
-              return (
-                <div class="p-4 rounded-2xl bc-card border-l-4 border-l-amber-500 flex flex-col justify-between gap-3">
-                  <div class="space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-300">Lintas Konten</span>
-                      <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 shrink-0">{doc.version}</span>
-                    </div>
-                    <h4 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">{doc.title}</h4>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
-                    {compat.length > 0 && (
-                      <div class="flex flex-wrap gap-1">
-                        {compat.map((acc) => (
-                          <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-[10px] font-semibold text-slate-700 dark:text-slate-300">
-                            {acc}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  {canOpen ? (
-                    <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-xs py-2">Buka &amp; Salin SKILL.md</a>
-                  ) : (
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-white/[0.06] text-[11px] text-slate-500">
-                      <span>Termasuk Lifetime</span>
-                      <a href="/studio/lifetime-all-access" class="text-ember font-bold hover:underline">Buka {lifetimePrice}</a>
-                    </div>
                   )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <!-- Cluster 3: Per-Account Skills (Sub-Clustered by 6 Content Styles!) -->
-      <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 pb-2 border-b border-slate-200 dark:border-white/10">
-          <div>
-            <span class="inline-block px-2 py-0.5 rounded bg-orange-50 dark:bg-ember/20 text-ember dark:text-orange-300 text-[10px] font-extrabold uppercase tracking-wider">Cluster 3 · Khusus Jenis Konten Tertentu</span>
-            <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white mt-1">
-              {accountDocs.length} Skill Khusus Dikelompokkan per 6 Gaya Konten
-            </h3>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Pilih sesuai niche konten yang ingin Anda produksi.</p>
-        </div>
-
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ACCOUNT_STYLE_GUIDES.map((st, idx) => {
-            const groupDocs = st.accountSkillSlugs.map((sl) => skillBySlug.get(sl)).filter(Boolean);
-            return (
-              <div class="bc-card overflow-hidden flex flex-col justify-between">
-                <div class="p-4 bg-slate-50/90 dark:bg-white/[0.03] border-b border-slate-200/80 dark:border-white/[0.08] flex items-center gap-3">
-                  <img src={st.cover} alt={st.name} loading="lazy" class="w-11 h-14 rounded-lg object-cover border border-slate-200 dark:border-white/10 shrink-0" />
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center justify-between gap-1 text-[10px] font-extrabold uppercase text-ember">
-                      <span>Konten 0{idx + 1}</span>
-                      <span class="font-mono text-slate-500">{groupDocs.length} file</span>
-                    </div>
-                    <h4 class="font-display text-sm font-extrabold text-slate-900 dark:text-white truncate">{st.name}</h4>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">{st.engine}</p>
+                  <div class="flex items-center gap-2 flex-wrap min-w-0">
+                    {handleLabel && (
+                      <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-50 dark:bg-ember/20 text-ember dark:text-orange-300 shrink-0">
+                        {handleLabel}
+                      </span>
+                    )}
+                    {doc.is_free_preview && (
+                      <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 shrink-0">
+                        Preview Gratis
+                      </span>
+                    )}
+                    <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      {doc.title}
+                    </span>
                   </div>
                 </div>
-                <div class="p-4 space-y-2.5 flex-1">
-                  {groupDocs.map((doc: any) => {
-                    const canOpen = userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
-                    return (
-                      <div class="p-3 rounded-xl bg-slate-50/70 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.07] space-y-1">
-                        <div class="flex items-center justify-between gap-2">
-                          <h5 class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug">{doc.title}</h5>
-                          {canOpen && (
-                            <a href={`/akses/doc/${doc.slug}`} class="text-[10px] font-bold text-electric hover:underline shrink-0">Buka</a>
-                          )}
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="hidden sm:inline font-mono text-[10px] text-slate-400">{doc.version}</span>
+                  <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </summary>
+
+              <div class="px-4 pb-4 pt-1 bg-slate-50/70 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.05]">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                  <div class="flex items-start gap-3.5 min-w-0">
+                    {previewImg && (
+                      <img
+                        src={previewImg.src}
+                        alt={previewImg.caption}
+                        loading="lazy"
+                        class="w-16 aspect-[9/16] rounded-xl object-cover border border-slate-200 dark:border-white/10 shrink-0 shadow-sm"
+                      />
+                    )}
+                    <div class="space-y-2 min-w-0">
+                      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                        {doc.summary}
+                      </p>
+                      {lintasCompat.length > 0 && (
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="text-[10px] font-semibold text-slate-400">Cocok untuk:</span>
+                          {lintasCompat.map((h) => (
+                            <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300">
+                              {h}
+                            </span>
+                          ))}
                         </div>
-                        <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div class="px-4 pb-4">
-                  <a href={`/studio/${st.slug}`} class="btn-ghost-dark text-[11px] py-2 w-full">
-                    Lihat Detail &amp; Contoh {st.name.replace(/ (3D|2D|2\.5D|Cinema|Editorial).*$/, '')}
-                  </a>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+                      )}
+                    </div>
+                  </div>
 
-      <!-- Cluster 4: Setup Guides (4) -->
-      <div class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 pb-2 border-b border-slate-200 dark:border-white/10">
-          <div>
-            <span class="inline-block px-2 py-0.5 rounded bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-300 text-[10px] font-extrabold uppercase tracking-wider">Cluster 4 · Panduan Pemula</span>
-            <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white mt-1">
-              {setupDocs.length} Panduan Dasar End-to-End (Instalasi, Model AI, Render)
-            </h3>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Panduan baca dari nol. Materi #01 terbuka gratis.</p>
-        </div>
-        <div class="grid md:grid-cols-2 gap-3">
-          {setupDocs.map((doc) => {
-            const canOpen = doc.is_free_preview || userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
-            return (
-              <div class={`p-4 rounded-2xl bc-card flex items-start justify-between gap-4 ${canOpen ? 'border-emerald-300 dark:border-emerald-500/30' : ''}`}>
-                <div class="space-y-1.5 min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">{doc.version}</span>
-                    {doc.is_free_preview ? (
-                      <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">Preview Gratis</span>
+                  <div class="shrink-0">
+                    {doc.is_free_preview && !user ? (
+                      <a href={`/studio/preview/${doc.slug}`} class="btn-ink text-[11px] px-4 py-2">
+                        Baca Preview Gratis
+                      </a>
                     ) : canOpen ? (
-                      <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-sky-500/20 text-electric dark:text-sky-300">Terbuka</span>
+                      <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] px-4 py-2">
+                        Buka di Portal
+                      </a>
                     ) : (
-                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-white/10">Member Lifetime</span>
+                      <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] px-4 py-2">
+                        Buka {lifetimePrice}
+                      </a>
                     )}
                   </div>
-                  <h4 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">{doc.title}</h4>
-                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
-                </div>
-                <div class="shrink-0">
-                  {canOpen ? (
-                    <a href={doc.is_free_preview && !user ? `/studio/preview/${doc.slug}` : `/akses/doc/${doc.slug}`} class="btn-ink text-[11px] px-3.5 py-2">
-                      Baca
-                    </a>
-                  ) : (
-                    <a href="/studio/lifetime-all-access" class="btn-ghost-dark text-[11px] px-3 py-2 gap-1">
-                      <span>Buka</span>
-                    </a>
-                  )}
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </details>
+          );
+        })}
       </div>
     </section>
 
-    <!-- Upcoming Ongoing Roadmap: 25 Animation Styles (Free Lifetime Update) -->
-    <section class="p-6 sm:p-8 rounded-3xl bc-card space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div class="space-y-1">
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-black uppercase tracking-wider">
-            Sedang Disiapkan · Update Gratis di Akses Lifetime
+    <!-- Compact 25 Animation Styles Roadmap Strip -->
+    <section class="bc-card p-5 sm:p-7 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
+            Update Gratis Member Lifetime · Sedang Disiapkan
           </span>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
-            Roadmap Koleksi 25 Gaya Animasi + Video Contoh
+          <h2 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            Roadmap 25 Gaya Animasi + Video Contoh
           </h2>
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-            Selain 6 style akun dan 16 SKILL.md yang sudah aktif sekarang, kami sedang menyiapkan 25 gaya animasi tambahan beserta contoh videonya. Setiap gaya yang selesai otomatis masuk ke portal <code>/akses</code> tanpa biaya tambahan.
-          </p>
         </div>
-        <a href={user ? '/akses?step=gaya-25' : '/studio/lifetime-all-access'} class="btn-ink text-xs px-5 py-2.5 shrink-0">
-          {user ? 'Lihat 25 Gaya di Portal' : `Amankan Lifetime ${lifetimePrice}`}
+        <a href={user ? '/akses?step=gaya-25' : '/studio/lifetime-all-access'} class="btn-ink text-xs px-4 py-2 shrink-0">
+          {user ? 'Lihat 25 Gaya' : `Amankan ${lifetimePrice}`}
         </a>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+      <div class="grid grid-cols-4 lg:grid-cols-8 gap-2">
         {ANIMATION_25_STYLES.slice(0, 8).map((st) => (
-          <div class={`relative aspect-[9/16] rounded-xl overflow-hidden bg-gradient-to-br ${st.gradient} p-2.5 flex flex-col justify-between text-white border border-slate-200 dark:border-white/10`}>
-            <div class="flex items-center justify-between text-[9px] font-mono font-black">
-              <span class="px-1.5 py-0.5 rounded bg-black/50">{st.num}</span>
-              <span class="px-1.5 py-0.5 rounded bg-white/90 text-slate-900 uppercase text-[8px]">Ongoing</span>
-            </div>
-            <div>
-              <div class="text-[11px] font-extrabold leading-tight drop-shadow">{st.name}</div>
-              <div class="text-[9px] text-white/80 mt-0.5">{st.category}</div>
-            </div>
+          <div class={`relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br ${st.gradient} p-2.5 flex flex-col justify-between text-white border border-slate-200 dark:border-white/10`}>
+            <span class="text-[9px] font-mono font-black px-1.5 py-0.5 rounded bg-black/45 w-fit">{st.num}</span>
+            <div class="text-[11px] font-extrabold leading-tight drop-shadow">{st.name}</div>
           </div>
         ))}
       </div>
     </section>
 
-    <!-- How Access & Lifetime Updates Work -->
-    <section class="p-6 sm:p-8 rounded-3xl bc-card space-y-6">
-      <div>
-        <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">Alur Transaksi &amp; Update Lifetime</span>
-        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
-          Bagaimana Cara Mendapatkan Akses &amp; Update Skill?
-        </h2>
-      </div>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="p-4 rounded-2xl bc-card-muted space-y-1.5">
-          <span class="text-xs font-mono font-bold text-ember">LANGKAH 01</span>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Checkout di Lynk.id</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Bayar sekali {lifetimePrice} untuk Lifetime All-Access. Pastikan memasukkan alamat email aktif dan nomor WhatsApp saat checkout.</p>
+    <!-- Minimal 4-Step Flow Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {[
+        { num: '01', title: 'Checkout Lynk.id', desc: `Sekali bayar ${lifetimePrice}.` },
+        { num: '02', title: 'Akses Aktif', desc: 'Otomatis terdaftar ke email Anda.' },
+        { num: '03', title: 'Masuk Portal Member', desc: 'Ikuti 7 langkah & pilih 6 akun.' },
+        { num: '04', title: 'Update Gratis', desc: 'Skill baru & 25 gaya langsung masuk.' },
+      ].map((step) => (
+        <div class="p-4 rounded-2xl bc-card space-y-1">
+          <span class="font-mono text-[10px] font-black text-ember">{step.num}</span>
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">{step.title}</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">{step.desc}</p>
         </div>
-        <div class="p-4 rounded-2xl bc-card-muted space-y-1.5">
-          <span class="text-xs font-mono font-bold text-electric dark:text-sky-400">LANGKAH 02</span>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Akun Portal Diaktifkan</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Email Anda langsung didaftarkan hak akses Lifetime All-Access ke Supabase (otomatis via webhook Lynk.id atau aktivasi cepat admin).</p>
-        </div>
-        <div class="p-4 rounded-2xl bc-card-muted space-y-1.5">
-          <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">LANGKAH 03</span>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Login di /akses</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Masuk pakai email &amp; password atau Magic Link. Ikuti Guide Interaktif dari Tahap 00 hingga pilih 6 Style Akun favorit Anda.</p>
-        </div>
-        <div class="p-4 rounded-2xl bc-card-muted space-y-1.5">
-          <span class="text-xs font-mono font-bold text-amber-700 dark:text-lime-pill">LANGKAH 04</span>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Salin &amp; Terima Update</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Salin atau download file SKILL.md kapan saja. Setiap kali skill studio diperbarui, versi terbaru langsung muncul di akun Anda.</p>
-        </div>
-      </div>
+      ))}
     </section>
 
-    <!-- Changelogs -->
+    <!-- Collapsible Changelog (Hidden Until Clicked) -->
     {changelogs.length > 0 && (
-      <section class="space-y-4">
-        <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Riwayat Pembaruan Skill Terbaru</h2>
-        <div class="grid md:grid-cols-2 gap-3">
+      <details class="bc-card overflow-hidden group">
+        <summary class="list-none px-5 py-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03] select-none">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-lime-pill/15 text-emerald-700 dark:text-lime-pill">
+              {changelogs[0].version}
+            </span>
+            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+              Riwayat Pembaruan Skill ({changelogs.length})
+            </span>
+          </div>
+          <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <div class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-white/[0.07] grid sm:grid-cols-2 gap-2.5">
           {changelogs.map((cl) => (
-            <div class="p-4 rounded-2xl bc-card space-y-1">
+            <div class="p-3 rounded-xl bc-card-muted space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-900 dark:text-white">{cl.title}</span>
-                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-lime-pill/15 text-emerald-700 dark:text-lime-pill">{cl.version}</span>
+                <span class="text-[10px] font-mono text-emerald-700 dark:text-lime-pill shrink-0">{cl.version}</span>
               </div>
-              <p class="text-xs text-slate-600 dark:text-slate-400">{cl.notes}</p>
+              <p class="text-[11px] text-slate-600 dark:text-slate-400">{cl.notes}</p>
             </div>
           ))}
         </div>
-      </section>
+      </details>
     )}
 
   </main>
 
   <Footer />
+
+  <script>
+    const tabBtns = document.querySelectorAll('.studio-tab-btn');
+    const rows = document.querySelectorAll('.studio-acc-row');
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-studio-tab') || '';
+        tabBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('bg-[#111318]', on);
+          b.classList.toggle('text-white', on);
+          b.classList.toggle('border-[#111318]', on);
+          b.classList.toggle('dark:bg-white', on);
+          b.classList.toggle('dark:text-[#111318]', on);
+          b.classList.toggle('dark:border-white', on);
+          b.classList.toggle('bg-white', !on);
+          b.classList.toggle('hover:bg-slate-50', !on);
+          b.classList.toggle('text-slate-600', !on);
+          b.classList.toggle('border-slate-200', !on);
+        });
+        rows.forEach((r) => {
+          const match = r.getAttribute('data-studio-row') === key;
+          r.classList.toggle('hidden', !match);
+          if (!match) (r as HTMLDetailsElement).open = false;
+        });
+      });
+    });
+  </script>
 </Layout>

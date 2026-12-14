@@ -5,6 +5,7 @@ import Footer from '../../../components/Footer.astro';
 import { createSupabaseAdminClient } from '../../../lib/supabase';
 import { userHasPackAccess } from '../../../lib/catalog';
 import { renderSafeMarkdown, extractSkillFrontmatter } from '../../../lib/markdown';
+import { SKILL_PREVIEW_IMAGES } from '../../../data/studioGuideSteps';
 
 const user = Astro.locals.user!;
 const isAdmin = Astro.locals.isAdmin;
@@ -52,6 +53,7 @@ await admin.from('access_logs').insert({
 
 const fm = extractSkillFrontmatter(doc.markdown_content || '');
 const renderedHtml = await renderSafeMarkdown(doc.markdown_content || '');
+const previewImg = SKILL_PREVIEW_IMAGES[doc.slug] || null;
 
 const isSetupGuide = doc.doc_type === 'setup_guide';
 const isGuardrails = doc.slug === 'nalarlab-technical-guardrails';
@@ -99,33 +101,45 @@ const copyBtnLabel = isSetupGuide ? 'Salin Markdown' : isGuardrails ? 'Salin Raw
 
     <!-- Agent Skill Metadata & Exact Install Path Card (for 16 SKILL.md and Guardrails) -->
     {!isSetupGuide && (
-      <div class="p-4 sm:p-5 rounded-2xl bc-card-muted space-y-2.5 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-extrabold uppercase tracking-wider text-[10px] text-ember">
-            {isGuardrails ? 'Dokumen Referensi Teknis (Subfolder references/)' : 'Format Agent Skills Resmi (YAML Frontmatter Siap Pasang)'}
-          </span>
-          <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-            {doc.version}
-          </span>
-        </div>
-
-        {fm.description && (
-          <p class="text-slate-700 dark:text-slate-300 leading-relaxed">
-            <strong class="text-slate-900 dark:text-white">Deskripsi Agent:</strong> {fm.description}
-          </p>
+      <div class="p-4 sm:p-5 rounded-2xl bc-card-muted flex flex-col sm:flex-row gap-4 items-start text-xs">
+        {previewImg && (
+          <div class="w-24 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0 relative shadow-sm">
+            <img src={previewImg.src} alt={previewImg.caption} class="w-full h-full object-cover" />
+            {previewImg.handle && (
+              <div class="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-black/75 font-mono text-[9px] font-bold text-white text-center truncate">
+                {previewImg.handle}
+              </div>
+            )}
+          </div>
         )}
+        <div class="space-y-2.5 flex-1 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold uppercase tracking-wider text-[10px] text-ember">
+              {isGuardrails ? 'Dokumen Referensi Teknis (Subfolder references/)' : 'Format Agent Skills Resmi (YAML Frontmatter Siap Pasang)'}
+            </span>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+              {doc.version}
+            </span>
+          </div>
 
-        <div class="p-3 rounded-xl bg-white dark:bg-[#07080C] border border-slate-200 dark:border-white/10 space-y-1">
-          <div class="text-[10px] font-bold uppercase text-slate-500">Cara Simpan yang Benar</div>
-          {isGuardrails ? (
-            <p class="text-slate-700 dark:text-slate-300">
-              Simpan file ini di dalam subfolder referensi Nalar Lab: <code class="font-mono text-ember break-all">skills/nalarlab-drama-3d-standar-minimal/references/technical-guardrails.md</code> (bukan folder skill terpisah).
-            </p>
-          ) : (
-            <p class="text-slate-700 dark:text-slate-300">
-              Simpan sebagai <code class="font-mono text-ember break-all">&lt;folder-skill&gt;/{doc.slug}/SKILL.md</code> (di <code>.claude/skills/</code>, <code>.agents/skills/</code>, atau <code>.gemini/skills/</code>). Untuk <strong>claude.ai / ChatGPT</strong>, masukkan ke folder <code>{doc.slug}/</code>, zip foldernya, lalu unggah di menu Skills. Tombol <strong>Salin Raw SKILL.md</strong> dan <strong>Unduh .md</strong> sudah menyertakan header YAML frontmatter lengkap.
+          {fm.description && (
+            <p class="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <strong class="text-slate-900 dark:text-white">Deskripsi Agent:</strong> {fm.description}
             </p>
           )}
+
+          <div class="p-3 rounded-xl bg-white dark:bg-[#07080C] border border-slate-200 dark:border-white/10 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Cara Simpan yang Benar</div>
+            {isGuardrails ? (
+              <p class="text-slate-700 dark:text-slate-300">
+                Simpan file ini di dalam subfolder referensi @nalar.lab_: <code class="font-mono text-ember break-all">skills/nalarlab-drama-3d-standar-minimal/references/technical-guardrails.md</code> (bukan folder skill terpisah).
+              </p>
+            ) : (
+              <p class="text-slate-700 dark:text-slate-300">
+                Simpan sebagai <code class="font-mono text-ember break-all">&lt;folder-skill&gt;/{doc.slug}/SKILL.md</code> (di <code>.claude/skills/</code>, <code>.agents/skills/</code>, atau <code>.gemini/skills/</code>). Untuk <strong>claude.ai / ChatGPT</strong>, masukkan ke folder <code>{doc.slug}/</code>, zip foldernya, lalu unggah di menu Skills. Tombol <strong>Salin Raw SKILL.md</strong> dan <strong>Unduh .md</strong> sudah menyertakan header YAML frontmatter lengkap.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     )}

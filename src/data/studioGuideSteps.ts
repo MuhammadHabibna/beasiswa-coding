@@ -15,14 +15,22 @@ export interface SevenStepItem {
   checklist: string[];
 }
 
+export interface AccountGalleryFrame {
+  src: string;
+  label: string;
+  skillSlug?: string;
+}
+
 export interface AccountStyleGuideMeta {
   slug: string;
   name: string;
   handle: string;
+  shortTag: string;
   engine: string;
   renderLoad: 'Ringan' | 'Sedang' | 'Padat';
   bestFor: string;
   cover: string;
+  galleryFrames: AccountGalleryFrame[];
   accent: string;
   accountSkillSlugs: string[];
   lintasSkillSlugs: string[];
@@ -244,12 +252,18 @@ Ambil 6 frame pemeriksaan akhir dan laporkan jika ada yang janggal.`,
 export const ACCOUNT_STYLE_GUIDES: AccountStyleGuideMeta[] = [
   {
     slug: 'nalar-lab',
-    name: 'Nalar Lab 3D Cinema',
+    name: 'Nalar Lab',
     handle: '@nalar.lab_',
+    shortTag: 'Drama 3D & Sains Harian',
     engine: 'Three.js 3D + Comic-Ink Stroke',
     renderLoad: 'Sedang',
     bestFor: 'Drama 3D bersambung, cerita logika sehari-hari, edukasi teknologi & fenomena sains',
-    cover: '/images/studio/pack_nalar_lab.jpg',
+    cover: '/images/studio/real/nalar_lab_drama.jpg',
+    galleryFrames: [
+      { src: '/images/studio/real/nalar_lab_drama.jpg', label: 'Drama 3D Bersambung', skillSlug: 'nalarlab-drama-3d-standar-minimal' },
+      { src: '/images/studio/real/nalar_lab_cerita.jpg', label: 'Cerita Nalar Sehari-Hari', skillSlug: 'nalarlab-cerita-nalar-sehari-hari' },
+      { src: '/images/studio/real/nalar_lab_absurd.jpg', label: 'Micro-Shorts Absurd', skillSlug: 'lintas-absurd-micro-shorts' },
+    ],
     accent: '#E65B1B',
     accountSkillSlugs: [
       'nalarlab-drama-3d-standar-minimal',
@@ -259,33 +273,43 @@ export const ACCOUNT_STYLE_GUIDES: AccountStyleGuideMeta[] = [
     lintasSkillSlugs: ['lintas-multiscene-sfx-hook', 'lintas-absurd-micro-shorts'],
     globalScope: 'all6',
     starterPrompt: `Aktifkan skill nalarlab-cerita-nalar-sehari-hari (atau nalarlab-drama-3d-standar-minimal), lintas-multiscene-sfx-hook, dan 6 skill global-3d di .agents/skills/.
-Buat konsep & naskah 60 detik bergaya Nalar Lab 3D Comic-Stroke tentang [TOPIK ANDA].
+Buat konsep & naskah 60 detik bergaya @nalar.lab_ (3D Comic-Stroke) tentang [TOPIK ANDA].
 Tampilkan hook, naskah, dan rencana shot dulu sebelum masuk tahap audio dan storyboard.`,
   },
   {
     slug: 'nalar-rasa',
-    name: 'Nalar Rasa 2D Emosi',
+    name: 'Nalar Rasa',
     handle: '@nalar.rasa_',
+    shortTag: 'Stickman 2D Emosi',
     engine: 'HTML5 Canvas 2D Letterbox (Tanpa Three.js)',
     renderLoad: 'Ringan',
     bestFor: 'Slice-of-life keluarga, refleksi diri, mindset tenang, & micro-metaphor hemat render',
-    cover: '/images/studio/pack_nalar_rasa.jpg',
+    cover: '/images/studio/real/nalar_rasa_main.jpg',
+    galleryFrames: [
+      { src: '/images/studio/real/nalar_rasa_main.jpg', label: 'Metafora 2D Hangat', skillSlug: 'nalarrasa-produksi-stickman-2d' },
+      { src: '/images/studio/real/nalar_rasa_scene.jpg', label: 'Storytelling Letterbox', skillSlug: 'nalarrasa-produksi-stickman-2d' },
+    ],
     accent: '#2563EB',
     accountSkillSlugs: ['nalarrasa-produksi-stickman-2d'],
     lintasSkillSlugs: ['lintas-multiscene-sfx-hook', 'lintas-mode-taktil-kaca-chibi'],
     globalScope: 'finishingOnly',
     starterPrompt: `Aktifkan skill nalarrasa-produksi-stickman-2d, lintas-mode-taktil-kaca-chibi, dan global-finishing-bayangan-dof-cta di .agents/skills/.
-Buat konsep & naskah 45 detik bergaya Nalar Rasa 2D hangat (suasana ruangan malam dan metafora visual) tentang [TOPIK ANDA].
+Buat konsep & naskah 45 detik bergaya @nalar.rasa_ (2D hangat & metafora visual) tentang [TOPIK ANDA].
 Tampilkan naskah dan rencana 3-4 adegan dulu sebelum lanjut.`,
   },
   {
     slug: 'ruang-tadabbur',
-    name: 'Ruang Tadabbur Cinema',
+    name: 'Ruang Tadabbur',
     handle: '@ruang.tadabbur_',
+    shortTag: 'Kisah Hikmah & X-Ray',
     engine: 'Three.js 3D + 3 Mode Variasi (Taktil/Kaca/Chibi)',
     renderLoad: 'Sedang',
     bestFor: 'Kisah hikmah, kontemplasi visual tenang tanpa teks berlebihan, dan variasi 3 mode kreatif',
-    cover: '/images/studio/pack_ruang_tadabbur.jpg',
+    cover: '/images/studio/real/ruang_tadabbur_main.jpg',
+    galleryFrames: [
+      { src: '/images/studio/real/ruang_tadabbur_main.jpg', label: 'Kisah Visual Hangat', skillSlug: 'ruangtadabbur-produksi-kisah' },
+      { src: '/images/studio/real/ruang_tadabbur_xray.jpg', label: 'Metafora Akar X-Ray', skillSlug: 'lintas-mode-taktil-kaca-chibi' },
+    ],
     accent: '#10B981',
     accountSkillSlugs: ['ruangtadabbur-produksi-kisah'],
     lintasSkillSlugs: [
@@ -295,58 +319,138 @@ Tampilkan naskah dan rencana 3-4 adegan dulu sebelum lanjut.`,
     ],
     globalScope: 'all6',
     starterPrompt: `Aktifkan skill ruangtadabbur-produksi-kisah, lintas-mode-taktil-kaca-chibi, dan 6 skill global-3d di .agents/skills/.
-Buat konsep kisah hikmah 50 detik bergaya Pure Visual Storyteller (minim teks di layar) tentang [TOPIK ANDA].
+Buat konsep kisah hikmah 50 detik bergaya @ruang.tadabbur_ (Pure Visual Storyteller, minim teks di layar) tentang [TOPIK ANDA].
 Tampilkan naskah dan pilihan mode visualnya dulu sebelum lanjut.`,
   },
   {
     slug: 'nalar-berita',
-    name: 'Nalar Berita Editorial 3D',
+    name: 'Nalar Berita',
     handle: '@nalar.berita_',
+    shortTag: 'Editorial Berita 3D',
     engine: 'Three.js 3D Editorial Semi-Meme',
     renderLoad: 'Sedang',
     bestFor: 'Berita viral, kebijakan ekonomi/dompet warga, dan geopolitik tech yang dicerna santai',
-    cover: '/images/studio/pack_nalar_berita.jpg',
+    cover: '/images/studio/real/nalar_berita_main.jpg',
+    galleryFrames: [
+      { src: '/images/studio/real/nalar_berita_main.jpg', label: 'Editorial 3D Isu RI', skillSlug: 'nalarberita-editorial-3d' },
+      { src: '/images/studio/real/nalar_berita_fire.jpg', label: 'Simulasi Fenomena Viral', skillSlug: 'nalarberita-editorial-3d' },
+    ],
     accent: '#7C3AED',
     accountSkillSlugs: ['nalarberita-editorial-3d'],
     lintasSkillSlugs: ['lintas-multiscene-sfx-hook', 'lintas-absurd-micro-shorts'],
     globalScope: 'all6',
     starterPrompt: `Aktifkan skill nalarberita-editorial-3d, lintas-multiscene-sfx-hook, dan 6 skill global-3d di .agents/skills/.
-Bongkar isu/berita berikut menjadi naskah 60 detik bergaya Nalar Berita 3D yang santai, tajam, dan terverifikasi lintas sumber: [TOPIK BERITA].
+Bongkar isu/berita berikut menjadi naskah 60 detik bergaya @nalar.berita_ (3D santai, tajam, terverifikasi lintas sumber): [TOPIK BERITA].
 Tampilkan cek fakta dan draf naskah dulu sebelum lanjut.`,
   },
   {
     slug: 'coba-bikin',
-    name: 'Coba Bikin 3D X-Ray',
+    name: 'Coba Bikin',
     handle: '@cobabikin.id',
+    shortTag: 'What-If Absurd 3D',
     engine: 'Three.js 3D X-Ray Cutaway & Chibi',
     renderLoad: 'Padat',
     bestFor: 'Eksperimen "Bagaimana Jika (What-If)" absurd, bedah cara kerja mesin/benda, & sains ringan',
-    cover: '/images/studio/pack_coba_bikin.jpg',
+    cover: '/images/studio/real/coba_bikin_main.jpg',
+    galleryFrames: [
+      { src: '/images/studio/real/coba_bikin_main.jpg', label: 'Eskalasi What-If Absurd', skillSlug: 'cobabikin-absurd-what-if-3d' },
+      { src: '/images/studio/real/coba_bikin_hero.jpg', label: 'Aksi Karakter Anime 3D', skillSlug: 'cobabikin-absurd-what-if-3d' },
+    ],
     accent: '#0891B2',
     accountSkillSlugs: ['cobabikin-absurd-what-if-3d'],
     lintasSkillSlugs: ['lintas-absurd-micro-shorts'],
     globalScope: 'all6',
     starterPrompt: `Aktifkan skill cobabikin-absurd-what-if-3d dan 6 skill global-3d di .agents/skills/.
-Buat konsep & naskah 50 detik bergaya Coba Bikin (Hook What-If + 5 tangga sebab-akibat + visual belahan 3D X-Ray Cutaway) tentang [TOPIK BENDA/SAINS].
+Buat konsep & naskah 50 detik bergaya @cobabikin.id (Hook What-If + 5 tangga sebab-akibat + visual belahan 3D X-Ray Cutaway) tentang [TOPIK BENDA/SAINS].
 Tampilkan naskah dan rencana visual cutaway dulu sebelum lanjut.`,
   },
   {
     slug: 'gang-senja',
-    name: 'Gang Senja 2.5D Mistis',
+    name: 'Gang Senja',
     handle: '@gangsenja.id',
+    shortTag: 'Horor-Mistis 2.5D',
     engine: 'Canvas 2.5D Atmosfer Malam & Double-Exposure',
     renderLoad: 'Ringan',
     bestFor: 'Cerita mistis kampung yang hangat, horor-komedi deadpan, & serial karakter tetap',
-    cover: '/images/studio/pack_gang_senja.jpg',
+    cover: '/images/studio/real/gang_senja_main.jpg',
+    galleryFrames: [
+      { src: '/images/studio/real/gang_senja_main.jpg', label: 'Atmosfer Bokeh 2.5D', skillSlug: 'gangsenja-cerita-mistis' },
+      { src: '/images/studio/real/gang_senja_night.jpg', label: 'Adegan Malam Kampung', skillSlug: 'gangsenja-cerita-mistis' },
+    ],
     accent: '#DC2626',
     accountSkillSlugs: ['gangsenja-cerita-mistis'],
     lintasSkillSlugs: ['lintas-absurd-micro-shorts'],
     globalScope: 'finishingOnly',
     starterPrompt: `Aktifkan skill gangsenja-cerita-mistis, lintas-absurd-micro-shorts, dan global-finishing-bayangan-dof-cta di .agents/skills/.
-Buat konsep & naskah 55 detik bergaya Gang Senja 2.5D (pilih 1 arketipe: mistis-haru / horor koplak deadpan / tongkrongan warung) tentang [TOPIK CERITA].
+Buat konsep & naskah 55 detik bergaya @gangsenja.id (2.5D: pilih mistis-haru / horor koplak deadpan / tongkrongan warung) tentang [TOPIK CERITA].
 Tampilkan draf naskah dan rencana efek atmosfer malam dulu sebelum lanjut.`,
   },
 ];
+
+export const ACCOUNT_HANDLE_MAP: Record<string, string> = Object.fromEntries(
+  ACCOUNT_STYLE_GUIDES.map((st) => [st.slug, st.handle])
+);
+
+export const SKILL_PREVIEW_IMAGES: Record<
+  string,
+  { src: string; caption: string; handle?: string }
+> = {
+  'nalarlab-drama-3d-standar-minimal': {
+    src: '/images/studio/real/nalar_lab_drama.jpg',
+    caption: 'Cuplikan Drama 3D @nalar.lab_',
+    handle: '@nalar.lab_',
+  },
+  'nalarlab-cerita-nalar-sehari-hari': {
+    src: '/images/studio/real/nalar_lab_cerita.jpg',
+    caption: 'Cuplikan Sains Harian @nalar.lab_',
+    handle: '@nalar.lab_',
+  },
+  'nalarlab-technical-guardrails': {
+    src: '/images/studio/real/nalar_lab_drama.jpg',
+    caption: 'Guardrails Anti-Bug @nalar.lab_',
+    handle: '@nalar.lab_',
+  },
+  'nalarrasa-produksi-stickman-2d': {
+    src: '/images/studio/real/nalar_rasa_main.jpg',
+    caption: 'Cuplikan Stickman 2D @nalar.rasa_',
+    handle: '@nalar.rasa_',
+  },
+  'ruangtadabbur-produksi-kisah': {
+    src: '/images/studio/real/ruang_tadabbur_main.jpg',
+    caption: 'Cuplikan Kisah Visual @ruang.tadabbur_',
+    handle: '@ruang.tadabbur_',
+  },
+  'nalarberita-editorial-3d': {
+    src: '/images/studio/real/nalar_berita_main.jpg',
+    caption: 'Cuplikan Editorial 3D @nalar.berita_',
+    handle: '@nalar.berita_',
+  },
+  'cobabikin-absurd-what-if-3d': {
+    src: '/images/studio/real/coba_bikin_main.jpg',
+    caption: 'Cuplikan What-If 3D @cobabikin.id',
+    handle: '@cobabikin.id',
+  },
+  'gangsenja-cerita-mistis': {
+    src: '/images/studio/real/gang_senja_main.jpg',
+    caption: 'Cuplikan Horor-Mistis 2.5D @gangsenja.id',
+    handle: '@gangsenja.id',
+  },
+  'lintas-absurd-micro-shorts': {
+    src: '/images/studio/real/nalar_lab_absurd.jpg',
+    caption: 'Cuplikan Micro-Shorts Absurd @nalar.lab_',
+    handle: '@nalar.lab_',
+  },
+  'lintas-mode-taktil-kaca-chibi': {
+    src: '/images/studio/real/ruang_tadabbur_xray.jpg',
+    caption: 'Cuplikan Mode Variasi @ruang.tadabbur_',
+    handle: '@ruang.tadabbur_',
+  },
+  'lintas-multiscene-sfx-hook': {
+    src: '/images/studio/real/nalar_berita_fire.jpg',
+    caption: 'Cuplikan Multi-Scene Cepat @nalar.berita_',
+    handle: '@nalar.berita_',
+  },
+};
 
 export const COMMON_ERRORS = [
   {
@@ -382,9 +486,9 @@ export const COMMON_ERRORS = [
 ];
 
 export const LINTAS_ACCOUNTS_MAP: Record<string, string[]> = {
-  'lintas-multiscene-sfx-hook': ['Nalar Lab', 'Nalar Rasa', 'Ruang Tadabbur', 'Nalar Berita'],
-  'lintas-absurd-micro-shorts': ['Nalar Lab', 'Nalar Berita', 'Ruang Tadabbur', 'Coba Bikin', 'Gang Senja'],
-  'lintas-mode-taktil-kaca-chibi': ['Ruang Tadabbur', 'Nalar Rasa'],
+  'lintas-multiscene-sfx-hook': ['@nalar.lab_', '@nalar.rasa_', '@ruang.tadabbur_', '@nalar.berita_'],
+  'lintas-absurd-micro-shorts': ['@nalar.lab_', '@nalar.berita_', '@ruang.tadabbur_', '@cobabikin.id', '@gangsenja.id'],
+  'lintas-mode-taktil-kaca-chibi': ['@ruang.tadabbur_', '@nalar.rasa_'],
 };
 
 export interface Style25Item {
