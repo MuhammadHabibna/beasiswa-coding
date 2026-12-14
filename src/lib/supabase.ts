@@ -53,6 +53,10 @@ export function createSupabaseServerClient(
   const key = getSupabasePublishableKey();
   if (!url || !key) return null;
 
+  const isHttps =
+    request.url.startsWith('https://') ||
+    request.headers.get('x-forwarded-proto') === 'https';
+
   return createServerClient(url, key, {
     cookies: {
       getAll() {
@@ -64,6 +68,7 @@ export function createSupabaseServerClient(
             ...options,
             path: options?.path || '/',
             httpOnly: options?.httpOnly ?? true,
+            secure: options?.secure ?? isHttps,
             sameSite: (options?.sameSite as 'lax' | 'strict' | 'none' | undefined) ?? 'lax',
           });
         });

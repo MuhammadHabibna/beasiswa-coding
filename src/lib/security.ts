@@ -105,8 +105,42 @@ export function verifyCsrfOrigin(request: Request): { ok: boolean; reason?: stri
     return { ok: true };
   }
 
-  const reqUrl = new URL(request.url);
-  const expectedOrigin = reqUrl.origin.toLowerCase();
+  const allowedOrigins = new Set<string>();
+  try {
+    allowedOrigins.add(new URL(request.url).origin.toLowerCase());
+  } catch {
+    // ignore
+  }
+
+  const configuredSite = getEnv('PUBLIC_SITE_URL', 'https://beacode.vercel.app').trim();
+  if (configuredSite) {
+    try {
+      allowedOrigins.add(new URL(configuredSite).origin.toLowerCase());
+    } catch {
+      // ignore
+    }
+  }
+
+  const rawHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const proto =
+    (request.headers.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase() ||
+    (request.url.startsWith('https://') ? 'https' : 'http');
+
+  if (rawHost && !/[/\\]/.test(rawHost)) {
+    const hostOnly = rawHost.split(':')[0];
+    if (
+      hostOnly === 'beacode.vercel.app' ||
+      hostOnly.endsWith('.vercel.app') ||
+      hostOnly === 'localhost' ||
+      hostOnly === '127.0.0.1'
+    ) {
+      allowedOrigins.add(`${proto}://${rawHost}`);
+    }
+  }
+
   const origin = (request.headers.get('origin') || '').trim().toLowerCase();
   const referer = (request.headers.get('referer') || '').trim().toLowerCase();
   const fetchSite = (request.headers.get('sec-fetch-site') || '').trim().toLowerCase();
@@ -116,7 +150,7 @@ export function verifyCsrfOrigin(request: Request): { ok: boolean; reason?: stri
   }
 
   if (origin) {
-    if (origin !== expectedOrigin) {
+    if (!allowedOrigins.has(origin)) {
       return { ok: false, reason: 'Origin mismatch blocked (CSRF protection)' };
     }
     return { ok: true };
@@ -125,7 +159,7 @@ export function verifyCsrfOrigin(request: Request): { ok: boolean; reason?: stri
   if (referer) {
     try {
       const refOrigin = new URL(referer).origin.toLowerCase();
-      if (refOrigin !== expectedOrigin) {
+      if (!allowedOrigins.has(refOrigin)) {
         return { ok: false, reason: 'Referer mismatch blocked (CSRF protection)' };
       }
       return { ok: true };

@@ -80,8 +80,21 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonRes({ error: 'Supabase admin not configured' }, 500);
   }
 
-  const grandTotal = msgData?.totals?.grandTotal ?? dataRoot?.totals?.grandTotal ?? dataRoot?.grandTotal ?? '';
-  const refId = String(msgData?.refId ?? msgData?.ref_id ?? dataRoot?.refId ?? dataRoot?.ref_id ?? dataRoot?.message_id ?? '');
+  const grandTotal =
+    msgData?.totals?.grandTotal ??
+    dataRoot?.totals?.grandTotal ??
+    dataRoot?.grandTotal ??
+    dataRoot?.amount ??
+    '';
+  const refId = String(
+    msgData?.refId ??
+      msgData?.ref_id ??
+      dataRoot?.refId ??
+      dataRoot?.ref_id ??
+      dataRoot?.reference ??
+      dataRoot?.message_id ??
+      ''
+  );
   const messageId = String(dataRoot?.message_id ?? msgData?.message_id ?? '');
 
   if (!refId || grandTotal === '') {
@@ -135,7 +148,14 @@ export const POST: APIRoute = async ({ request }) => {
     .map((i: any) => String(i?.title || i?.name || ''))
     .filter(Boolean);
   const primaryProductName =
-    productNames.join(', ') || String(msgData?.product_name || dataRoot?.product_name || 'Produk Lynk.id');
+    productNames.join(', ') ||
+    String(
+      msgData?.product?.name ||
+        dataRoot?.product?.name ||
+        msgData?.product_name ||
+        dataRoot?.product_name ||
+        'Produk Lynk.id'
+    );
 
   const { data: packs } = await admin
     .from('studio_packs')
