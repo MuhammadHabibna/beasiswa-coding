@@ -430,6 +430,21 @@ const {
           closeProductModal();
         }
       });
+
+      // Global Password Visibility Toggle (Eye Icon)
+      document.addEventListener('click', (e) => {
+        const toggleBtn = (e.target as HTMLElement).closest('[data-pw-toggle]') as HTMLButtonElement | null;
+        if (!toggleBtn) return;
+        const wrapper = toggleBtn.closest('[data-pw-wrap]');
+        const input = wrapper?.querySelector('input') as HTMLInputElement | null;
+        if (!input) return;
+        const willShow = input.type === 'password';
+        input.type = willShow ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-pressed', willShow ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', willShow ? 'Sembunyikan password' : 'Lihat password');
+        toggleBtn.querySelector('.pw-eye-open')?.classList.toggle('hidden', willShow);
+        toggleBtn.querySelector('.pw-eye-closed')?.classList.toggle('hidden', !willShow);
+      });
     </script>
   </body>
 </html>
