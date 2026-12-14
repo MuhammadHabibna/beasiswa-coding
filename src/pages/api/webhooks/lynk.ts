@@ -3,6 +3,13 @@ import crypto from 'node:crypto';
 import { createSupabaseAdminClient, getEnv } from '../../../lib/supabase';
 import { timingSafeEqualHex, generateStrongPassword } from '../../../lib/security';
 
+function jsonRes(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
 function inferScope(
   productName: string,
   packs: Array<{ slug: string; pack_type: string; lynk_match_key: string | null }>
@@ -20,84 +27,115 @@ function inferScope(
   return null;
 }
 
+// Health check for Lynk.id URL verification pings (never mutates DB or grants access)
+export const GET: APIRoute = async () => {
+  return jsonRes({
+    ok: true,
+    endpoint: 'beacode-lynk-webhook',
+    configured: Boolean(getEnv('LYNK_MERCHANT_KEY').trim()),
+  });
+};
+
 export const POST: APIRoute = async ({ request }) => {
-  // FAIL-CLOSED: Reject ALL webhook requests if LYNK_MERCHANT_KEY is not configured!
+  const rawBody = await request.text();
+  let payload: any = {};
+  try {
+    payload = rawBody ? JSON.parse(rawBody) : {};
+  } catch {
+    return jsonRes({ error: 'Invalid JSON payload' }, 400);
+  }
+
+  const eventName = String(payload?.event || '').toLowerCase();
+  const dataRoot = payload?.data ?? payload;
+  const msgData = dataRoot?.message_data ?? dataRoot;
+
+  // Handle Lynk.id "Test Webhook" / ping button cleanly (NEVER grants access or writes orders)
+  const isPingTest =
+    eventName === 'test' ||
+    eventName === 'webhook.test' ||
+    eventName === 'ping' ||
+    String(dataRoot?.message_action || '').toUpperCase() === 'TEST' ||
+    (Object.keys(payload).length === 0) ||
+    (payload?.test === true && !msgData?.customer?.email && !msgData?.items);
+
+  if (isPingTest) {
+    return jsonRes({
+      ok: true,
+      mode: 'test_ping_acknowledged',
+      configured: Boolean(getEnv('LYNK_MERCHANT_KEY').trim()),
+    });
+  }
+
+  // FAIL-CLOSED for all real payment events: LYNK_MERCHANT_KEY is mandatory!
   const merchantKey = getEnv('LYNK_MERCHANT_KEY').trim();
   if (!merchantKey) {
-    return new Response(
-      JSON.stringify({
-        error: 'Webhook disabled: LYNK_MERCHANT_KEY belum dikonfigurasi di server.',
-      }),
-      { status: 503, headers: { 'Content-Type': 'application/json' } }
+    return jsonRes(
+      { error: 'Webhook disabled: LYNK_MERCHANT_KEY belum dikonfigurasi di Vercel Environment Variables.' },
+      503
     );
   }
 
   const admin = createSupabaseAdminClient();
   if (!admin) {
-    return new Response(JSON.stringify({ error: 'Supabase admin not configured' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonRes({ error: 'Supabase admin not configured' }, 500);
   }
 
-  let payload: any;
-  try {
-    payload = await request.json();
-  } catch {
-    return new Response(JSON.stringify({ error: 'Invalid JSON payload' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
-
-  const data = payload?.data ?? payload;
-  const grandTotal = data?.totals?.grandTotal ?? data?.grandTotal ?? '';
-  const refId = String(data?.refId ?? data?.ref_id ?? data?.message_id ?? '');
-  const messageId = String(data?.message_id ?? '');
+  const grandTotal = msgData?.totals?.grandTotal ?? dataRoot?.totals?.grandTotal ?? dataRoot?.grandTotal ?? '';
+  const refId = String(msgData?.refId ?? msgData?.ref_id ?? dataRoot?.refId ?? dataRoot?.ref_id ?? dataRoot?.message_id ?? '');
+  const messageId = String(dataRoot?.message_id ?? msgData?.message_id ?? '');
 
   if (!refId || grandTotal === '') {
-    return new Response(JSON.stringify({ error: 'Missing required signature fields' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonRes({ error: 'Missing required payment fields (refId / grandTotal)' }, 400);
   }
 
-  // Constant-time SHA-256 signature validation
+  // Constant-time cryptographic signature check supporting both Lynk.id formats:
+  // 1) SHA-256(grandTotal + refId + message_id + merchantKey)
+  // 2) HMAC-SHA256(rawBody, merchantKey)
   const incomingSig =
     request.headers.get('x-lynk-signature') ||
     request.headers.get('x-signature') ||
     '';
 
-  const expectedSig = crypto
+  const expectedConcatSha256 = crypto
     .createHash('sha256')
     .update(`${grandTotal}${refId}${messageId}${merchantKey}`)
     .digest('hex');
 
-  if (!timingSafeEqualHex(incomingSig, expectedSig)) {
-    return new Response(JSON.stringify({ error: 'Invalid webhook signature' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json' },
-    });
+  const expectedRawHmac = crypto
+    .createHmac('sha256', merchantKey)
+    .update(rawBody)
+    .digest('hex');
+
+  const sigValid =
+    timingSafeEqualHex(incomingSig, expectedConcatSha256) ||
+    timingSafeEqualHex(incomingSig, expectedRawHmac);
+
+  if (!sigValid) {
+    return jsonRes({ error: 'Invalid webhook signature' }, 401);
   }
 
   const customerEmail = String(
-    data?.customer?.email || data?.customer_email || data?.email || ''
+    msgData?.customer?.email || dataRoot?.customer?.email || dataRoot?.customer_email || dataRoot?.email || ''
   )
     .trim()
     .toLowerCase();
   const customerName = String(
-    data?.customer?.name || data?.customer_name || data?.name || ''
+    msgData?.customer?.name || dataRoot?.customer?.name || dataRoot?.customer_name || dataRoot?.name || ''
   ).trim();
   const customerPhone = String(
-    data?.customer?.phone || data?.customer_phone || data?.whatsapp || ''
+    msgData?.customer?.phone || dataRoot?.customer?.phone || dataRoot?.customer_phone || dataRoot?.whatsapp || ''
   ).trim();
 
-  const items = Array.isArray(data?.items) ? data.items : [];
+  const items = Array.isArray(msgData?.items)
+    ? msgData.items
+    : Array.isArray(dataRoot?.items)
+    ? dataRoot.items
+    : [];
   const productNames: string[] = items
-    .map((i: any) => String(i?.name || i?.title || ''))
+    .map((i: any) => String(i?.title || i?.name || ''))
     .filter(Boolean);
   const primaryProductName =
-    productNames.join(', ') || String(data?.product_name || 'Produk Lynk.id');
+    productNames.join(', ') || String(msgData?.product_name || dataRoot?.product_name || 'Produk Lynk.id');
 
   const { data: packs } = await admin
     .from('studio_packs')
@@ -133,10 +171,7 @@ export const POST: APIRoute = async ({ request }) => {
     .single();
 
   if (orderErr) {
-    return new Response(JSON.stringify({ error: orderErr.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return jsonRes({ error: orderErr.message }, 500);
   }
 
   let provisionedUserId: string | null = null;
@@ -196,12 +231,9 @@ export const POST: APIRoute = async ({ request }) => {
     }
   }
 
-  return new Response(
-    JSON.stringify({
-      ok: true,
-      ref_id: refId,
-      granted_scopes: Array.from(matchedScopes),
-    }),
-    { status: 200, headers: { 'Content-Type': 'application/json' } }
-  );
+  return jsonRes({
+    ok: true,
+    ref_id: refId,
+    granted_scopes: Array.from(matchedScopes),
+  });
 };
