@@ -144,16 +144,11 @@ const inputCls = 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#07080C] bord
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1">Paket yang Dibuka</label>
-                <select name="scope" class={inputCls}>
-                  <option value="all" selected>Lifetime All-Access (Semua 6 Style, Default)</option>
-                  <option value="pack:nalar-lab">Khusus: Nalar Lab</option>
-                  <option value="pack:nalar-rasa">Khusus: Nalar Rasa</option>
-                  <option value="pack:ruang-tadabbur">Khusus: Ruang Tadabbur</option>
-                  <option value="pack:nalar-berita">Khusus: Nalar Berita</option>
-                  <option value="pack:coba-bikin">Khusus: Coba Bikin</option>
-                  <option value="pack:gang-senja">Khusus: Gang Senja</option>
-                </select>
+                <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1">Akses yang Dibuka</label>
+                <input type="hidden" name="scope" value="all" />
+                <div class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200 font-bold text-xs">
+                  Lifetime All-Access (1 Akses Penuh)
+                </div>
               </div>
               <div>
                 <label class="block text-slate-700 dark:text-slate-300 font-bold mb-1">Batas Perangkat</label>
@@ -346,85 +341,108 @@ const inputCls = 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#07080C] bord
     <!-- ================================================================ -->
     <section id="tab-packs" class="admin-panel hidden space-y-4">
       <div class="p-4 rounded-xl bg-blue-50 dark:bg-sky-500/10 border border-blue-200 dark:border-sky-500/30 text-xs text-slate-700 dark:text-sky-200">
-        Atur harga utama <strong>Lifetime All-Access (Rp 39.000)</strong>, tempel URL checkout Lynk.id, dan tambahkan hingga 10 contoh video <strong>YouTube Shorts</strong> per style agar langsung tampil di halaman Showcase.
+        Hanya ada <strong>1 paket tunggal: Lifetime All-Access</strong> (atur harga &amp; URL checkout Lynk.id pada kartu utama). Enam kartu style di bawahnya dipakai untuk mengatur tagline dan daftar hingga 10 contoh video <strong>YouTube Shorts</strong> per style.
       </div>
       <div class="grid md:grid-cols-2 gap-4">
-        {packs.map((p) => (
-          <form class="pack-edit-form p-5 rounded-2xl bc-card space-y-3 text-xs">
-            <input type="hidden" name="slug" value={p.slug} />
-            <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.08] pb-2.5">
-              <div>
-                <div class="font-display text-sm font-extrabold text-slate-900 dark:text-white">{p.name}</div>
-                <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">slug: {p.slug}</div>
+        {packs.map((p) => {
+          const isMainLifetime = p.pack_type === 'lifetime';
+          return (
+            <form class={`pack-edit-form p-5 rounded-2xl bc-card space-y-3 text-xs ${isMainLifetime ? 'md:col-span-2 border-ember/50' : ''}`}>
+              <input type="hidden" name="slug" value={p.slug} />
+              <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.08] pb-2.5 gap-2">
+                <div>
+                  <div class="font-display text-sm font-extrabold text-slate-900 dark:text-white">{p.name}</div>
+                  <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                    {isMainLifetime ? `Produk Tunggal • slug: ${p.slug}` : `Style Showcase (Termasuk di Lifetime) • slug: ${p.slug}`}
+                  </div>
+                </div>
+                {isMainLifetime ? (
+                  <span class="px-2.5 py-0.5 rounded bg-lime-pill text-[#07080C] text-[10px] font-black shrink-0">{formatRupiah(p.price_idr)}</span>
+                ) : (
+                  <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[10px] font-bold shrink-0">Termasuk Lifetime</span>
+                )}
               </div>
-              <span class="px-2 py-0.5 rounded bg-lime-pill text-[#07080C] text-[10px] font-black">{formatRupiah(p.price_idr)}</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-slate-600 dark:text-slate-400 mb-1">Harga Jual (Rp)</label>
-                <input type="number" name="price_idr" value={p.price_idr} class={inputCls} />
-              </div>
-              <div>
-                <label class="block text-slate-600 dark:text-slate-400 mb-1">Harga Coret (Rp)</label>
-                <input type="number" name="original_price_idr" value={p.original_price_idr || ''} class={inputCls} />
-              </div>
-            </div>
-            <div>
-              <label class="block text-slate-600 dark:text-slate-400 mb-1">URL Checkout Lynk.id</label>
-              <input type="url" name="lynk_url" value={p.lynk_url} class={inputCls} />
-            </div>
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <label class="block text-slate-600 dark:text-slate-400">URL Contoh Video YouTube Shorts (Opsional, maks. 10)</label>
-                <button
-                  type="button"
-                  class="add-yt-btn px-2.5 py-1 rounded-md bg-blue-50 dark:bg-electric/20 border border-blue-200 dark:border-electric/40 text-electric dark:text-sky-300 hover:bg-blue-100 text-[10px] font-bold transition-colors cursor-pointer"
-                >
-                  + Tambah Video
-                </button>
-              </div>
-              <div class="yt-urls-list space-y-2">
-                {(() => {
-                  const urls = parseYouTubeUrls(p.youtube_shorts_url);
-                  const rows = urls.length > 0 ? urls : [''];
-                  return rows.map((ytUrl, idx) => (
-                    <div class="yt-url-row flex items-center gap-2">
-                      <span class="yt-row-num text-[10px] font-mono text-slate-500 w-6 shrink-0 text-center">#{idx + 1}</span>
-                      <input
-                        type="url"
-                        name="youtube_shorts_urls[]"
-                        value={ytUrl}
-                        placeholder="https://www.youtube.com/shorts/..."
-                        class="yt-url-input flex-1 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white outline-none focus:border-electric"
-                      />
-                      <button
-                        type="button"
-                        class="remove-yt-btn px-2.5 py-2 rounded-lg bg-rose-50 dark:bg-red-500/15 border border-rose-200 dark:border-red-500/30 text-rose-700 dark:text-red-300 hover:bg-rose-100 text-[10px] font-bold shrink-0 cursor-pointer"
-                        title="Hapus baris URL video"
-                      >
-                        Hapus
-                      </button>
+
+              {isMainLifetime ? (
+                <>
+                  <div class="grid sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label class="block text-slate-600 dark:text-slate-400 mb-1">Harga Jual Tunggal (Rp)</label>
+                      <input type="number" name="price_idr" value={p.price_idr} class={inputCls} />
                     </div>
-                  ));
-                })()}
-              </div>
-              <p class="text-[10px] text-slate-500">
-                Mendukung link <code class="text-slate-700 dark:text-slate-300">youtube.com/shorts/...</code>, <code class="text-slate-700 dark:text-slate-300">youtu.be/...</code>, atau <code class="text-slate-700 dark:text-slate-300">youtube.com/watch?v=...</code>.
-              </p>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-slate-600 dark:text-slate-400 mb-1">Kata Kunci Webhook Lynk</label>
-                <input type="text" name="lynk_match_key" value={p.lynk_match_key || ''} class={inputCls} />
-              </div>
+                    <div>
+                      <label class="block text-slate-600 dark:text-slate-400 mb-1">Harga Coret (Rp)</label>
+                      <input type="number" name="original_price_idr" value={p.original_price_idr || ''} class={inputCls} />
+                    </div>
+                    <div>
+                      <label class="block text-slate-600 dark:text-slate-400 mb-1">Kata Kunci Webhook Lynk</label>
+                      <input type="text" name="lynk_match_key" value={p.lynk_match_key || ''} class={inputCls} />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-slate-600 dark:text-slate-400 mb-1">URL Checkout Lynk.id (Dipakai di Seluruh Tombol Beli Studio AI)</label>
+                    <input type="url" name="lynk_url" value={p.lynk_url} class={inputCls} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <input type="hidden" name="price_idr" value={p.price_idr} />
+                  <input type="hidden" name="original_price_idr" value={p.original_price_idr || ''} />
+                  <input type="hidden" name="lynk_url" value={p.lynk_url} />
+                  <input type="hidden" name="lynk_match_key" value={p.lynk_match_key || ''} />
+                </>
+              )}
+
               <div>
                 <label class="block text-slate-600 dark:text-slate-400 mb-1">Tagline Singkat</label>
                 <input type="text" name="tagline" value={p.tagline} class={inputCls} />
               </div>
-            </div>
-            <button type="submit" class="btn-ink text-xs px-4 py-2.5 w-full">Simpan Perubahan Paket</button>
-          </form>
-        ))}
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="block text-slate-600 dark:text-slate-400">URL Contoh Video YouTube Shorts (Opsional, maks. 10)</label>
+                  <button
+                    type="button"
+                    class="add-yt-btn px-2.5 py-1 rounded-md bg-blue-50 dark:bg-electric/20 border border-blue-200 dark:border-electric/40 text-electric dark:text-sky-300 hover:bg-blue-100 text-[10px] font-bold transition-colors cursor-pointer"
+                  >
+                    + Tambah Video
+                  </button>
+                </div>
+                <div class="yt-urls-list space-y-2">
+                  {(() => {
+                    const urls = parseYouTubeUrls(p.youtube_shorts_url);
+                    const rows = urls.length > 0 ? urls : [''];
+                    return rows.map((ytUrl, idx) => (
+                      <div class="yt-url-row flex items-center gap-2">
+                        <span class="yt-row-num text-[10px] font-mono text-slate-500 w-6 shrink-0 text-center">#{idx + 1}</span>
+                        <input
+                          type="url"
+                          name="youtube_shorts_urls[]"
+                          value={ytUrl}
+                          placeholder="https://www.youtube.com/shorts/..."
+                          class="yt-url-input flex-1 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white outline-none focus:border-electric"
+                        />
+                        <button
+                          type="button"
+                          class="remove-yt-btn px-2.5 py-2 rounded-lg bg-rose-50 dark:bg-red-500/15 border border-rose-200 dark:border-red-500/30 text-rose-700 dark:text-red-300 hover:bg-rose-100 text-[10px] font-bold shrink-0 cursor-pointer"
+                          title="Hapus baris URL video"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    ));
+                  })()}
+                </div>
+                <p class="text-[10px] text-slate-500">
+                  Mendukung link <code class="text-slate-700 dark:text-slate-300">youtube.com/shorts/...</code>, <code class="text-slate-700 dark:text-slate-300">youtu.be/...</code>, atau <code class="text-slate-700 dark:text-slate-300">youtube.com/watch?v=...</code>.
+                </p>
+              </div>
+              <button type="submit" class="btn-ink text-xs px-4 py-2.5 w-full">
+                {isMainLifetime ? 'Simpan Harga, Lynk.id & Video Utama' : 'Simpan Tagline & Video Contoh Style'}
+              </button>
+            </form>
+          );
+        })}
       </div>
     </section>
 
