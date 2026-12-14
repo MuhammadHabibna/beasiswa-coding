@@ -8,8 +8,33 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 const SUPABASE_URL = process.env.PUBLIC_SUPABASE_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'zenmatho62@gmail.com').toLowerCase();
-const SKILLS_SOURCE_DIR = process.env.SKILLS_SOURCE_DIR || 'D:\\Dokumen\\Konten claude\\.agents\\skills';
-const VERSION_TAG = process.env.SKILL_VERSION || 'v1.0';
+const SKILLS_SOURCE_DIR =
+  process.env.SKILLS_SOURCE_DIR || 'D:\\Dokumen\\Konten claude\\_Publik';
+const VERSION_TAG = process.env.SKILL_VERSION || 'v2.1';
+
+function findSkillFile(rootDir, folderName, relFile) {
+  // Check direct path first (<root>/folder/relFile or <root>/skills/folder/relFile)
+  const directCandidates = [
+    path.join(rootDir, folderName, relFile),
+    path.join(rootDir, 'skills', folderName, relFile),
+  ];
+  for (const c of directCandidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  // Check nested package folders (<root>/paket-*/skills/folder/relFile or any subdir)
+  if (!fs.existsSync(rootDir)) return null;
+  for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const nested = [
+      path.join(rootDir, entry.name, 'skills', folderName, relFile),
+      path.join(rootDir, entry.name, folderName, relFile),
+    ];
+    for (const c of nested) {
+      if (fs.existsSync(c)) return c;
+    }
+  }
+  return null;
+}
 
 if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
   console.error('Missing PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env');
@@ -20,98 +45,63 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-// Strip Unicode emojis to keep all content strictly clean
-const EMOJI_REGEX =
-  /[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+// Strip Unicode emojis cleanly without breaking valid YAML/Markdown
+const EMOJI_REGEX = /\p{Extended_Pictographic}|\uFE0F|\u200D/gu;
 
-const REDACT_HANDLES = [
-  /@howcomeidyt/gi,
-  /@lorongsebelas/gi,
-  /@AnimarasaStudio/gi,
-  /@KisahLogis/gi,
-  /@fiqhrodedhen/gi,
-  /@just_animation14/gi,
-  /@doctorhaw/gi,
-  /@13malamkelam/gi,
-  /@segmentzerostories/gi,
-  /@muslim\.levelingidn/gi,
-  /@TiknoClip/gi,
-  /@jiwayangteduh/gi,
-  /@kononkatanyaya/gi,
-  /@KokoLogi-2d/gi,
-  /@SeandainyaKamuPenemu/gi,
-  /@SiUbud7/gi,
-  /Kisah Teduh/gi,
-  /InfoEkspress/gi,
-  /Ceritology/gi,
-  /EH LAH\?/gi,
-];
-
-function stripFrontmatter(md) {
-  if (md.startsWith('---')) {
-    const end = md.indexOf('\n---', 3);
-    if (end !== -1) {
-      return md.slice(end + 4).trim();
-    }
-  }
-  return md.trim();
+function normalizeDashes(text) {
+  let out = text;
+  out = out.replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, '$1-$2');
+  out = out.replace(/\|\s*[\u2013\u2014]\s*\|/g, '| - |');
+  out = out.replace(/\s+[\u2013\u2014]\s+/g, ', ');
+  out = out.replace(/[\u2013\u2014]/g, ' - ');
+  return out;
 }
 
-const OWN_HANDLES = new Set([
-  '@nalar.lab_',
-  '@nalar.rasa_',
-  '@ruang.tadabbur_',
-  '@nalar.berita_',
-  '@cobabikin.id',
-  '@gangsenja.id',
-  '@anthropic-ai',
-  '@openai',
-  '@google',
-]);
-
 function sanitizeSkillMarkdown(raw, meta) {
-  let text = stripFrontmatter(raw);
-  text = text.replace(/\r\n/g, '\n');
+  let text = String(raw || '').replace(/\r\n/g, '\n').trim();
 
-  // Remove emojis
-  text = text.replace(EMOJI_REGEX, '');
-
-  // Redact benchmark creator handles / internal study paths
-  for (const re of REDACT_HANDLES) {
-    text = text.replace(re, 'studi benchmark visual');
+  // Separate valid Agent Skills YAML frontmatter so line-1 frontmatter stays 100% intact
+  let frontmatter = '';
+  let body = text;
+  if (text.startsWith('---\n')) {
+    const endIdx = text.indexOf('\n---', 4);
+    if (endIdx !== -1) {
+      frontmatter = text.slice(0, endIdx + 4);
+      body = text.slice(endIdx + 4).trim();
+    }
   }
-  // Redact any remaining external @handles except own studio handles & npm package scopes
-  text = text.replace(/(?<![\w.])@[a-zA-Z0-9._-]{3,}/g, (match) => {
-    return OWN_HANDLES.has(match.toLowerCase()) ? match : 'referensi benchmark';
-  });
 
-  // Replace local machine paths and internal repo references
-  text = text.replace(/D:\\Dokumen\\Konten claude/gi, './studio-workspace');
-  text = text.replace(/C:\\Users\\[^\s`'")]+/gi, './workspace');
-  text = text.replace(/_backend\/research\/[^\s`'")\]]+/gi, 'referensi riset internal studio');
-  text = text.replace(/_backend\/plan\/[^\s`'")\]]+/gi, 'dokumen evaluasi studio');
+  // Clean frontmatter gently (only emojis/dashes, never alter YAML keys or quotes)
+  if (frontmatter) {
+    frontmatter = normalizeDashes(frontmatter.replace(EMOJI_REGEX, ''));
+  }
 
-  // Redact any accidental secret pattern
-  text = text.replace(/\b(sk_[a-zA-Z0-9_-]{16,}|sb_secret_[a-zA-Z0-9_-]{12,}|ghp_[a-zA-Z0-9]{20,})\b/g, '[REDACTED_KEY]');
+  // Clean body: strip emojis, normalize em-dash/en-dash, fix minor redaction leftovers
+  body = body.replace(EMOJI_REGEX, '');
+  body = normalizeDashes(body);
+  body = body.replace(/ \(\)(?=\s|$)/g, '');
+  body = body.replace(/Riset kamera: R4 `@segmentzerostories` di\./g, 'Riset kamera: referensi R4 `@segmentzerostories`.');
+  body = body.replace(/via browser di dan dibangun/g, 'via browser dan dibangun');
+  body = body.replace(/ \(gunakan!\)/g, '');
+  body = body.replace(/`\(\s*\)`/g, '');
 
-  // Normalize em-dash and en-dash cleanly (zero U+2013 / U+2014 anywhere)
-  text = text.replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, '$1-$2');
-  text = text.replace(/\|\s*[\u2013\u2014]\s*\|/g, '| - |');
-  text = text.replace(/\s+[\u2013\u2014]\s+/g, ', ');
-  text = text.replace(/[\u2013\u2014]/g, ' - ');
+  // Safety net: strip any accidental local machine paths or secrets
+  body = body.replace(/D:\\Dokumen\\Konten claude/gi, './studio-workspace');
+  body = body.replace(/C:\\Users\\[^\s`'")]+/gi, './workspace');
+  body = body.replace(/_backend\/research\/[^\s`'")\]]+/gi, 'referensi riset studio');
+  body = body.replace(/_backend\/plan\/[^\s`'")\]]+/gi, 'dokumen evaluasi studio');
+  body = body.replace(
+    /\b(sk_[a-zA-Z0-9_-]{16,}|sb_secret_[a-zA-Z0-9_-]{12,}|ghp_[a-zA-Z0-9]{20,})\b/g,
+    '[REDACTED_KEY]'
+  );
 
-  // Clean double spaces introduced by emoji stripping
-  text = text.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  // Clean redundant whitespace while preserving fenced code indentation
+  body = body.replace(/\n{3,}/g, '\n\n').trim();
 
-  const header = [
-    `> **Paket:** ${meta.packLabel} | **Versi:** ${VERSION_TAG} | **Format:** SKILL.md Siap Pasang  `,
-    `> **Cara pakai cepat:** Simpan file ini sebagai \`.agents/skills/${meta.slug}/SKILL.md\` (Antigravity / Codex) atau \`.claude/skills/${meta.slug}/SKILL.md\` (Claude Code), lalu panggil nama skill ini di prompt Anda.`,
-    '',
-    '---',
-    '',
-  ].join('\n');
-
-  return header + text;
+  if (frontmatter) {
+    return `${frontmatter}\n\n${body}`;
+  }
+  return body;
 }
 
 const STUDIO_PACKS = [
@@ -305,92 +295,96 @@ const CORE_SETUP_GUIDES = [
     slug: '01-roadmap-end-to-end-video-ai',
     pack_slug: 'core-setup',
     title: '01. Roadmap End-to-End: Dari Nol Sampai Video Animasi AI Siap Upload',
-    summary: 'Peta kerja lengkap bagaimana 1 file SKILL.md mengarahkan AI menulis naskah, membangun adegan 3D/2.5D berbasis kode, menyinkronkan audio, hingga render MP4.',
+    summary: 'Peta kerja ringkas bagaimana 16 file SKILL.md mengarahkan AI menulis naskah, membangun adegan 3D/2D berbasis kode, menyinkronkan audio, hingga render MP4.',
     doc_type: 'setup_guide',
     version: VERSION_TAG,
-    changelog_note: 'Panduan pemula perdana siap pakai',
+    changelog_note: 'Panduan pemula terverifikasi paket _Publik',
     is_free_preview: true,
     sort_order: 1,
-    markdown_content: `# Roadmap End-to-End: Membuat Video Animasi AI Berbasis Kode & Skills
+    markdown_content: `# Roadmap End-to-End: Produksi Video Animasi AI 9:16 dengan Agent Skills
 
-Panduan ini dirancang untuk pemula total agar paham alur produksi video animasi 3D dan 2.5D seperti ekosistem studio **beacode** tanpa harus membuka Blender atau After Effects secara manual.
+Panduan ini menjelaskan alur produksi video animasi pendek vertikal (9:16) berbasis 3D (Three.js) dan 2D/2.5D (HTML5 Canvas) menggunakan AI Coding Agent serta **16 file SKILL.md** siap pasang, tanpa perlu menguasai Blender atau After Effects secara manual.
 
-## Mengapa Menggunakan SKILL.md + AI Coding Agent?
+## Mengapa Menggunakan SKILL.md?
 
-Saat Anda meminta AI biasa membuat animasi, hasilnya sering kaku, prop melayang, kamera diam, atau alurnya membosankan. Dengan **SKILL.md**, Anda menanamkan standar sutradara (pacing shot 1,2-2,8 detik, sudut kamera film, aturan bayangan, hukum visualisasi objek, dan checklist QA) langsung ke otak agen AI.
+Jika Anda meminta AI biasa membuat animasi, hasilnya sering kaku, prop melayang, kamera statis, atau karakter berubah antar adegan. Dengan **SKILL.md** berformat standar **Agent Skills** (memiliki YAML frontmatter \`name\` dan \`description\` di baris pertama), AI langsung membaca aturan sutradara sebelum menulis satu baris kode pun:
 
-## Alur Produksi 6 Langkah (End-to-End)
+- **6 Skill \`global-\`**: fondasi teknis yang berlaku lintas proyek (bayangan & cahaya Three.js, gerak kamera film, gerak karakter, fisika objek, QA render, dan finishing akhir).
+- **3 Skill \`lintas-\`**: penguat retensi untuk beberapa seri (tempo padat multi-scene + SFX per objek, format micro-shorts absurd 7-25 detik, dan 3 mode visual alternatif).
+- **7 Skill Khusus Seri (+ 1 Technical Guardrails)**: identitas visual dan pola cerita untuk 6 seri (Nalar Lab memiliki 2 skill + 1 referensi teknis; 5 seri lainnya masing-masing 1 skill).
 
-1. **Siapkan Workspace & Pasang SKILL.md**
-   Letakkan file \`SKILL.md\` dari paket yang Anda miliki ke folder \`.agents/skills/<nama-skill>/SKILL.md\` (untuk Antigravity / Codex) atau \`.claude/skills/<nama-skill>/SKILL.md\` (untuk Claude Code).
-2. **Rancang Ide & Naskah Berbasis Formula Hook**
-   Minta agen membaca skill terkait untuk menyusun konsep, Cold-Open Hook 3-4 detik pertama, dan naskah penuh 165-180 WPM (sekitar 65-90 detik).
-3. **Generate Voice-Over & Timestamp Kata (Offline 0 Kredit)**
-   Buat audio VO (menggunakan ElevenLabs, Edge-TTS gratis, atau rekaman suara sendiri), lalu jalankan \`faster-whisper\` lokal di Python agar setiap pergantian adegan terkunci presisi pada jeda kata.
-4. **Bangun Adegan HTML5 Canvas / Three.js WebGL**
-   Agen AI menulis file adegan berbasis HTML/JS lengkap dengan animasi karakter, kamera dinamis, efek DOF/bayangan, dan cue SFX per aksi objek.
-5. **Inspeksi Visual (Contact Sheet QA 16-Frame)**
-   Sebelum merender video penuh, jalankan skrip tangkapan layar 16 frame untuk mengecek apakah ada karakter terpotong, teks bertumpuk, atau latar terlalu kosong.
-6. **Render MP4 30fps & Mixing Audio Otomatis**
-   Gunakan headless Chrome/Edge + FFmpeg untuk merender frame-by-frame menjadi video MP4 tajam 1080x1920 (9:16), lalu gabungkan VO + SFX + BGM menjadi dua versi: versi musik lengkap (TikTok/IG) dan versi tanpa musik (aman klaim YouTube).
+## Alur Produksi 7 Langkah
 
-## Cara Mengupdate Skill Saat Ada Versi Baru
+1. **Kunci Gaya Visual (\`gaya.md\`)**: pilih 1 dari 6 style akun di portal \`/akses\` (atau bongkar pola video referensi).
+2. **Desain Karakter & Warna HEX**: buat turnaround sheet bersih (4 pose + 4 ekspresi) satu kali saja di ChatGPT atau Gemini.
+3. **Bangun Karakter Terpusat (\`karakter.md\`)**: ubah sheet menjadi 1 file karakter 3D/2D yang dipanggil ulang di semua adegan agar konsisten.
+4. **Tulis Naskah 40-60 Detik & Cek Fakta**: susun hook 3-5 detik pertama tanpa salam pembuka, lalu kunci seluruh angka dan fakta sebelum membuat suara.
+5. **Buat Suara Narasi (VO) & Timing Kata**: gunakan ElevenLabs (untuk monetisasi komersial), \`edge-tts\` gratis, atau suara sendiri, lalu ekstrak timing per kata via \`faster-whisper\`.
+6. **Storyboard 1 Frame per Shot (QA)**: inspeksi contact sheet untuk memastikan nol objek terpotong, nol karakter melayang, dan subtitle aman dari tombol bawah TikTok/Reels/Shorts.
+7. **Render 2 Versi MP4 (30fps)**: ekspor versi lengkap (dengan BGM pelan) dan versi \`_tanpa_musik\` (VO + SFX saja) agar fleksibel dan aman hak cipta.
 
-Karena akses Anda bersifat **Lifetime**, setiap kali kami memperbarui standar visual atau menambahkan teknik animasi baru, file di portal \`/akses\` ini otomatis menampilkan versi terbaru beserta riwayat perubahannya. Anda cukup klik tombol **Copy SKILL.md** atau **Download .md** lalu timpa file lama di workspace Anda.`,
+## Catatan Penting Penggunaan Skill
+
+- **Standar Berpendirian**: angka di dalam skill (jumlah SFX per menit, batas blur, durasi ideal) adalah standar seri ini, bukan aturan kaku. Anda bebas menyesuaikannya.
+- **Ganti Placeholder Outro**: pada \`global-finishing-bayangan-dof-cta\`, ganti penanda \`[URL-situsmu]\` dan \`[nama situsmu]\` dengan alamat brand Anda sendiri.
+- **Contoh Nama Fungsi**: nama fungsi proyek asli (seperti \`createCobaBikinHero3D\` atau \`editorial_toon_3d.js\`) adalah rujukan gaya, bukan dependensi wajib. Kode contoh di \`global-3d-*\` berdiri sendiri.
+- **Update Lifetime**: setiap kali ada pembaruan skill, versi terbaru langsung muncul di portal \`/akses\` tanpa biaya tambahan.`,
   },
   {
     slug: '02-instalasi-terminal-claude-codex-antigravity',
     pack_slug: 'core-setup',
-    title: '02. Instalasi Lengkap Pemula: Terminal, Node.js, Python, Claude Code, Codex CLI & Antigravity',
-    summary: 'Langkah demi langkah dari laptop kosong: instalasi runtime dasar, CLI AI agent di terminal Windows/Mac, struktur folder skill, dan perintah pertama.',
+    title: '02. Instalasi Lengkap Pemula: Runtime, Folder Skill & Cara Pasang di Semua Platform AI',
+    summary: 'Panduan langkah demi langkah memasang Node.js, Python, dan 16 SKILL.md di Claude Code, Antigravity, Codex CLI, Gemini CLI, hingga claude.ai dan ChatGPT web.',
     doc_type: 'setup_guide',
     version: VERSION_TAG,
-    changelog_note: 'Panduan instalasi multi-agent 2026',
+    changelog_note: 'Diperbarui dengan struktur folder _Publik dan panduan unggah web',
     is_free_preview: false,
     sort_order: 2,
-    markdown_content: `# Panduan Instalasi Lengkap untuk Pemula (Windows & macOS)
+    markdown_content: `# Panduan Instalasi Lengkap (Terminal CLI, IDE & Web)
 
-Ikuti langkah berurutan ini di laptop Anda. Tidak perlu pengalaman coding sebelumnya.
+Ikuti panduan ini secara berurutan di laptop Windows atau macOS. Tidak diperlukan pengalaman coding sebelumnya.
 
-## Bagian A: Instalasi Runtime Dasar
+## Bagian A: Instalasi Runtime Dasar (Untuk Render Lokal)
 
-### 1. Install Node.js (v20 LTS atau v24)
-- Unduh installer resmi dari \`https://nodejs.org\` (pilih versi **LTS**).
-- Jalankan installer, klik Next sampai selesai.
-- Buka **PowerShell** (Windows) atau **Terminal** (Mac), cek dengan:
+### 1. Install Node.js (Versi LTS)
+- Unduh installer resmi dari \`https://nodejs.org\` lalu pilih **LTS**.
+- Jalankan installer sampai selesai, lalu cek di PowerShell (Windows) atau Terminal (macOS):
 \`\`\`bash
 node -v
 npm -v
 \`\`\`
 
-### 2. Install Python 3.11+ (Untuk Sinkronisasi Audio & FFmpeg)
+### 2. Install Python 3.11+ (Untuk Timing Audio & FFmpeg)
 - Unduh dari \`https://python.org/downloads\`.
-- **Penting di Windows:** Centang kotak **"Add python.exe to PATH"** saat instalasi.
-- Buat virtual environment di folder proyek Anda:
+- **Wajib di Windows**: centang **"Add python.exe to PATH"** sebelum klik Install.
+- Buat folder proyek dan virtual environment:
 \`\`\`bash
 mkdir studio-animasi
 cd studio-animasi
 python -m venv .venv
 # Aktifkan di Windows PowerShell:
 .\\.venv\\Scripts\\Activate.ps1
-# Atau di macOS/Linux:
+# Atau di macOS / Linux:
 source .venv/bin/activate
 
-pip install faster-whisper imageio-ffmpeg pillow requests
+pip install faster-whisper edge-tts imageio-ffmpeg pillow requests
 \`\`\`
 
 ---
 
-## Bagian B: Pilih & Install AI Coding Agent di Terminal
+## Bagian B: Cara Memasang 16 File SKILL.md
 
-Anda bebas memilih salah satu (atau menggabungkan ketiganya sesuai kuota):
+Setiap file \`SKILL.md\` di BEACODE sudah berformat **Agent Skills** (memiliki YAML frontmatter \`name\` dan \`description\` kurang dari 200 karakter, satu baris, tanpa tanda \`<\` atau \`>\`) sehingga kompatibel di seluruh platform berikut:
 
-### Opsi 1: Antigravity IDE (Paling Ramah Pemula)
-1. Unduh dan install aplikasi **Google Antigravity** (IDE / CLI \`agy\`).
-2. Buka folder \`studio-animasi\` sebagai workspace.
-3. Simpan semua file \`SKILL.md\` ke dalam folder:
-   \`studio-animasi/.agents/skills/<nama-skill>/SKILL.md\`
-4. Antigravity otomatis membaca seluruh skill tersebut setiap kali Anda memberi perintah di chat.
+### Opsi 1: Antigravity IDE / OpenAI Codex CLI
+- Simpan tiap skill di dalam folder proyek:
+  \`studio-animasi/.agents/skills/<nama-skill>/SKILL.md\`
+- Instalasi Codex CLI (opsional via terminal):
+\`\`\`bash
+npm install -g @openai/codex
+cd studio-animasi
+codex
+\`\`\`
 
 ### Opsi 2: Claude Code (Terminal CLI)
 \`\`\`bash
@@ -398,134 +392,147 @@ npm install -g @anthropic-ai/claude-code
 cd studio-animasi
 claude
 \`\`\`
-- Login menggunakan akun Anthropic Pro/Max atau API key saat diminta pertama kali.
-- Simpan file skill Anda di:
+- Simpan tiap skill di:
   \`studio-animasi/.claude/skills/<nama-skill>/SKILL.md\`
-- Buat file \`CLAUDE.md\` di root proyek yang merujuk ke folder skill agar Claude Code selalu taat aturan produksi.
 
-### Opsi 3: OpenAI Codex CLI (Terminal CLI)
-\`\`\`bash
-npm install -g @openai/codex
-cd studio-animasi
-codex
-\`\`\`
-- Login dengan akun ChatGPT Plus/Pro atau OpenAI API key.
-- Simpan file skill di \`.agents/skills/<nama-skill>/SKILL.md\` dan buat \`AGENTS.md\` di root folder proyek sebagai peta aturan global.
-
-### Opsi 4: Gemini CLI (Terminal Gratis Kuota Harian)
+### Opsi 3: Gemini CLI (Terminal dengan Kuota Gratis Harian)
 \`\`\`bash
 npm install -g @google/gemini-cli
 cd studio-animasi
 gemini
 \`\`\`
-- Login dengan akun Google Anda. Sangat cocok untuk brainstorming naskah, riset fakta, dan membuat kerangka awal secara hemat.
+- Simpan tiap skill di:
+  \`studio-animasi/.gemini/skills/<nama-skill>/SKILL.md\`
+
+### Opsi 4: claude.ai (Web) atau ChatGPT (Web)
+1. Buat 1 folder sesuai nama skill, misalnya \`nalarlab-cerita-nalar-sehari-hari/\`.
+2. Simpan file hasil unduhan ke dalam folder tersebut dan ubah namanya menjadi \`SKILL.md\`.
+3. Kompres (zip) folder tersebut dengan posisi **folder skill berada di tingkat paling atas zip**.
+4. Unggah file zip tersebut melalui menu **Skills** di claude.ai atau ChatGPT.
 
 ---
 
-## Bagian C: Struktur Folder Proyek yang Rapi
+## Bagian C: Struktur Folder Skill yang Tepat
+
+Catatan penting: dokumen referensi \`nalarlab-technical-guardrails\` disimpan di dalam subfolder \`references/\` milik \`nalarlab-drama-3d-standar-minimal\`, bukan di folder terpisah.
 
 \`\`\`text
 studio-animasi/
-├── AGENTS.md                  # Aturan utama workspace
-├── .agents/
-│   └── skills/
-│       ├── nalar-multiscene-sfx-hook-cinema/SKILL.md
-│       ├── cinema-finishing-dof-shadow-cta/SKILL.md
-│       └── <nama-paket-akun>/SKILL.md
-├── scenes/                    # File HTML animasi yang dihasilkan AI
-├── audio/                     # VO, hasil faster-whisper JSON, SFX
-└── output/                    # Video MP4 final 9:16
+├── .agents/skills/                         # atau .claude/skills/ atau .gemini/skills/
+│   ├── global-finishing-bayangan-dof-cta/SKILL.md
+│   ├── global-3d-bayangan-cahaya/SKILL.md
+│   ├── global-3d-gerak-kamera/SKILL.md
+│   ├── global-3d-gerak-karakter/SKILL.md
+│   ├── global-3d-fisika-objek/SKILL.md
+│   ├── global-3d-qa-render/SKILL.md
+│   ├── lintas-multiscene-sfx-hook/SKILL.md
+│   ├── lintas-absurd-micro-shorts/SKILL.md
+│   ├── lintas-mode-taktil-kaca-chibi/SKILL.md
+│   ├── nalarlab-drama-3d-standar-minimal/
+│   │   ├── SKILL.md
+│   │   └── references/technical-guardrails.md
+│   ├── nalarlab-cerita-nalar-sehari-hari/SKILL.md
+│   ├── nalarrasa-produksi-stickman-2d/SKILL.md
+│   ├── ruangtadabbur-produksi-kisah/SKILL.md
+│   ├── nalarberita-editorial-3d/SKILL.md
+│   ├── cobabikin-absurd-what-if-3d/SKILL.md
+│   └── gangsenja-cerita-mistis/SKILL.md
+├── referensi/                              # Video referensi gaya
+├── assets/                                 # Turnaround sheet & daftar HEX
+├── karakter/                               # File karakter 3D/2D terpusat
+├── naskah/                                 # Naskah final terverifikasi
+├── audio/                                  # File vo.mp3 & hasil timing
+└── hasil/                                  # Contact sheet QA & MP4 final
 \`\`\`
 
-## Contoh Prompt Pertama di Terminal / Antigravity
+## Contoh Prompt Pertama Setelah Skill Terpasang
 
-Setelah skill terpasang, cukup kirim prompt seperti ini:
 \`\`\`text
-Baca skill di .agents/skills/nalar-multiscene-sfx-hook-cinema/SKILL.md dan
-.agents/skills/<nama-skill-paket>/SKILL.md.
-Buatkan 1 episode animasi 9:16 berdurasi 65 detik tentang [TOPIK ANDA].
-Tahap 1: Tulis naskah ber-hook kuat dan beat sheet scene-by-scene dulu sebelum menulis kode HTML.
+Baca skill global-finishing-bayangan-dof-cta, global-3d-bayangan-cahaya, lintas-multiscene-sfx-hook,
+dan nalarlab-cerita-nalar-sehari-hari di folder skill proyek ini.
+Buatkan 1 konsep dan naskah video animasi 9:16 durasi 60 detik tentang [TOPIK ANDA].
+Tahap 1: Tampilkan 5 pilihan hook, draf naskah, dan rencana shot dulu sebelum menulis kode.
 \`\`\``,
   },
   {
     slug: '03-rekomendasi-model-ai-dan-hemat-biaya',
     pack_slug: 'core-setup',
     title: '03. Rekomendasi Model AI per Tahap & Strategi Hemat Biaya Produksi',
-    summary: 'Model mana yang paling bagus untuk naskah, coding Three.js, perbaikan bug visual, serta trik menekan biaya VO dan rendering hingga nyaris gratis.',
+    summary: 'Panduan memilih model AI paling tepat untuk naskah, coding Three.js/Canvas, review visual QA, serta strategi menekan biaya VO dan render.',
     doc_type: 'setup_guide',
     version: VERSION_TAG,
-    changelog_note: 'Komparasi model terbaru 2026',
+    changelog_note: 'Komparasi model terbaru dan panduan hemat biaya',
     is_free_preview: false,
     sort_order: 3,
     markdown_content: `# Rekomendasi Model AI & Strategi Hemat Biaya Produksi
 
-Memilih model yang tepat di setiap langkah membuat kualitas visual jauh lebih tinggi sekaligus menghemat kuota langganan Anda.
+Memilih model yang tepat pada tiap tahap meningkatkan kualitas animasi sekaligus menghemat kuota langganan Anda.
 
 ## 1. Pemetaan Model Terbaik per Tahap
 
 | Tahap Produksi | Rekomendasi Utama | Alternatif Hemat | Alasan |
 |---|---|---|---|
-| **Riset Topik & Penulisan Naskah** | Claude Sonnet / Gemini Pro | Gemini Flash / ChatGPT Plus | Bahasa Indonesia natural, ritme hook tajam, tidak kaku. |
-| **Coding Adegan 3D (Three.js) & 2.5D Canvas** | Claude Sonnet / Opus atau Gemini Pro | Codex (GPT-5 / o3-mini) | Konsisten menangani koordinat 3D, geometri prop, dan easing animasi tanpa banyak bug spasial. |
-| **Review Visual Contact Sheet (QA)** | Model Multimodal Vision (Gemini Pro / Claude Sonnet) | Gemini Flash | Bisa membaca gambar 16-frame contact sheet untuk mendeteksi clipping, posisi teks, atau ruang kosong. |
-| **Refactor & Perbaikan Bug Kecil** | Gemini Flash / Claude Haiku / Codex mini | Model ringan apa saja | Cepat dan irit kuota untuk edit warna, timing, atau typo subtitle. |
+| **Riset Topik & Penulisan Naskah** | Claude Sonnet / Gemini Pro | Gemini Flash / ChatGPT Plus | Bahasa Indonesia natural, ritme hook tajam, tidak terasa kaku. |
+| **Coding Adegan 3D (Three.js) & 2D Canvas** | Claude Sonnet / Opus atau Gemini Pro | Codex (GPT-5 / o3-mini) | Stabil menangani koordinat 3D, geometri prop, dan animasi kamera tanpa banyak bug spasial. |
+| **Review Visual Contact Sheet (QA)** | Model Vision (Gemini Pro / Claude Sonnet) | Gemini Flash | Mampu membaca grid contact sheet untuk mendeteksi objek terpotong, melayang, atau teks bertumpuk. |
+| **Revisi Ringan & Perbaikan Bug Kecil** | Gemini Flash / Claude Haiku / Codex mini | Model cepat apa saja | Irit kuota untuk ubah warna, posisi teks, atau tempo shot. |
 
-## 2. Strategi Audio VO (Dari Gratis sampai Studio Grade)
+## 2. Strategi Audio Narasi (VO)
 
-1. **Opsi 0 Rupiah (Pemula / Tes Validasi):**
-   - **Rekam suara sendiri** pakai HP di ruangan tenang, lalu bersihkan noise dengan Adobe Podcast Enhance (gratis) atau Audacity.
-   - **Edge-TTS (Python \`edge-tts\`):** Suara neural Bahasa Indonesia (\`id-ID-ArdiNeural\` / \`id-ID-GadisNeural\`) 100% gratis tanpa API key.
-2. **Opsi Kualitas Tinggi (Skala Produksi):**
-   - **ElevenLabs (model v3 / Multilingual v2):** Mendukung tag emosi ekspresif untuk drama dan storytelling.
-   - **Trik Hemat Kredit:** Bangun dan QA seluruh visual adegan dulu dalam mode *VO-Ready* (estimasi durasi), baru generate VO final setelah naskah 100% terkunci. Gunakan potongan VO klimaks untuk Cold-Open Hook (0 kredit tambahan).
+1. **Opsi Rp 0 (Latihan & Validasi):**
+   - **Rekam suara sendiri** di ruangan tenang, lalu bersihkan noise memakai Adobe Podcast Enhance (gratis) atau Audacity.
+   - **\`edge-tts\` (Python)**: suara neural Bahasa Indonesia (\`id-ID-ArdiNeural\` atau \`id-ID-GadisNeural\`) gratis tanpa API key.
+2. **Opsi Komersial / Monetisasi:**
+   - **ElevenLabs (minimal paket Starter)**: suara ekspresif dan memiliki lisensi komersial.
+   - **Hemat Kredit**: kunci naskah dan cek seluruh fakta terlebih dahulu sebelum generate audio. Simpan API key ElevenLabs hanya di file \`.env\`, jangan pernah ditempel di kolom chat AI.
 
-## 3. Wajib Sinkronisasi Timestamp Offline (\`faster-whisper\`)
+## 3. Sinkronisasi Timestamp Offline (\`faster-whisper\`)
 
-Jangan menebak detik pergantian adegan secara manual. Jalankan \`faster-whisper\` lokal (model \`small\` atau \`medium\`) di laptop Anda:
+Jangan menebak detik pergantian adegan secara manual. Jalankan \`faster-whisper\` lokal di laptop:
 - Biaya: **Rp 0 (100% offline)**.
-- Hasil: Timestamp presisi per kata hingga milidetik sehingga animasi objek muncul tepat saat kata bendanya diucapkan (*Hukum Show-Every-Noun*).
+- Manfaat: menghasilkan timestamp presisi per kata agar kemunculan objek dan pergantian kamera tepat mengikuti narasi.
 
-## 4. Biaya Rendering = Rp 0 (Tanpa Cloud GPU)
+## 4. Biaya Render = Rp 0 (Lokal di Laptop)
 
-Karena animasi dibangun dengan **HTML5 Canvas 2D** dan **Three.js WebGL**, laptop biasa sudah cukup untuk merender frame 1080x1920 via headless browser (Chrome/Edge) lalu menggabungkannya dengan FFmpeg lokal. Tidak perlu menyewa render farm.`,
+Seluruh animasi dibangun dengan **HTML5 Canvas 2D** dan **Three.js WebGL**, sehingga laptop biasa cukup untuk merender 1080x1920 via headless browser (Chrome/Edge) dan FFmpeg lokal tanpa menyewa cloud GPU.`,
   },
   {
     slug: '04-pipeline-render-audio-qa-dan-upload',
     pack_slug: 'core-setup',
-    title: '04. Pipeline Teknis: Headless Render 30fps, Contact Sheet QA & Export Dual Audio',
-    summary: 'Standar teknis mengubah file HTML animasi menjadi MP4 siap upload ke YouTube Shorts, TikTok, dan Reels dengan kualitas tajam dan aman hak cipta.',
+    title: '04. Pipeline Teknis: Render Deterministik 30fps, Contact Sheet QA & Dual Audio',
+    summary: 'Standar teknis mengubah adegan HTML/JS menjadi video MP4 9:16 yang tajam, mulus 30fps, bebas bug visual, dan siap upload ke semua platform.',
     doc_type: 'setup_guide',
     version: VERSION_TAG,
-    changelog_note: 'Standar render dan QA 16-frame',
+    changelog_note: 'Selaras dengan global-3d-qa-render dan global-finishing-bayangan-dof-cta',
     is_free_preview: false,
     sort_order: 4,
     markdown_content: `# Pipeline Render, Contact Sheet QA & Mixing Audio
 
-Setelah agen AI selesai menyusun file adegan HTML animasi Anda, ikuti 4 tahap standar ini agar hasil MP4 tajam, mulus 30fps, dan bebas bug visual.
+Setelah agen AI membangun file adegan animasi, ikuti 4 standar ini (selaras dengan skill \`global-3d-qa-render\` dan \`global-finishing-bayangan-dof-cta\`) agar video final tajam dan bebas bug.
 
-## 1. Standar Kontrak Waktu Deterministik (\`window.renderAt(t)\`)
+## 1. Kontrak Waktu Deterministik (\`window.renderAt(t)\`)
 
-Pastikan setiap file adegan HTML yang ditulis agen AI menyediakan fungsi global:
+Pastikan setiap adegan menyediakan fungsi global berbasis waktu \`t\` (detik) tanpa \`Math.random()\` dan tanpa \`Date.now()\`:
 \`\`\`javascript
 window.renderAt = function(timeInSeconds) {
-  // Update seluruh posisi karakter, kamera, prop, dan partikel
-  // murni berdasarkan parameter timeInSeconds (bukan Date.now()!)
+  // Seluruh posisi karakter, kamera, prop, dan partikel
+  // dihitung murni dari parameter timeInSeconds
 };
 \`\`\`
-Dengan fungsi deterministik ini, browser tidak pernah mengalami *frame drop* saat dirender menjadi 30fps meskipun laptop Anda sedang menjalankan aplikasi lain.
+Pendekatan ini menjamin nol frame drop saat render 30fps meskipun laptop sedang menjalankan aplikasi lain, serta memungkinkan render paralel lebih cepat.
 
-## 2. Contact Sheet QA 16-Frame Sebelum Render Penuh
+## 2. Contact Sheet QA Sebelum Render Penuh
 
-Sebelum merender ribuan frame, perintahkan agen AI mengambil **16 tangkapan layar** merata dari awal sampai akhir durasi lalu menggabungkannya menjadi 1 gambar grid 4x4. Periksa 5 hal wajib:
-1. Tidak ada karakter atau tangan menembus meja/dinding (*zero clipping*).
-2. Tidak ada teks subtitle terpotong batas kanan/kiri atau tertimpa UI TikTok/Shorts di 20% area bawah.
-3. Setiap objek memiliki bayangan (*contact shadow* / *drop shadow*) agar tidak terlihat melayang.
-4. Latar belakang terisi penuh dan bervariasi (tidak tembok polos monoton).
-5. Ekspresi wajah dan aksi prop sesuai narasi detik tersebut.
+Sebelum merender ribuan frame, minta AI menangkap **1 frame per shot** (atau grid 16 frame merata) lalu periksa 5 hal wajib:
+1. Nol karakter atau tangan menembus meja/dinding (anti-clipping).
+2. Nol teks subtitle terpotong sisi layar atau tertutup tombol UI di 20% area bawah.
+3. Semua objek memiliki bayangan (\`contact shadow\` / shadow map) sehingga terlihat menapak.
+4. Latar belakang kaya konteks dan tidak kosong polos.
+5. Ekspresi wajah serta prop relevan dengan kata yang sedang diucapkan narator.
 
 ## 3. Render Frame-by-Frame ke MP4 via FFmpeg
 
-Gunakan skrip Node.js (Playwright atau Puppeteer / CDP) untuk memanggil \`window.renderAt(frame / 30)\`, mengambil buffer PNG/JPEG, lalu menyalurkannya langsung ke \`ffmpeg\`:
+Gunakan skrip Node.js (Playwright/Puppeteer) untuk memanggil \`window.renderAt(frame / 30)\` lalu gabungkan frame dan audio dengan FFmpeg:
 \`\`\`bash
 ffmpeg -y -framerate 30 -i frame_%05d.png \\
   -i audio_final.wav \\
@@ -533,13 +540,13 @@ ffmpeg -y -framerate 30 -i frame_%05d.png \\
   -c:a aac -b:a 192k -shortest output_9x16.mp4
 \`\`\`
 
-## 4. Aturan Wajib Dual-Export Audio (Aman Monetisasi)
+## 4. Wajib Ekspor 2 Versi Audio
 
-Selalu ekspor **2 versi file MP4** untuk setiap episode:
-- **Versi Main (Dengan BGM):** Untuk TikTok dan Instagram Reels, atau memakai BGM original bebas hak cipta.
-- **Versi \`_Tanpa_Musik\` (Hanya VO + SFX):** Khusus cadangan upload YouTube Shorts / jika ingin menambahkan musik trending langsung di aplikasi TikTok/IG tanpa bentrok klaim Content ID.
+Selalu simpan **2 file MP4** di folder \`hasil/\`:
+- **\`video_final.mp4\` (Dengan BGM)**: musik latar lembut (mengecil otomatis saat narasi berbicara) untuk unggahan standar.
+- **\`video_final_tanpa_musik.mp4\` (VO + SFX saja)**: untuk memasang musik trending langsung di TikTok/Reels atau mencegah klaim Content ID di YouTube Shorts.
 
-Jaga loudness final di kisaran **-16 LUFS** (filter FFmpeg \`loudnorm\`) agar suara terdengar lantang dan jernih di speaker ponsel.`,
+Jaga loudness akhir di kisaran **-16 LUFS** (filter FFmpeg \`loudnorm\`) agar vokal terdengar jernih di speaker HP.`,
   },
 ];
 
@@ -1089,13 +1096,14 @@ async function main() {
 
   console.log('2. Preparing core setup guides (4 docs) + 17 sanitized SKILL.md & reference files...');
   const allDocs = [...CORE_SETUP_GUIDES];
+  const missingFiles = [];
 
   for (const item of SKILL_MAP) {
     const relFile = item.customFile || 'SKILL.md';
     const docSlug = item.customSlug || item.folder;
-    const filePath = path.join(SKILLS_SOURCE_DIR, item.folder, relFile);
-    if (!fs.existsSync(filePath)) {
-      console.warn(`  [WARN] Missing skill file: ${filePath}`);
+    const filePath = findSkillFile(SKILLS_SOURCE_DIR, item.folder, relFile);
+    if (!filePath) {
+      missingFiles.push(`${item.folder}/${relFile}`);
       continue;
     }
     const raw = fs.readFileSync(filePath, 'utf8');
@@ -1111,10 +1119,17 @@ async function main() {
       doc_type: item.doc_type,
       version: VERSION_TAG,
       markdown_content: cleanMd,
-      changelog_note: `Sinkronisasi resmi versi ${VERSION_TAG}`,
+      changelog_note: `Sinkronisasi resmi _Publik versi ${VERSION_TAG}`,
       is_free_preview: false,
       sort_order: item.sort_order,
     });
+  }
+
+  // FAIL-CLOSED: never overwrite or delete live Supabase docs if any source file is missing
+  if (missingFiles.length > 0) {
+    throw new Error(
+      `ABORTED sync: ${missingFiles.length} skill file(s) missing under ${SKILLS_SOURCE_DIR}:\n  - ${missingFiles.join('\n  - ')}`
+    );
   }
 
   const { error: docErr } = await supabase
@@ -1132,19 +1147,19 @@ async function main() {
   }
   console.log(`   Synced ${allDocs.length} skill documents.`);
 
-  console.log('3. Recording v2.0 changelog if not yet present...');
-  const { data: existingV2 } = await supabase
+  console.log(`3. Recording ${VERSION_TAG} changelog if not yet present...`);
+  const { data: existingVer } = await supabase
     .from('skill_changelogs')
     .select('id')
     .eq('version', VERSION_TAG)
     .maybeSingle();
-  if (!existingV2) {
+  if (!existingVer) {
     const { error: clErr } = await supabase.from('skill_changelogs').insert([
       {
         version: VERSION_TAG,
         pack_slug: 'all',
-        title: `Rilis ${VERSION_TAG}: 16 SKILL.md Terstruktur (6 Global, 3 Lintas, 7 Khusus Akun) & Panduan Interaktif 7 Langkah`,
-        notes: 'Seluruh paket disatukan menjadi Lifetime All-Access Rp 39.000 dengan alur belajar langkah demi langkah, pemetaan 6 style akun lengkap, dan 16 file SKILL.md terbaru + Technical Guardrails.',
+        title: `Pembaruan ${VERSION_TAG}: Sinkronisasi Paket Publik 16 SKILL.md (Format Agent Skills Lintas Platform)`,
+        notes: 'Seluruh 16 SKILL.md + Technical Guardrails diperbarui dari rilis _Publik dengan YAML frontmatter resmi (<200 karakter) agar langsung kompatibel di Claude Code, Antigravity, Gemini CLI, Codex, claude.ai, dan ChatGPT, serta pembaruan panduan instalasi.',
       },
     ]);
     if (clErr) throw new Error('skill_changelogs insert failed: ' + clErr.message);

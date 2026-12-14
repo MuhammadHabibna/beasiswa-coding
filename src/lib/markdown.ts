@@ -151,10 +151,38 @@ export function sanitizeHtmlStrict(dirtyHtml: string): string {
   return chunks.join('');
 }
 
+export interface SkillFrontmatter {
+  name?: string;
+  description?: string;
+  body: string;
+}
+
+export function extractSkillFrontmatter(markdown: string): SkillFrontmatter {
+  const raw = (markdown || '').replace(/\r\n/g, '\n').trimStart();
+  if (!raw.startsWith('---\n')) {
+    return { body: markdown || '' };
+  }
+  const endIdx = raw.indexOf('\n---', 4);
+  if (endIdx === -1) {
+    return { body: markdown || '' };
+  }
+  const fmBlock = raw.slice(4, endIdx);
+  const body = raw.slice(endIdx + 4).trimStart();
+  const nameMatch = fmBlock.match(/^name:\s*(.+)$/m);
+  const descMatch = fmBlock.match(/^description:\s*"?(.+?)"?\s*$/m);
+  return {
+    name: nameMatch ? nameMatch[1].trim() : undefined,
+    description: descMatch ? descMatch[1].trim() : undefined,
+    body,
+  };
+}
+
 export async function renderSafeMarkdown(markdown: string): Promise<string> {
+  // Strip YAML frontmatter for HTML display (raw copy & download keep full frontmatter intact!)
+  const { body } = extractSkillFrontmatter(markdown || '');
   // Normalize GitHub-style alert tags ([!IMPORTANT], [!NOTE], [!TIP], [!WARNING])
   // and single newlines inside blockquotes into readable bold callout headers before parsing.
-  const normalized = (markdown || '')
+  const normalized = body
     .replace(/^>\s*\[!(IMPORTANT|WARNING|CAUTION|NOTE|TIP)\]\s*$/gim, (_, kind: string) => {
       const labelMap: Record<string, string> = {
         IMPORTANT: 'PENTING',

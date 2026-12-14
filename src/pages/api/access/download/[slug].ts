@@ -48,14 +48,20 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
     user_agent: (request.headers.get('user-agent') || '').slice(0, 300),
   });
 
-  const watermarkFooter = `\n\n---\n<!-- Lisensi Personal Studio AI beacode | Akun: ${locals.user.email} | Versi: ${doc.version} | Dilarang menyebarluaskan ulang tanpa izin -->\n`;
+  const watermarkFooter = `\n\n---\n<!-- Lisensi Personal Studio AI BEACODE | Akun: ${locals.user.email} | Versi: ${doc.version} | Dilarang menyebarluaskan ulang tanpa izin -->\n`;
   const fileBody = `${doc.markdown_content}${watermarkFooter}`;
+  const downloadFilename =
+    slug === 'nalarlab-technical-guardrails'
+      ? 'technical-guardrails.md'
+      : doc.doc_type === 'setup_guide'
+      ? `${slug}.md`
+      : `${slug}-SKILL.md`;
 
   return new Response(fileBody, {
     status: 200,
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${slug}-SKILL.md"`,
+      'Content-Disposition': `attachment; filename="${downloadFilename}"`,
       'Cache-Control': 'private, no-store',
     },
   });

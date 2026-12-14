@@ -605,24 +605,42 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                 </div>
               </div>
 
-              <!-- Lokasi Folder Pasang -->
-              <div class="bc-card p-5 space-y-3">
-                <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">
-                  Di Mana File SKILL.md Disimpan? (Kompatibel Agent Skills Terbuka)
-                </h3>
+              <!-- Lokasi Folder Pasang & Cara Unggah Lintas Platform -->
+              <div class="bc-card p-5 space-y-4">
+                <div class="space-y-1">
+                  <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">
+                    Cara Pasang SKILL.md di Semua Platform AI (Format Agent Skills Resmi)
+                  </h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400">
+                    Seluruh 16 file <code>SKILL.md</code> sudah dilengkapi header YAML (<code>name</code> dan <code>description</code> di bawah 200 karakter, satu baris, tanpa tanda <code>&lt;</code> atau <code>&gt;</code>) agar langsung lolos validasi di semua platform berikut:
+                  </p>
+                </div>
+
                 <div class="grid sm:grid-cols-2 gap-3 text-xs">
                   <div class="bc-card-muted p-3.5 space-y-1">
-                    <div class="font-bold text-slate-900 dark:text-white">Antigravity, Codex CLI, &amp; Gemini CLI</div>
+                    <div class="font-bold text-slate-900 dark:text-white">1. Antigravity IDE / OpenAI Codex</div>
                     <code class="block text-[11px] font-mono text-ember break-all">.agents/skills/&lt;nama-skill&gt;/SKILL.md</code>
                   </div>
                   <div class="bc-card-muted p-3.5 space-y-1">
-                    <div class="font-bold text-slate-900 dark:text-white">Claude Code (Desktop / Terminal)</div>
+                    <div class="font-bold text-slate-900 dark:text-white">2. Claude Code (Terminal / Desktop)</div>
                     <code class="block text-[11px] font-mono text-electric break-all">.claude/skills/&lt;nama-skill&gt;/SKILL.md</code>
                   </div>
+                  <div class="bc-card-muted p-3.5 space-y-1">
+                    <div class="font-bold text-slate-900 dark:text-white">3. Gemini CLI</div>
+                    <code class="block text-[11px] font-mono text-emerald-700 dark:text-emerald-300 break-all">.gemini/skills/&lt;nama-skill&gt;/SKILL.md</code>
+                  </div>
+                  <div class="bc-card-muted p-3.5 space-y-1">
+                    <div class="font-bold text-slate-900 dark:text-white">4. claude.ai / ChatGPT (Web)</div>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                      Simpan sebagai <code>&lt;nama-skill&gt;/SKILL.md</code>, zip foldernya (folder di tingkat atas zip), lalu unggah lewat menu <strong>Skills</strong>.
+                    </p>
+                  </div>
                 </div>
-                <p class="text-xs text-slate-500">
-                  Unduh file <code>.md</code> dari Tahap 04 atau Tahap 07, simpan di folder sesuai nama skill, lalu panggil nama skill tersebut di prompt Anda.
-                </p>
+
+                <div class="bc-tip-box space-y-1.5">
+                  <div><strong>Catatan Khusus Guardrails Nalar Lab:</strong> File <code>technical-guardrails.md</code> ditaruh di dalam subfolder <code>nalarlab-drama-3d-standar-minimal/references/technical-guardrails.md</code> (bukan folder skill tersendiri).</div>
+                  <div><strong>3 Catatan Praktis:</strong> (1) Pada <code>global-finishing-bayangan-dof-cta</code>, ganti <code>[URL-situsmu]</code> dan <code>[nama situsmu]</code> dengan alamat Anda sendiri. (2) Nama fungsi contoh (seperti <code>createCobaBikinHero3D</code>) adalah rujukan gaya, bukan file wajib; kode contoh di <code>global-3d-*</code> berdiri sendiri. (3) Angka standar di skill bebas disesuaikan dengan kebutuhan channel Anda.</div>
+                </div>
               </div>
 
               <div class="flex items-center justify-between pt-2">
@@ -1214,7 +1232,13 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                         </div>
                         <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</h3>
                         <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
-                        <div class="text-[10px] font-mono text-slate-400">folder: .agents/skills/{doc.slug}/</div>
+                        <div class="text-[10px] font-mono text-slate-400 break-all">
+                          {doc.doc_type === 'setup_guide'
+                            ? 'Panduan baca (tidak perlu dipasang ke folder skills)'
+                            : doc.slug === 'nalarlab-technical-guardrails'
+                            ? 'Simpan di: skills/nalarlab-drama-3d-standar-minimal/references/technical-guardrails.md'
+                            : `Simpan di: skills/${doc.slug}/SKILL.md`}
+                        </div>
                       </div>
 
                       <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.07]">
