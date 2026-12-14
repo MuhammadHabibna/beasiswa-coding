@@ -1,8 +1,12 @@
 import type { APIRoute } from 'astro';
 import crypto from 'node:crypto';
 import { createSupabaseAdminClient, getEnv } from '../../../lib/supabase';
+import { timingSafeEqualHex, generateStrongPassword } from '../../../lib/security';
 
-function inferScope(productName: string, packs: Array<{ slug: string; pack_type: string; lynk_match_key: string | null }>): string | null {
+function inferScope(
+  productName: string,
+  packs: Array<{ slug: string; pack_type: string; lynk_match_key: string | null }>
+): string | null {
   const lower = productName.toLowerCase();
   if (lower.includes('lifetime') || lower.includes('all access') || lower.includes('all-access')) {
     return 'all';
@@ -17,38 +21,63 @@ function inferScope(productName: string, packs: Array<{ slug: string; pack_type:
 }
 
 export const POST: APIRoute = async ({ request }) => {
+  // FAIL-CLOSED: Reject ALL webhook requests if LYNK_MERCHANT_KEY is not configured!
+  const merchantKey = getEnv('LYNK_MERCHANT_KEY').trim();
+  if (!merchantKey) {
+    return new Response(
+      JSON.stringify({
+        error: 'Webhook disabled: LYNK_MERCHANT_KEY belum dikonfigurasi di server.',
+      }),
+      { status: 503, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+
   const admin = createSupabaseAdminClient();
   if (!admin) {
-    return new Response(JSON.stringify({ error: 'Supabase admin not configured' }), { status: 500 });
+    return new Response(JSON.stringify({ error: 'Supabase admin not configured' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 
   let payload: any;
   try {
     payload = await request.json();
   } catch {
-    return new Response(JSON.stringify({ error: 'Invalid JSON payload' }), { status: 400 });
+    return new Response(JSON.stringify({ error: 'Invalid JSON payload' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 
   const data = payload?.data ?? payload;
   const grandTotal = data?.totals?.grandTotal ?? data?.grandTotal ?? '';
-  const refId = String(data?.refId ?? data?.ref_id ?? data?.message_id ?? `lynk_${Date.now()}`);
+  const refId = String(data?.refId ?? data?.ref_id ?? data?.message_id ?? '');
   const messageId = String(data?.message_id ?? '');
 
-  // Verify Lynk.id SHA-256 signature if LYNK_MERCHANT_KEY is configured
-  const merchantKey = getEnv('LYNK_MERCHANT_KEY');
-  if (merchantKey) {
-    const incomingSig =
-      request.headers.get('x-lynk-signature') ||
-      request.headers.get('x-signature') ||
-      '';
-    const expectedSig = crypto
-      .createHash('sha256')
-      .update(`${grandTotal}${refId}${messageId}${merchantKey}`)
-      .digest('hex');
+  if (!refId || grandTotal === '') {
+    return new Response(JSON.stringify({ error: 'Missing required signature fields' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 
-    if (!incomingSig || incomingSig.toLowerCase() !== expectedSig.toLowerCase()) {
-      return new Response(JSON.stringify({ error: 'Invalid webhook signature' }), { status: 401 });
-    }
+  // Constant-time SHA-256 signature validation
+  const incomingSig =
+    request.headers.get('x-lynk-signature') ||
+    request.headers.get('x-signature') ||
+    '';
+
+  const expectedSig = crypto
+    .createHash('sha256')
+    .update(`${grandTotal}${refId}${messageId}${merchantKey}`)
+    .digest('hex');
+
+  if (!timingSafeEqualHex(incomingSig, expectedSig)) {
+    return new Response(JSON.stringify({ error: 'Invalid webhook signature' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 
   const customerEmail = String(
@@ -67,7 +96,8 @@ export const POST: APIRoute = async ({ request }) => {
   const productNames: string[] = items
     .map((i: any) => String(i?.name || i?.title || ''))
     .filter(Boolean);
-  const primaryProductName = productNames.join(', ') || String(data?.product_name || 'Produk Lynk.id');
+  const primaryProductName =
+    productNames.join(', ') || String(data?.product_name || 'Produk Lynk.id');
 
   const { data: packs } = await admin
     .from('studio_packs')
@@ -82,7 +112,6 @@ export const POST: APIRoute = async ({ request }) => {
 
   const grantedScopeSummary = Array.from(matchedScopes).join(',') || null;
 
-  // Idempotent order insert/upsert
   const { data: orderRow, error: orderErr } = await admin
     .from('orders')
     .upsert(
@@ -104,15 +133,17 @@ export const POST: APIRoute = async ({ request }) => {
     .single();
 
   if (orderErr) {
-    return new Response(JSON.stringify({ error: orderErr.message }), { status: 500 });
+    return new Response(JSON.stringify({ error: orderErr.message }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 
-  // Provision Supabase Auth user & entitlements automatically if email & scope matched
   let provisionedUserId: string | null = null;
   if (customerEmail && customerEmail.includes('@') && matchedScopes.size > 0) {
-    // Try creating user (if already exists, look up via profiles)
     const { data: created } = await admin.auth.admin.createUser({
       email: customerEmail,
+      password: generateStrongPassword(16),
       email_confirm: true,
       user_metadata: {
         full_name: customerName || customerEmail.split('@')[0],
@@ -121,6 +152,10 @@ export const POST: APIRoute = async ({ request }) => {
     });
     if (created?.user?.id) {
       provisionedUserId = created.user.id;
+      await admin
+        .from('profiles')
+        .update({ must_change_password: true, whatsapp: customerPhone || null })
+        .eq('id', provisionedUserId);
     } else {
       const { data: existingProf } = await admin
         .from('profiles')

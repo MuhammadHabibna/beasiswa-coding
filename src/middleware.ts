@@ -2,11 +2,17 @@ import { defineMiddleware } from 'astro:middleware';
 import {
   createSupabaseServerClient,
   createSupabaseAdminClient,
-  getAdminEmail,
   getClientIp,
-  sha256,
-  generateRandomToken,
 } from './lib/supabase';
+import {
+  applySecurityHeaders,
+  createSignedDeviceCookie,
+  verifySignedDeviceCookie,
+  hmacSha256,
+  hashIp,
+  maskIp,
+  verifyCsrfOrigin,
+} from './lib/security';
 
 const DEVICE_COOKIE = 'bc_device_id';
 
@@ -39,23 +45,43 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const { request, cookies, locals, redirect } = context;
   const url = new URL(request.url);
   const path = url.pathname;
+  const isHttps =
+    request.url.startsWith('https://') ||
+    request.headers.get('x-forwarded-proto') === 'https';
 
   locals.supabase = null;
   locals.user = null;
   locals.isAdmin = false;
+  locals.isSuspended = false;
+  locals.mustChangePassword = false;
   locals.entitlements = [];
   locals.clientIp = getClientIp(request);
+  locals.clientIpMasked = maskIp(locals.clientIp);
+  locals.clientIpHash = hashIp(locals.clientIp);
   locals.deviceHash = '';
   locals.deviceBlocked = false;
   locals.deviceBlockReason = '';
 
-  // Skip auth work for public static assets
+  // Skip heavy work for static assets
   if (
     path.startsWith('/_astro/') ||
     path.startsWith('/images/') ||
     path === '/favicon.ico'
   ) {
     return next();
+  }
+
+  // CSRF Origin Check for all browser-facing mutating API routes (except external Lynk webhook which uses SHA-256 signature)
+  if (path.startsWith('/api/') && !path.startsWith('/api/webhooks/')) {
+    const csrf = verifyCsrfOrigin(request);
+    if (!csrf.ok) {
+      const blocked = new Response(JSON.stringify({ error: csrf.reason || 'CSRF check failed' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' },
+      });
+      applySecurityHeaders(blocked, request);
+      return blocked;
+    }
   }
 
   const needsAuth =
@@ -65,7 +91,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
     path.startsWith('/api/access') ||
     path.startsWith('/api/auth');
 
-  // Even on public pages, check lightweight login state if auth cookie exists so Navbar shows Member pill
   const rawCookie = request.headers.get('cookie') || '';
   const hasSbCookie = rawCookie.includes('sb-');
 
@@ -83,18 +108,37 @@ export const onRequest = defineMiddleware(async (context, next) => {
         const admin = createSupabaseAdminClient();
 
         if (admin) {
-          // Ensure profile exists & read admin flag + max_devices
           const { data: prof } = await admin
             .from('profiles')
-            .select('is_admin, max_devices')
+            .select('is_admin, max_devices, is_suspended, must_change_password')
             .eq('id', user.id)
             .maybeSingle();
 
-          const isAdmin =
-            Boolean(prof?.is_admin) || emailLower === getAdminEmail();
+          // Strict DB-backed admin flag ONLY (no loose email-string bypass!)
+          const isAdmin = Boolean(prof?.is_admin);
+          const isSuspended = Boolean(prof?.is_suspended);
           locals.isAdmin = isAdmin;
+          locals.isSuspended = isSuspended;
+          locals.mustChangePassword = Boolean(prof?.must_change_password);
 
-          // Fetch active entitlements (by user_id OR lower(email))
+          // Instant Kill-Switch for Suspended Accounts
+          if (isSuspended && !path.startsWith('/api/auth/logout')) {
+            await supabase.auth.signOut();
+            if (path.startsWith('/api/')) {
+              const r = new Response(
+                JSON.stringify({ error: 'Akun Anda sedang dinonaktifkan oleh admin.' }),
+                { status: 403, headers: { 'Content-Type': 'application/json' } }
+              );
+              applySecurityHeaders(r, request);
+              return r;
+            }
+            return redirect(
+              '/akses/login?error=' +
+                encodeURIComponent('Akun Anda sedang dinonaktifkan oleh admin. Hubungi WhatsApp resmi.')
+            );
+          }
+
+          // Load active entitlements
           const { data: entRows } = await admin
             .from('entitlements')
             .select('scope, user_id')
@@ -104,7 +148,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
           if (entRows && entRows.length > 0) {
             locals.entitlements = Array.from(new Set(entRows.map((e) => e.scope)));
-            // Backfill user_id if granted by email before first login
             if (entRows.some((e) => !e.user_id)) {
               await admin
                 .from('entitlements')
@@ -114,24 +157,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
             }
           }
 
-          // Device + IP guard on member content area (admins are exempt from lockouts)
+          // Signed-Cookie Device Limit + Salted IP Hash Guard on Member Area
           if (
             !isAdmin &&
             (path === '/akses' ||
               path.startsWith('/akses/doc') ||
               path.startsWith('/api/access'))
           ) {
-            let deviceToken = cookies.get(DEVICE_COOKIE)?.value;
-            if (!deviceToken) {
-              deviceToken = generateRandomToken(20);
-              cookies.set(DEVICE_COOKIE, deviceToken, {
+            const cookieVal = cookies.get(DEVICE_COOKIE)?.value;
+            let rawDeviceToken = verifySignedDeviceCookie(cookieVal);
+            if (!rawDeviceToken) {
+              const created = createSignedDeviceCookie();
+              rawDeviceToken = created.rawToken;
+              cookies.set(DEVICE_COOKIE, created.signedCookie, {
                 path: '/',
                 httpOnly: true,
+                secure: isHttps,
                 sameSite: 'lax',
                 maxAge: 60 * 60 * 24 * 365,
               });
             }
-            const deviceHash = sha256(`${user.id}:${deviceToken}`);
+            const deviceHash = hmacSha256(`${user.id}:${rawDeviceToken}`, 'device-hash-v1');
             locals.deviceHash = deviceHash;
 
             const ua = request.headers.get('user-agent') || '';
@@ -153,14 +199,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
                   'Perangkat ini diblokir oleh admin. Hubungi WhatsApp admin jika Anda pemilik sah akun ini.';
               } else {
                 const ipChanged =
-                  current.last_ip &&
-                  current.last_ip !== locals.clientIp &&
+                  current.last_ip_hash &&
+                  current.last_ip_hash !== locals.clientIpHash &&
                   locals.clientIp !== 'unknown';
                 await admin
                   .from('user_devices')
                   .update({
                     last_seen_at: new Date().toISOString(),
-                    last_ip: locals.clientIp,
+                    last_ip: locals.clientIpMasked,
+                    last_ip_hash: locals.clientIpHash,
                     user_agent: ua.slice(0, 300),
                   })
                   .eq('id', current.id);
@@ -170,7 +217,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
                     email: emailLower,
                     action: 'ip_change_detected',
                     resource_slug: path,
-                    ip_address: locals.clientIp,
+                    ip_address: locals.clientIpMasked,
+                    ip_hash: locals.clientIpHash,
                     device_hash: deviceHash,
                     user_agent: ua.slice(0, 300),
                   });
@@ -186,7 +234,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
                   email: emailLower,
                   action: 'device_limit_hit',
                   resource_slug: path,
-                  ip_address: locals.clientIp,
+                  ip_address: locals.clientIpMasked,
+                  ip_hash: locals.clientIpHash,
                   device_hash: deviceHash,
                   user_agent: ua.slice(0, 300),
                 });
@@ -195,7 +244,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
                   user_id: user.id,
                   device_hash: deviceHash,
                   device_label: summarizeUa(ua),
-                  last_ip: locals.clientIp,
+                  last_ip: locals.clientIpMasked,
+                  last_ip_hash: locals.clientIpHash,
                   user_agent: ua.slice(0, 300),
                 });
                 await admin.from('access_logs').insert({
@@ -203,7 +253,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
                   email: emailLower,
                   action: 'device_registered',
                   resource_slug: path,
-                  ip_address: locals.clientIp,
+                  ip_address: locals.clientIpMasked,
+                  ip_hash: locals.clientIpHash,
                   device_hash: deviceHash,
                   user_agent: ua.slice(0, 300),
                 });
@@ -223,7 +274,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (path === '/akses/login' && locals.user) {
     const nextUrl = url.searchParams.get('next');
-    if (nextUrl && nextUrl.startsWith('/')) {
+    if (nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//')) {
       return redirect(nextUrl);
     }
     return redirect(locals.isAdmin ? '/admin' : '/akses');
@@ -240,7 +291,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const response = await next();
 
-  // Set smart caching headers
+  // Apply OWASP Security Headers on every response
+  applySecurityHeaders(response, request);
+
   if (path.startsWith('/akses') || path.startsWith('/admin') || path.startsWith('/api/')) {
     response.headers.set('Cache-Control', 'private, no-store, max-age=0');
   } else if (request.method === 'GET' && response.status === 200) {

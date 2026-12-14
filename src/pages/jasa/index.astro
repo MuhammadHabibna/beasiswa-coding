@@ -349,10 +349,22 @@ const waNumber = getContactWhatsApp();
         if (!res.ok) throw new Error(data.error || 'Gagal membuat pesanan.');
 
         feedbackBox.className = 'p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200 space-y-2';
-        feedbackBox.innerHTML = `
-          <div>Pesanan tercatat dengan kode <strong class="text-white font-mono">${data.order_code}</strong>. Mengarahkan ke WhatsApp Admin...</div>
-          <a href="${data.wa_url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-extrabold text-lime-pill underline">Klik di sini jika WhatsApp tidak otomatis terbuka</a>
-        `;
+        feedbackBox.textContent = '';
+        const infoDiv = document.createElement('div');
+        infoDiv.appendChild(document.createTextNode('Pesanan tercatat dengan kode '));
+        const codeStrong = document.createElement('strong');
+        codeStrong.className = 'text-white font-mono';
+        codeStrong.textContent = String(data.order_code || '');
+        infoDiv.appendChild(codeStrong);
+        infoDiv.appendChild(document.createTextNode('. Mengarahkan ke WhatsApp Admin...'));
+        const waAnchor = document.createElement('a');
+        waAnchor.href = String(data.wa_url || '#');
+        waAnchor.target = '_blank';
+        waAnchor.rel = 'noopener noreferrer';
+        waAnchor.className = 'inline-flex items-center gap-1.5 font-extrabold text-lime-pill underline';
+        waAnchor.textContent = 'Klik di sini jika WhatsApp tidak otomatis terbuka';
+        feedbackBox.appendChild(infoDiv);
+        feedbackBox.appendChild(waAnchor);
         feedbackBox.classList.remove('hidden');
         window.open(data.wa_url, '_blank', 'noopener,noreferrer');
       } catch (err: any) {

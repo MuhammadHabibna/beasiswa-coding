@@ -1,15 +1,27 @@
 import type { APIRoute } from 'astro';
 import crypto from 'node:crypto';
 import { createSupabaseAdminClient, getContactWhatsApp } from '../../lib/supabase';
+import { checkRateLimit } from '../../lib/security';
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
+  const admin = createSupabaseAdminClient();
+  const rl = await checkRateLimit(admin, `service_order:${locals.clientIpHash}`, 5, 900);
+  if (!rl.allowed) {
+    return new Response(
+      JSON.stringify({
+        error: `Terlalu banyak permintaan pesanan. Coba lagi dalam ${rl.retryAfter} detik atau hubungi WhatsApp langsung.`,
+      }),
+      { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) } }
+    );
+  }
+
   const body = await request.json().catch(() => ({}));
-  const customerName = String(body.customer_name || '').trim();
-  const customerWhatsapp = String(body.customer_whatsapp || '').trim();
+  const customerName = String(body.customer_name || '').trim().slice(0, 120);
+  const customerWhatsapp = String(body.customer_whatsapp || '').trim().slice(0, 30);
   const platform = String(body.platform || 'youtube').toLowerCase();
-  const targetUrls = String(body.target_urls || '').trim();
-  const commentQty = Math.max(100, Math.min(500000, Number(body.comment_qty) || 1000));
-  const notes = String(body.notes || '').trim();
+  const targetUrls = String(body.target_urls || '').trim().slice(0, 2000);
+  const commentQty = Math.max(100, Math.min(500000, Math.floor(Number(body.comment_qty) || 1000)));
+  const notes = String(body.notes || '').trim().slice(0, 500);
 
   if (!customerName || !customerWhatsapp || !targetUrls) {
     return new Response(
@@ -25,9 +37,6 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
-  // Transparent pricing:
-  // YouTube (Official API): Rp 10/komentar normal, Promo Rp 5/komentar min 10.000 komentar
-  // TikTok & Instagram: Rp 10/komentar normal, Promo Rp 5/komentar min 10.000 (konfirmasi akhir di WA)
   const unitPrice = commentQty >= 10000 ? 5 : 10;
   const estimatedTotal = commentQty * unitPrice;
 
@@ -35,7 +44,6 @@ export const POST: APIRoute = async ({ request }) => {
   const datePart = new Date().toISOString().slice(2, 10).replace(/-/g, '');
   const orderCode = `SCR-${datePart}-${codeSuffix}`;
 
-  const admin = createSupabaseAdminClient();
   if (admin) {
     await admin.from('service_orders').insert({
       order_code: orderCode,

@@ -1,10 +1,10 @@
 ---
-import { marked } from 'marked';
 import Layout from '../../../layouts/Layout.astro';
 import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
 import { createSupabaseAdminClient } from '../../../lib/supabase';
 import { userHasPackAccess } from '../../../lib/catalog';
+import { renderSafeMarkdown } from '../../../lib/security';
 
 const user = Astro.locals.user!;
 const isAdmin = Astro.locals.isAdmin;
@@ -38,18 +38,19 @@ if (!allowed) {
   return Astro.redirect(`/studio/${doc.pack_slug === 'core-setup' || doc.pack_slug === 'global-cinema' ? 'lifetime-all-access' : doc.pack_slug}`);
 }
 
-// Log view event
+// Log view event (masked IP + salted hash)
 await admin.from('access_logs').insert({
   user_id: user.id,
   email: (user.email || '').toLowerCase(),
   action: 'view_skill',
   resource_slug: slug,
-  ip_address: Astro.locals.clientIp,
+  ip_address: Astro.locals.clientIpMasked,
+  ip_hash: Astro.locals.clientIpHash,
   device_hash: Astro.locals.deviceHash || null,
   user_agent: (Astro.request.headers.get('user-agent') || '').slice(0, 300),
 });
 
-const renderedHtml = await marked.parse(doc.markdown_content || '');
+const renderedHtml = await renderSafeMarkdown(doc.markdown_content || '');
 ---
 
 <Layout title={`${doc.title} | Portal Member BEACODE`} description={doc.summary}>
@@ -89,7 +90,7 @@ const renderedHtml = await marked.parse(doc.markdown_content || '');
     <!-- Personal Watermark Banner -->
     <div class="px-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
       <span>Lisensi Personal: <strong class="text-slate-200">{user.email}</strong></span>
-      <span>IP Tercatat: <span class="font-mono">{Astro.locals.clientIp}</span> • Dilarang membagikan ulang file ini</span>
+      <span>IP Sesi: <span class="font-mono">{Astro.locals.clientIpMasked}</span> • Dilarang membagikan ulang file ini</span>
     </div>
 
     <!-- Formatted Markdown Document Container -->

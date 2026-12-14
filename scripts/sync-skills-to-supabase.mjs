@@ -57,6 +57,18 @@ function stripFrontmatter(md) {
   return md.trim();
 }
 
+const OWN_HANDLES = new Set([
+  '@nalar.lab_',
+  '@nalar.rasa_',
+  '@ruang.tadabbur_',
+  '@nalar.berita_',
+  '@cobabikin.id',
+  '@gangsenja.id',
+  '@anthropic-ai',
+  '@openai',
+  '@google',
+]);
+
 function sanitizeSkillMarkdown(raw, meta) {
   let text = stripFrontmatter(raw);
   text = text.replace(/\r\n/g, '\n');
@@ -68,6 +80,10 @@ function sanitizeSkillMarkdown(raw, meta) {
   for (const re of REDACT_HANDLES) {
     text = text.replace(re, 'studi benchmark visual');
   }
+  // Redact any remaining external @handles except own studio handles & npm package scopes
+  text = text.replace(/(?<![\w.])@[a-zA-Z0-9._-]{3,}/g, (match) => {
+    return OWN_HANDLES.has(match.toLowerCase()) ? match : 'referensi benchmark';
+  });
 
   // Replace local machine paths and internal repo references
   text = text.replace(/D:\\Dokumen\\Konten claude/gi, './studio-workspace');

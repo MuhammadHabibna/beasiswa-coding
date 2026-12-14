@@ -7,8 +7,12 @@ declare namespace App {
     supabase: SupabaseClient | null;
     user: User | null;
     isAdmin: boolean;
+    isSuspended: boolean;
+    mustChangePassword: boolean;
     entitlements: string[];
     clientIp: string;
+    clientIpMasked: string;
+    clientIpHash: string;
     deviceHash: string;
     deviceBlocked: boolean;
     deviceBlockReason: string;

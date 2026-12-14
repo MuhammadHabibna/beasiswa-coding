@@ -1,9 +1,11 @@
 import type { APIRoute } from 'astro';
 import crypto from 'node:crypto';
+import { createSupabaseAdminClient, getSiteUrl } from '../../../lib/supabase';
 import {
-  createSupabaseAdminClient,
-  getSiteUrl,
-} from '../../../lib/supabase';
+  checkRateLimit,
+  generateStrongPassword,
+  writeAdminAuditLog,
+} from '../../../lib/security';
 
 function jsonRes(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -12,9 +14,32 @@ function jsonRes(data: unknown, status = 200) {
   });
 }
 
+const VALID_SCOPES = new Set([
+  'all',
+  'pack:nalar-lab',
+  'pack:nalar-rasa',
+  'pack:ruang-tadabbur',
+  'pack:nalar-berita',
+  'pack:coba-bikin',
+  'pack:gang-senja',
+]);
+
+async function findAuthUserIdByEmail(admin: NonNullable<ReturnType<typeof createSupabaseAdminClient>>, email: string): Promise<string | null> {
+  const { data: prof } = await admin
+    .from('profiles')
+    .select('id')
+    .ilike('email', email)
+    .maybeSingle();
+  if (prof?.id) return prof.id;
+
+  const { data: listData } = await admin.auth.admin.listUsers({ page: 1, perPage: 500 });
+  const found = listData?.users?.find((u) => (u.email || '').toLowerCase() === email);
+  return found?.id || null;
+}
+
 export const POST: APIRoute = async ({ request, locals }) => {
   if (!locals.user || !locals.isAdmin) {
-    return jsonRes({ error: 'Khusus admin.' }, 403);
+    return jsonRes({ error: 'Khusus admin terverifikasi.' }, 403);
   }
 
   const admin = createSupabaseAdminClient();
@@ -22,33 +47,55 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return jsonRes({ error: 'Supabase admin client tidak aktif.' }, 500);
   }
 
+  // Re-verify is_admin directly against DB on every admin mutation (zero stale state)
+  const { data: adminProfile } = await admin
+    .from('profiles')
+    .select('is_admin, is_suspended')
+    .eq('id', locals.user.id)
+    .maybeSingle();
+
+  if (!adminProfile?.is_admin || adminProfile?.is_suspended) {
+    return jsonRes({ error: 'Hak akses admin tidak valid.' }, 403);
+  }
+
+  // Admin rate limit: max 60 mutations per 5 minutes
+  const rl = await checkRateLimit(admin, `admin:${locals.user.id}`, 60, 300);
+  if (!rl.allowed) {
+    return jsonRes({ error: `Batas rate admin tercapai. Tunggu ${rl.retryAfter} detik.` }, 429);
+  }
+
   const body = await request.json().catch(() => ({}));
   const action = String(body.action || '');
+  const adminEmail = (locals.user.email || '').toLowerCase();
 
-  // 1. Grant Access (Auto-create buyer auth account + password/magic link + entitlement)
+  // 1. Grant Access + High-Entropy CSPRNG Password + Max Devices + Magic Link
   if (action === 'grant_access') {
     const email = String(body.email || '').trim().toLowerCase();
-    const displayName = String(body.display_name || '').trim();
-    const whatsapp = String(body.whatsapp || '').trim();
+    const displayName = String(body.display_name || '').trim().slice(0, 120);
+    const whatsapp = String(body.whatsapp || '').trim().slice(0, 30);
     const scope = String(body.scope || 'all').trim();
     const customPassword = String(body.password || '').trim();
-    const amountIdr = Number(body.amount_idr) || 0;
+    const amountIdr = Math.max(0, Math.floor(Number(body.amount_idr) || 0));
+    const maxDevices = Math.min(5, Math.max(1, Math.floor(Number(body.max_devices) || 2)));
+    const forceResetIfExists = Boolean(body.reset_password_if_exists);
 
-    if (!email || !email.includes('@')) {
+    if (!email || !email.includes('@') || email.length > 200) {
       return jsonRes({ error: 'Email pembeli tidak valid.' }, 400);
     }
+    if (!VALID_SCOPES.has(scope)) {
+      return jsonRes({ error: 'Scope paket tidak valid.' }, 400);
+    }
+    if (customPassword && (customPassword.length < 8 || customPassword.length > 128)) {
+      return jsonRes({ error: 'Password kustom minimal 8 karakter.' }, 400);
+    }
 
-    const generatedPassword =
-      customPassword.length >= 8
-        ? customPassword
-        : `Bea-${crypto.randomBytes(4).toString('hex')}`;
-
+    const assignedPassword = customPassword || generateStrongPassword(14);
     let userId: string | null = null;
-    let passwordAssigned = false;
+    let passwordChanged = false;
 
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email,
-      password: generatedPassword,
+      password: assignedPassword,
       email_confirm: true,
       user_metadata: {
         full_name: displayName || email.split('@')[0],
@@ -58,33 +105,35 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     if (created?.user?.id) {
       userId = created.user.id;
-      passwordAssigned = true;
+      passwordChanged = true;
     } else {
-      // User likely exists -> find via profiles or listUsers
-      const { data: prof } = await admin
-        .from('profiles')
-        .select('id')
-        .ilike('email', email)
-        .maybeSingle();
-
-      if (prof?.id) {
-        userId = prof.id;
-      } else {
-        const { data: listData } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
-        const found = listData?.users?.find((u) => (u.email || '').toLowerCase() === email);
-        if (found?.id) userId = found.id;
-      }
-
-      if (userId && customPassword.length >= 8) {
-        await admin.auth.admin.updateUserById(userId, { password: customPassword });
-        passwordAssigned = true;
-      }
+      userId = await findAuthUserIdByEmail(admin, email);
       if (!userId && createErr) {
         return jsonRes({ error: 'Gagal membuat akun user: ' + createErr.message }, 400);
       }
+      if (userId && (customPassword.length >= 8 || forceResetIfExists)) {
+        const { error: updErr } = await admin.auth.admin.updateUserById(userId, {
+          password: assignedPassword,
+        });
+        if (updErr) return jsonRes({ error: updErr.message }, 400);
+        passwordChanged = true;
+      }
     }
 
-    // Generate 1-click magic link too
+    if (userId) {
+      await admin
+        .from('profiles')
+        .update({
+          display_name: displayName || undefined,
+          whatsapp: whatsapp || undefined,
+          max_devices: maxDevices,
+          is_suspended: false,
+          must_change_password: passwordChanged ? true : undefined,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userId);
+    }
+
     let magicLink = '';
     const { data: linkData } = await admin.auth.admin.generateLink({
       type: 'magiclink',
@@ -97,7 +146,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
       magicLink = linkData.properties.action_link;
     }
 
-    // Record manual order
     const refId = `MAN-${Date.now()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
     const { data: orderRow } = await admin
       .from('orders')
@@ -115,7 +163,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
       .select('id')
       .single();
 
-    // Upsert entitlement
     const { data: existingEnt } = await admin
       .from('entitlements')
       .select('id')
@@ -145,17 +192,28 @@ export const POST: APIRoute = async ({ request, locals }) => {
       });
     }
 
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: 'grant_access',
+      target: email,
+      details: { scope, max_devices: maxDevices, amount_idr: amountIdr, password_set: passwordChanged },
+      ip: locals.clientIp,
+    });
+
     const siteUrl = getSiteUrl(request);
     const scopeLabel = scope === 'all' ? 'Lifetime All-Access (Semua 6 Style Akun)' : scope;
     const messageLines = [
-      `Halo ${displayName || 'Kak'}, akses Studio AI beacode Anda sudah AKTIF!`,
+      `Halo ${displayName || 'Kak'}, akses Studio AI BEACODE Anda sudah AKTIF!`,
       `Paket: ${scopeLabel}`,
-      `Link Login: ${siteUrl}/akses/login`,
+      `Link Portal: ${siteUrl}/akses/login`,
       `Email: ${email}`,
-      passwordAssigned ? `Password Sementara: ${generatedPassword}` : `Login menggunakan password akun Anda atau Magic Link di bawah:`,
+      passwordChanged
+        ? `Password Sementara: ${assignedPassword}`
+        : `Password: gunakan password akun Anda sebelumnya (atau klik Magic Link di bawah)`,
       magicLink ? `Link Masuk Cepat (1x Klik): ${magicLink}` : '',
       ``,
-      `Catatan: 1 akun hanya untuk pemakaian pribadi (maks. 2 perangkat aktif). Terima kasih!`,
+      `Keamanan: 1 akun hanya untuk pemakaian pribadi (maks. ${maxDevices} perangkat aktif). Segera ganti password pribadi di dalam menu /akses.`,
     ]
       .filter(Boolean)
       .join('\n');
@@ -165,21 +223,114 @@ export const POST: APIRoute = async ({ request, locals }) => {
       ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(messageLines)}`
       : '';
 
+    // NOTE: assignedPassword is shown ONCE in this admin response and NEVER persisted in plaintext in DB.
     return jsonRes({
       ok: true,
       email,
       scope,
-      password: passwordAssigned ? generatedPassword : '(menggunakan password lama user)',
+      max_devices: maxDevices,
+      password: passwordChanged ? assignedPassword : '(tetap pakai password lama user)',
       magic_link: magicLink,
       share_text: messageLines,
       wa_url: waUrl,
     });
   }
 
-  // 2. Toggle / Revoke Entitlement
+  // 2. One-Click Reset / Generate Fresh Password for Existing Member
+  if (action === 'reset_member_password') {
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) return jsonRes({ error: 'Email tidak valid.' }, 400);
+
+    const userId = await findAuthUserIdByEmail(admin, email);
+    if (!userId) return jsonRes({ error: 'Akun user tidak ditemukan.' }, 404);
+
+    // Prevent accidental reset of admin via this button
+    const { data: targetProf } = await admin
+      .from('profiles')
+      .select('is_admin, whatsapp, display_name')
+      .eq('id', userId)
+      .maybeSingle();
+    if (targetProf?.is_admin) {
+      return jsonRes({ error: 'Password admin harus diubah melalui panel /akses akun sendiri.' }, 400);
+    }
+
+    const newPassword = generateStrongPassword(14);
+    const { error: updErr } = await admin.auth.admin.updateUserById(userId, {
+      password: newPassword,
+    });
+    if (updErr) return jsonRes({ error: updErr.message }, 400);
+
+    await admin
+      .from('profiles')
+      .update({ must_change_password: true, updated_at: new Date().toISOString() })
+      .eq('id', userId);
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: 'reset_member_password',
+      target: email,
+      ip: locals.clientIp,
+    });
+
+    const siteUrl = getSiteUrl(request);
+    const shareText = [
+      `Halo ${targetProf?.display_name || 'Kak'}, berikut password baru akun Studio AI BEACODE Anda:`,
+      `Link Login: ${siteUrl}/akses/login`,
+      `Email: ${email}`,
+      `Password Baru: ${newPassword}`,
+      `Silakan login lalu segera ganti password pribadi di dalam portal /akses.`,
+    ].join('\n');
+
+    const cleanWa = (targetProf?.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
+    const waUrl = cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(shareText)}` : '';
+
+    return jsonRes({ ok: true, email, password: newPassword, share_text: shareText, wa_url: waUrl });
+  }
+
+  // 3. Suspend / Unsuspend Member Account (Instant Kill-Switch)
+  if (action === 'toggle_suspend') {
+    const email = String(body.email || '').trim().toLowerCase();
+    const suspend = Boolean(body.suspend);
+    const userId = await findAuthUserIdByEmail(admin, email);
+    if (!userId) return jsonRes({ error: 'User tidak ditemukan.' }, 404);
+
+    const { data: targetProf } = await admin
+      .from('profiles')
+      .select('is_admin')
+      .eq('id', userId)
+      .maybeSingle();
+    if (targetProf?.is_admin) {
+      return jsonRes({ error: 'Tidak dapat menonaktifkan akun admin.' }, 400);
+    }
+
+    const { error } = await admin
+      .from('profiles')
+      .update({ is_suspended: suspend, updated_at: new Date().toISOString() })
+      .eq('id', userId);
+    if (error) return jsonRes({ error: error.message }, 400);
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: suspend ? 'suspend_user' : 'unsuspend_user',
+      target: email,
+      ip: locals.clientIp,
+    });
+
+    return jsonRes({ ok: true, is_suspended: suspend });
+  }
+
+  // 4. Toggle / Revoke Entitlement
   if (action === 'toggle_entitlement') {
     const id = String(body.id || '');
     const active = Boolean(body.is_active);
+    const { data: entRow } = await admin
+      .from('entitlements')
+      .select('email, scope')
+      .eq('id', id)
+      .maybeSingle();
+
     const { error } = await admin
       .from('entitlements')
       .update({
@@ -188,25 +339,44 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .eq('id', id);
     if (error) return jsonRes({ error: error.message }, 400);
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: active ? 'restore_entitlement' : 'revoke_entitlement',
+      target: entRow?.email || id,
+      details: { scope: entRow?.scope },
+      ip: locals.clientIp,
+    });
+
     return jsonRes({ ok: true });
   }
 
-  // 3. Reset User Devices (unlocks device limit)
+  // 5. Reset User Devices
   if (action === 'reset_devices') {
     const userId = String(body.user_id || '');
     const { error } = await admin.from('user_devices').delete().eq('user_id', userId);
     if (error) return jsonRes({ error: error.message }, 400);
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: 'reset_devices',
+      target: userId,
+      ip: locals.clientIp,
+    });
+
     return jsonRes({ ok: true });
   }
 
-  // 4. Update Studio Pack (price, Lynk.id URL, YouTube Shorts URL, match key, active)
+  // 6. Update Studio Pack
   if (action === 'update_pack') {
     const slug = String(body.slug || '');
     const { error } = await admin
       .from('studio_packs')
       .update({
-        price_idr: Number(body.price_idr) || 0,
-        original_price_idr: body.original_price_idr ? Number(body.original_price_idr) : null,
+        price_idr: Math.max(0, Math.floor(Number(body.price_idr) || 0)),
+        original_price_idr: body.original_price_idr ? Math.max(0, Math.floor(Number(body.original_price_idr))) : null,
         lynk_url: String(body.lynk_url || 'https://lynk.id/habib.creations').trim(),
         youtube_shorts_url: body.youtube_shorts_url ? String(body.youtube_shorts_url).trim() : null,
         lynk_match_key: body.lynk_match_key ? String(body.lynk_match_key).trim() : null,
@@ -216,10 +386,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .eq('slug', slug);
     if (error) return jsonRes({ error: error.message }, 400);
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: 'update_pack',
+      target: slug,
+      details: { price_idr: Number(body.price_idr) || 0 },
+      ip: locals.clientIp,
+    });
+
     return jsonRes({ ok: true });
   }
 
-  // 5. Update Skill Document + Optional Changelog Entry
+  // 7. Update Skill Document + Optional Changelog
   if (action === 'update_skill') {
     const id = String(body.id || '');
     const version = String(body.version || 'v1.1').trim();
@@ -242,7 +422,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
         updated_at: new Date().toISOString(),
       })
       .eq('id', id);
-
     if (error) return jsonRes({ error: error.message }, 400);
 
     if (postChangelog && changelogNote) {
@@ -253,10 +432,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
         notes: changelogNote,
       });
     }
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: 'update_skill',
+      target: title,
+      details: { version, pack_slug: packSlug },
+      ip: locals.clientIp,
+    });
+
     return jsonRes({ ok: true });
   }
 
-  // 6. Update Scholarship Program
+  // 8. Update Scholarship Program
   if (action === 'update_scholarship') {
     const id = String(body.id || '');
     const { error } = await admin
@@ -271,16 +460,25 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .eq('id', id);
     if (error) return jsonRes({ error: error.message }, 400);
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: 'update_scholarship',
+      target: id,
+      ip: locals.clientIp,
+    });
+
     return jsonRes({ ok: true });
   }
 
-  // 7. Update Legacy Lynk.id Product
+  // 9. Update Legacy Product
   if (action === 'update_legacy_product') {
     const id = String(body.id || '');
     const { error } = await admin
       .from('legacy_products')
       .update({
-        price_idr: Number(body.price_idr) || 0,
+        price_idr: Math.max(0, Math.floor(Number(body.price_idr) || 0)),
         lynk_url: String(body.lynk_url || '').trim(),
         badge: body.badge ? String(body.badge).trim() : null,
         is_active: body.is_active !== false,
@@ -288,18 +486,40 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .eq('id', id);
     if (error) return jsonRes({ error: error.message }, 400);
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: 'update_legacy_product',
+      target: id,
+      ip: locals.clientIp,
+    });
+
     return jsonRes({ ok: true });
   }
 
-  // 8. Update Service Order Status
+  // 10. Update Service Order Status
   if (action === 'update_service_order') {
     const id = String(body.id || '');
     const status = String(body.status || 'confirmed');
+    if (!['inquiry_wa', 'confirmed', 'processing', 'completed', 'cancelled'].includes(status)) {
+      return jsonRes({ error: 'Status tidak valid.' }, 400);
+    }
     const { error } = await admin
       .from('service_orders')
       .update({ status })
       .eq('id', id);
     if (error) return jsonRes({ error: error.message }, 400);
+
+    await writeAdminAuditLog(admin, {
+      adminUserId: locals.user.id,
+      adminEmail,
+      action: 'update_service_order',
+      target: id,
+      details: { status },
+      ip: locals.clientIp,
+    });
+
     return jsonRes({ ok: true });
   }
 

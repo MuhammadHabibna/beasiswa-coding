@@ -6,13 +6,16 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
   if (!locals.user) {
     return new Response('Unauthorized', { status: 401 });
   }
+  if (locals.isSuspended) {
+    return new Response('Account suspended', { status: 403 });
+  }
   if (locals.deviceBlocked) {
     return new Response('Device limit reached', { status: 403 });
   }
 
   const slug = String(params.slug || '').trim();
   const admin = createSupabaseAdminClient();
-  if (!admin || !slug) {
+  if (!admin || !slug || !/^[a-z0-9-]+$/.test(slug)) {
     return new Response('Not found', { status: 404 });
   }
 
@@ -34,13 +37,13 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
     return new Response('Akses ditolak: paket ini belum terbuka di akun Anda.', { status: 403 });
   }
 
-  // Log download
   await admin.from('access_logs').insert({
     user_id: locals.user.id,
     email: (locals.user.email || '').toLowerCase(),
     action: 'download_skill',
     resource_slug: slug,
-    ip_address: locals.clientIp,
+    ip_address: locals.clientIpMasked,
+    ip_hash: locals.clientIpHash,
     device_hash: locals.deviceHash || null,
     user_agent: (request.headers.get('user-agent') || '').slice(0, 300),
   });

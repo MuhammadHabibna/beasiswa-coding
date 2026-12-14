@@ -13,6 +13,7 @@ import { createSupabaseAdminClient, getContactWhatsApp } from '../../lib/supabas
 
 const user = Astro.locals.user!;
 const isAdmin = Astro.locals.isAdmin;
+const mustChangePassword = Astro.locals.mustChangePassword;
 const entitlements = Astro.locals.entitlements || [];
 const deviceBlocked = Astro.locals.deviceBlocked;
 const deviceBlockReason = Astro.locals.deviceBlockReason;
@@ -75,7 +76,7 @@ const globalDocs = allSkills.filter((s) => s.pack_slug === 'global-cinema');
         </div>
         <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Portal Akses Studio AI</h1>
         <p class="text-xs text-slate-400">
-          IP sesi saat ini: <span class="font-mono text-slate-300">{Astro.locals.clientIp}</span> • Perangkat terdaftar: <strong class="text-white">{myDevices.length}/2</strong>
+          IP sesi (masked): <span class="font-mono text-slate-300">{Astro.locals.clientIpMasked}</span> • Perangkat terdaftar: <strong class="text-white">{myDevices.length}/2</strong>
         </p>
       </div>
 
@@ -95,11 +96,16 @@ const globalDocs = allSkills.filter((s) => s.pack_slug === 'global-cinema');
       </div>
     </section>
 
-    <!-- Collapsible Set Password Panel -->
-    <section id="set-password-panel" class="hidden p-5 rounded-2xl bg-[#0F1117] border border-electric/40 space-y-3">
+    <!-- Collapsible Set Password Panel (auto-open if using temporary password from Admin) -->
+    <section id="set-password-panel" class={`${mustChangePassword ? '' : 'hidden'} p-5 rounded-2xl bg-[#0F1117] border border-ember/50 space-y-3`}>
+      {mustChangePassword && (
+        <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200">
+          <strong>Rekomendasi Keamanan:</strong> Anda login dengan password sementara. Segera buat password pribadi baru (minimal 8 karakter, kombinasi huruf dan angka) agar hanya Anda yang mengetahui password akun ini.
+        </div>
+      )}
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-white">Atur Password Akun Pribadi</h2>
-        <span class="text-[11px] text-slate-400">Minimal 8 karakter</span>
+        <span class="text-[11px] text-slate-400">Min. 8 karakter (huruf + angka) • Hash bcrypt</span>
       </div>
       <form id="set-password-form" class="flex flex-col sm:flex-row gap-2.5">
         <input
@@ -107,7 +113,7 @@ const globalDocs = allSkills.filter((s) => s.pack_slug === 'global-cinema');
           id="new-password-input"
           minlength="8"
           required
-          placeholder="Masukkan password baru (min. 8 karakter)..."
+          placeholder="Masukkan password pribadi baru (huruf + angka)..."
           class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-xs sm:text-sm text-white outline-none"
         />
         <button type="submit" class="btn-electric text-xs px-5 py-2.5 shrink-0">Simpan Password</button>

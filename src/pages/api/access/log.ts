@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { createSupabaseAdminClient } from '../../../lib/supabase';
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  if (!locals.user) {
+  if (!locals.user || locals.isSuspended || locals.deviceBlocked) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
   }
 
@@ -17,7 +17,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       email: (locals.user.email || '').toLowerCase(),
       action,
       resource_slug: resourceSlug,
-      ip_address: locals.clientIp,
+      ip_address: locals.clientIpMasked,
+      ip_hash: locals.clientIpHash,
       device_hash: locals.deviceHash || null,
       user_agent: (request.headers.get('user-agent') || '').slice(0, 300),
     });

@@ -2,48 +2,57 @@
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
-import { createSupabaseAdminClient, getSiteUrl } from '../../lib/supabase';
+import { createSupabaseAdminClient, getEnv, getSiteUrl } from '../../lib/supabase';
 import { formatRupiah } from '../../lib/catalog';
 
 const admin = createSupabaseAdminClient();
 const siteUrl = getSiteUrl(Astro.request);
 const webhookUrl = `${siteUrl}/api/webhooks/lynk`;
+const webhookConfigured = Boolean(getEnv('LYNK_MERCHANT_KEY').trim());
 
 let packs: any[] = [];
 let skills: any[] = [];
 let entitlements: any[] = [];
+let profiles: any[] = [];
 let devices: any[] = [];
 let accessLogs: any[] = [];
+let auditLogs: any[] = [];
 let orders: any[] = [];
 let serviceOrders: any[] = [];
 let scholarships: any[] = [];
 let legacyProducts: any[] = [];
 
 if (admin) {
-  const [r1, r2, r3, r4, r5, r6, r7, r8, r9] = await Promise.all([
+  const [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11] = await Promise.all([
     admin.from('studio_packs').select('*').order('sort_order', { ascending: true }),
     admin.from('skill_documents').select('*').order('sort_order', { ascending: true }),
-    admin.from('entitlements').select('*').order('created_at', { ascending: false }).limit(80),
-    admin.from('user_devices').select('*').order('last_seen_at', { ascending: false }).limit(80),
-    admin.from('access_logs').select('*').order('created_at', { ascending: false }).limit(50),
-    admin.from('orders').select('*').order('created_at', { ascending: false }).limit(50),
-    admin.from('service_orders').select('*').order('created_at', { ascending: false }).limit(50),
+    admin.from('entitlements').select('*').order('created_at', { ascending: false }).limit(100),
+    admin.from('profiles').select('id, email, display_name, whatsapp, is_admin, is_suspended, max_devices, must_change_password, created_at').order('created_at', { ascending: false }).limit(100),
+    admin.from('user_devices').select('*').order('last_seen_at', { ascending: false }).limit(100),
+    admin.from('access_logs').select('*').order('created_at', { ascending: false }).limit(60),
+    admin.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(50),
+    admin.from('orders').select('*').order('created_at', { ascending: false }).limit(60),
+    admin.from('service_orders').select('*').order('created_at', { ascending: false }).limit(60),
     admin.from('scholarship_programs').select('*').order('sort_order', { ascending: true }),
     admin.from('legacy_products').select('*').order('sort_order', { ascending: true }),
   ]);
   packs = r1.data || [];
   skills = r2.data || [];
   entitlements = r3.data || [];
-  devices = r4.data || [];
-  accessLogs = r5.data || [];
-  orders = r6.data || [];
-  serviceOrders = r7.data || [];
-  scholarships = r8.data || [];
-  legacyProducts = r9.data || [];
+  profiles = r4.data || [];
+  devices = r5.data || [];
+  accessLogs = r6.data || [];
+  auditLogs = r7.data || [];
+  orders = r8.data || [];
+  serviceOrders = r9.data || [];
+  scholarships = r10.data || [];
+  legacyProducts = r11.data || [];
 }
+
+const profileByEmail = new Map(profiles.map((p) => [(p.email || '').toLowerCase(), p]));
 ---
 
-<Layout title="Admin CMS — BEACODE.HUB" description="Panel manajemen akses member, harga paket Studio AI, update SKILL.md, pesanan scraping, dan beasiswa.">
+<Layout title="Admin CMS & Security Console — BEACODE.HUB" description="Panel manajemen akses member, password & perangkat, harga paket Studio AI, update SKILL.md, pesanan scraping, dan log keamanan.">
   <Navbar />
 
   <main class="pt-24 pb-16 px-4 sm:px-6 max-w-7xl mx-auto space-y-6">
@@ -51,10 +60,15 @@ if (admin) {
     <!-- Header Stats -->
     <section class="p-6 rounded-3xl bg-[#0F1117] border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
-        <span class="text-[10px] font-extrabold uppercase tracking-widest text-ember-bright">Panel Kontrol Admin • Supabase Live</span>
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-0.5">BEACODE Admin CMS</h1>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-ember-bright">Security-Hardened Admin CMS</span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            RLS + CSRF + Rate-Limit + Audit Log
+          </span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">BEACODE Admin Console</h1>
         <p class="text-xs text-slate-400 mt-1">
-          Login sebagai <strong class="text-white">{Astro.locals.user?.email}</strong>. Semua perubahan langsung live ke website tanpa deploy ulang.
+          Admin terverifikasi: <strong class="text-white">{Astro.locals.user?.email}</strong> • IP sesi: <span class="font-mono">{Astro.locals.clientIpMasked}</span>
         </p>
       </div>
       <div class="grid grid-cols-4 gap-2.5 text-center">
@@ -71,8 +85,8 @@ if (admin) {
           <div class="text-[10px] text-slate-400">Order Jasa</div>
         </div>
         <div class="px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
-          <div class="font-display text-lg font-extrabold text-orange-400">{orders.length}</div>
-          <div class="text-[10px] text-slate-400">Order Lynk</div>
+          <div class="font-display text-lg font-extrabold text-rose-400">{accessLogs.filter((l) => l.action === 'device_limit_hit' || l.action === 'login_failed').length}</div>
+          <div class="text-[10px] text-slate-400">Alert Aman</div>
         </div>
       </div>
     </section>
@@ -80,7 +94,7 @@ if (admin) {
     <!-- Admin Tabs Navigation -->
     <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
       <button type="button" data-admin-tab="members" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-extrabold bg-electric text-white shrink-0 cursor-pointer">
-        1. Akses Member &amp; IP
+        1. Member, Password &amp; IP
       </button>
       <button type="button" data-admin-tab="packs" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F1117] text-slate-300 border border-white/10 shrink-0 cursor-pointer">
         2. Harga, Lynk &amp; YT Shorts
@@ -94,18 +108,23 @@ if (admin) {
       <button type="button" data-admin-tab="catalog" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F1117] text-slate-300 border border-white/10 shrink-0 cursor-pointer">
         5. Beasiswa &amp; 14 Produk
       </button>
+      <button type="button" data-admin-tab="security" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F1117] text-slate-300 border border-white/10 shrink-0 cursor-pointer">
+        6. Audit Keamanan
+      </button>
     </div>
 
     <!-- ================================================================ -->
-    <!-- TAB 1: GRANT MEMBER ACCESS, ENTITLEMENTS, DEVICES & IP LOGS      -->
+    <!-- TAB 1: GRANT MEMBER ACCESS, PASSWORD GENERATOR, ENTITLEMENTS     -->
     <!-- ================================================================ -->
     <section id="tab-members" class="admin-panel space-y-6">
       <div class="grid lg:grid-cols-12 gap-5">
-        <!-- Quick Grant Form -->
+        <!-- Quick Grant & Password Generator Form -->
         <form id="grant-access-form" class="lg:col-span-5 p-6 rounded-2xl bg-[#0F1117] border border-ember/40 space-y-4">
           <div>
-            <h2 class="font-display text-lg font-extrabold text-white">Aktifkan Akses Pembeli (Manual / Instan)</h2>
-            <p class="text-xs text-slate-400">Otomatis buat akun Supabase, generate password sementara + Magic Link + pesan WA siap kirim.</p>
+            <h2 class="font-display text-lg font-extrabold text-white">Buat Akses &amp; Password Member</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Password 14-karakter acak (CSPRNG) di-hash otomatis dengan <strong>bcrypt</strong> di Supabase Auth dan hanya tampil sekali di layar ini (tidak pernah disimpan plaintext di database).
+            </p>
           </div>
           <div class="space-y-2.5 text-xs">
             <div>
@@ -136,58 +155,102 @@ if (admin) {
                 </select>
               </div>
               <div>
+                <label class="block text-slate-300 font-bold mb-1">Batas Perangkat</label>
+                <select name="max_devices" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none">
+                  <option value="2">2 Perangkat (Laptop &amp; HP)</option>
+                  <option value="1">1 Perangkat (Mode Ketat)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
                 <label class="block text-slate-300 font-bold mb-1">Nominal Bayar (Rp)</label>
                 <input type="number" name="amount_idr" value="99000" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
               </div>
-            </div>
-            <div>
-              <label class="block text-slate-300 font-bold mb-1">Password Khusus (Kosongkan = Auto Generate)</label>
-              <input type="text" name="password" placeholder="Min. 8 karakter (opsional)" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Password Kustom (Opsional)</label>
+                <input type="text" name="password" placeholder="Kosong = Auto 14-char" class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
+              </div>
             </div>
           </div>
           <button type="submit" class="btn-ember w-full py-3 text-xs font-extrabold">
-            Buat Akun &amp; Aktifkan Akses
+            Buat Akun, Password &amp; Aktifkan Akses
           </button>
           <div id="grant-result" class="hidden p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs space-y-2"></div>
         </form>
 
-        <!-- Active Entitlements Table -->
+        <!-- Active Entitlements & Member Controls Table -->
         <div class="lg:col-span-7 p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
-          <h2 class="font-display text-lg font-extrabold text-white">Daftar Hak Akses Member ({entitlements.length})</h2>
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-lg font-extrabold text-white">Daftar Hak Akses &amp; Kontrol Member ({entitlements.length})</h2>
+          </div>
+          <div id="quick-action-output" class="hidden p-3.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-xs space-y-2"></div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
               <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
                 <tr>
-                  <th class="py-2 pr-3">Email</th>
-                  <th class="py-2 pr-3">Paket</th>
-                  <th class="py-2 pr-3">Sumber</th>
-                  <th class="py-2 pr-3">Status</th>
-                  <th class="py-2 text-right">Aksi</th>
+                  <th class="py-2 pr-2">Email</th>
+                  <th class="py-2 pr-2">Paket</th>
+                  <th class="py-2 pr-2">Status</th>
+                  <th class="py-2 text-right">Kontrol</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-white/[0.06]">
-                {entitlements.map((e) => (
-                  <tr>
-                    <td class="py-2.5 pr-3 font-medium text-white">{e.email}</td>
-                    <td class="py-2.5 pr-3 font-mono text-[11px] text-orange-300">{e.scope}</td>
-                    <td class="py-2.5 pr-3 text-slate-400">{e.granted_by}</td>
-                    <td class="py-2.5 pr-3">
-                      <span class={`px-2 py-0.5 rounded text-[10px] font-bold ${e.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`}>
-                        {e.is_active ? 'Aktif' : 'Dicabut'}
-                      </span>
-                    </td>
-                    <td class="py-2.5 text-right">
-                      <button
-                        type="button"
-                        data-toggle-entitlement={e.id}
-                        data-next-active={String(!e.is_active)}
-                        class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 cursor-pointer"
-                      >
-                        {e.is_active ? 'Cabut' : 'Aktifkan'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {entitlements.map((e) => {
+                  const prof = profileByEmail.get((e.email || '').toLowerCase());
+                  const isSusp = Boolean(prof?.is_suspended);
+                  const isAdm = Boolean(prof?.is_admin);
+                  return (
+                    <tr>
+                      <td class="py-2.5 pr-2">
+                        <div class="font-medium text-white">{e.email}</div>
+                        <div class="text-[10px] text-slate-400">
+                          {isAdm ? 'ADMIN' : `Maks ${prof?.max_devices ?? 2} device • ${e.granted_by}`}
+                        </div>
+                      </td>
+                      <td class="py-2.5 pr-2 font-mono text-[11px] text-orange-300">{e.scope}</td>
+                      <td class="py-2.5 pr-2 space-y-1">
+                        <span class={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${e.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`}>
+                          {e.is_active ? 'Aktif' : 'Dicabut'}
+                        </span>
+                        {isSusp && (
+                          <span class="block w-fit px-2 py-0.5 rounded text-[9px] font-black uppercase bg-rose-600 text-white">
+                            SUSPENDED
+                          </span>
+                        )}
+                      </td>
+                      <td class="py-2.5 text-right space-x-1 whitespace-nowrap">
+                        {!isAdm && (
+                          <>
+                            <button
+                              type="button"
+                              data-reset-pw={e.email}
+                              class="text-[10px] font-bold px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 cursor-pointer"
+                            >
+                              Reset PW
+                            </button>
+                            <button
+                              type="button"
+                              data-toggle-suspend={e.email}
+                              data-next-suspend={String(!isSusp)}
+                              class="text-[10px] font-bold px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 cursor-pointer"
+                            >
+                              {isSusp ? 'Buka Blokir' : 'Suspend'}
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          data-toggle-entitlement={e.id}
+                          data-next-active={String(!e.is_active)}
+                          class="text-[10px] font-bold px-2 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 cursor-pointer"
+                        >
+                          {e.is_active ? 'Cabut' : 'Aktifkan'}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -197,13 +260,13 @@ if (admin) {
       <!-- Devices & IP Monitoring -->
       <div class="grid lg:grid-cols-2 gap-5">
         <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-3">
-          <h3 class="font-display text-base font-extrabold text-white">Perangkat &amp; IP Terdaftar ({devices.length})</h3>
+          <h3 class="font-display text-base font-extrabold text-white">Perangkat Terdaftar (HMAC Cookie + IP Masked)</h3>
           <div class="overflow-x-auto max-h-72">
             <table class="w-full text-xs text-left">
               <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
                 <tr>
                   <th class="py-2 pr-2">Perangkat</th>
-                  <th class="py-2 pr-2">IP Terakhir</th>
+                  <th class="py-2 pr-2">IP Terakhir (Masked)</th>
                   <th class="py-2 text-right">Reset</th>
                 </tr>
               </thead>
@@ -214,7 +277,7 @@ if (admin) {
                     <td class="py-2 pr-2 font-mono text-[11px] text-sky-300">{d.last_ip}</td>
                     <td class="py-2 text-right">
                       <button type="button" data-reset-devices={d.user_id} class="text-[10px] font-bold px-2 py-1 rounded bg-white/10 hover:bg-rose-600 text-white cursor-pointer">
-                        Reset User
+                        Reset Device
                       </button>
                     </td>
                   </tr>
@@ -228,14 +291,14 @@ if (admin) {
         </div>
 
         <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-3">
-          <h3 class="font-display text-base font-extrabold text-white">Log Aktivitas &amp; Perubahan IP Terbaru</h3>
+          <h3 class="font-display text-base font-extrabold text-white">Log Aktivitas, Gagal Login &amp; Perubahan IP</h3>
           <div class="overflow-x-auto max-h-72">
             <table class="w-full text-xs text-left">
               <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
                 <tr>
                   <th class="py-2 pr-2">Email</th>
                   <th class="py-2 pr-2">Aksi</th>
-                  <th class="py-2 pr-2">IP</th>
+                  <th class="py-2 pr-2">IP (Masked)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-white/[0.06]">
@@ -243,7 +306,7 @@ if (admin) {
                   <tr>
                     <td class="py-1.5 pr-2 text-slate-200 truncate max-w-[140px]">{l.email}</td>
                     <td class="py-1.5 pr-2">
-                      <span class={`font-mono text-[10px] px-1.5 py-0.5 rounded ${l.action === 'device_limit_hit' ? 'bg-rose-500/20 text-rose-300' : l.action === 'ip_change_detected' ? 'bg-amber-500/20 text-amber-300' : 'bg-white/5 text-slate-300'}`}>
+                      <span class={`font-mono text-[10px] px-1.5 py-0.5 rounded ${l.action === 'device_limit_hit' || l.action === 'login_failed' ? 'bg-rose-500/20 text-rose-300' : l.action === 'ip_change_detected' ? 'bg-amber-500/20 text-amber-300' : 'bg-white/5 text-slate-300'}`}>
                         {l.action}
                       </span>
                     </td>
@@ -265,7 +328,7 @@ if (admin) {
     <!-- ================================================================ -->
     <section id="tab-packs" class="admin-panel hidden space-y-4">
       <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-200">
-        Ubah harga (misal Lifetime Rp 99.000 atau per akun Rp 18.000), tempel link checkout produk spesifik di Lynk.id, dan tempel link <strong>YouTube Shorts</strong> untuk menampilkan preview video di halaman produk.
+        Ubah harga sementara (Rp 99.000 / Rp 18.000), tempel URL produk spesifik di Lynk.id, dan tempel link <strong>YouTube Shorts</strong> untuk langsung menampilkan video contoh di halaman paket.
       </div>
       <div class="grid md:grid-cols-2 gap-4">
         {packs.map((p) => (
@@ -313,11 +376,12 @@ if (admin) {
     </section>
 
     <!-- ================================================================ -->
-    <!-- TAB 3: UPDATE SKILL.MD & PUBLISH LIFETIME CHANGELOG              -->
+    <!-- TAB 3: UPDATE SKILL.MD (LOCAL SYNC OR QUICK WEB EDITOR)          -->
     <!-- ================================================================ -->
     <section id="tab-skills" class="admin-panel hidden space-y-4">
-      <div class="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <span>Edit langsung dokumen SKILL.md di sini agar semua member Lifetime langsung menerima update, atau jalankan <code class="text-orange-300 bg-black/50 px-1.5 py-0.5 rounded">npm run sync:skills</code> dari terminal lokal.</span>
+      <div class="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-slate-300 space-y-1">
+        <div><strong>Alur Update Lokal (Direkomendasikan):</strong> Edit file di folder lokal <code class="text-orange-300">Konten claude/.agents/skills/</code> lalu jalankan <code class="text-lime-pill bg-black/50 px-1.5 py-0.5 rounded">SKILL_VERSION=v1.1 npm run sync:skills</code> (atau instruksikan ke Antigravity). Seluruh file otomatis disanitasi dan langsung live untuk semua member Lifetime.</div>
+        <div><strong>Quick Web Editor:</strong> Anda juga bisa mengedit langsung dokumen di bawah ini jika butuh revisi cepat dari browser.</div>
       </div>
       <div class="grid lg:grid-cols-12 gap-5">
         <div class="lg:col-span-4 space-y-2 max-h-[650px] overflow-y-auto pr-1">
@@ -354,7 +418,7 @@ if (admin) {
             <input type="text" name="summary" id="se-summary" value={skills[0]?.summary || ''} class="w-full px-3 py-2 rounded-xl bg-[#07080C] border border-white/15 text-white outline-none" />
           </div>
           <div>
-            <label class="block text-slate-300 font-bold mb-1">Isi Lengkap Markdown (SKILL.md)</label>
+            <label class="block text-slate-300 font-bold mb-1">Isi Lengkap Markdown (SKILL.md — Disanitasi XSS Otomatis)</label>
             <textarea name="markdown_content" id="se-md" rows="16" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 text-slate-200 font-mono text-xs outline-none">{skills[0]?.markdown_content || ''}</textarea>
           </div>
           <div class="grid sm:grid-cols-2 gap-3 items-center">
@@ -385,16 +449,20 @@ if (admin) {
     <!-- ================================================================ -->
     <section id="tab-orders" class="admin-panel hidden space-y-6">
       <div class="p-5 rounded-2xl bg-[#0F1117] border border-electric/40 space-y-2">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Endpoint Webhook Lynk.id Otomatis</div>
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Endpoint Webhook Lynk.id (Fail-Closed SHA-256)</span>
+          <span class={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${webhookConfigured ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
+            {webhookConfigured ? 'LYNK_MERCHANT_KEY Aktif' : 'Terkunci Aman (Menunggu LYNK_MERCHANT_KEY)'}
+          </span>
+        </div>
         <p class="text-xs text-slate-300">
-          Tempel URL berikut di <strong>Dashboard Lynk.id → Settings → Integrations → Webhooks</strong>, lalu simpan Merchant Key ke Vercel Env Variable <code class="text-orange-300">LYNK_MERCHANT_KEY</code>:
+          Selama <code class="text-orange-300">LYNK_MERCHANT_KEY</code> belum diisi, endpoint menolak seluruh request (HTTP 503) agar tidak bisa di-spoof. Setelah Anda tempel URL ini di <strong>Lynk.id → Webhooks</strong> dan masukkan Merchant Key ke Vercel Env, akses pembeli aktif otomatis.
         </p>
         <div class="px-3.5 py-2.5 rounded-xl bg-[#07080C] border border-white/15 font-mono text-xs text-lime-pill select-all">
           {webhookUrl}
         </div>
       </div>
 
-      <!-- Service Orders (Jasa Scraping) -->
       <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
         <h2 class="font-display text-lg font-extrabold text-white">Pesanan Jasa Scraping Masuk ({serviceOrders.length})</h2>
         <div class="overflow-x-auto">
@@ -440,7 +508,6 @@ if (admin) {
         </div>
       </div>
 
-      <!-- Lynk Orders -->
       <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
         <h2 class="font-display text-lg font-extrabold text-white">Riwayat Order Lynk.id &amp; Manual ({orders.length})</h2>
         <div class="overflow-x-auto">
@@ -538,6 +605,45 @@ if (admin) {
       </div>
     </section>
 
+    <!-- ================================================================ -->
+    <!-- TAB 6: IMMUTABLE ADMIN SECURITY AUDIT TRAIL                      -->
+    <!-- ================================================================ -->
+    <section id="tab-security" class="admin-panel hidden space-y-4">
+      <div class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-white">Jejak Audit Keamanan Admin ({auditLogs.length})</h2>
+          <p class="text-xs text-slate-400">Setiap perubahan akses, reset password, suspend akun, dan perubahan harga tercatat otomatis beserta IP masked &amp; salted hash.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-[10px] uppercase text-slate-400 border-b border-white/10">
+              <tr>
+                <th class="py-2 pr-3">Waktu</th>
+                <th class="py-2 pr-3">Admin</th>
+                <th class="py-2 pr-3">Aksi</th>
+                <th class="py-2 pr-3">Target</th>
+                <th class="py-2">IP (Masked)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.06]">
+              {auditLogs.map((a) => (
+                <tr>
+                  <td class="py-2 pr-3 font-mono text-[10px] text-slate-400">{new Date(a.created_at).toLocaleString('id-ID')}</td>
+                  <td class="py-2 pr-3 text-slate-300">{a.admin_email}</td>
+                  <td class="py-2 pr-3 font-mono text-[11px] text-orange-300">{a.action}</td>
+                  <td class="py-2 pr-3 text-white">{a.target || '-'}</td>
+                  <td class="py-2 font-mono text-[10px] text-sky-300">{a.ip_masked}</td>
+                </tr>
+              ))}
+              {auditLogs.length === 0 && (
+                <tr><td colspan="5" class="py-5 text-center text-slate-500">Belum ada log audit admin.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <Footer />
@@ -552,6 +658,58 @@ if (admin) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal memproses permintaan.');
       return data;
+    }
+
+    // Safe DOM renderer for credentials output (zero innerHTML / zero DOM-XSS)
+    function renderCredentialCard(container: HTMLElement, titleText: string, passwordText: string, shareText: string, waUrl?: string) {
+      container.textContent = '';
+
+      const h = document.createElement('div');
+      h.className = 'font-bold text-emerald-300';
+      h.textContent = titleText;
+      container.appendChild(h);
+
+      const pwLine = document.createElement('div');
+      pwLine.appendChild(document.createTextNode('Password (tampil 1x, hash bcrypt di DB): '));
+      const pwStrong = document.createElement('strong');
+      pwStrong.className = 'font-mono text-white select-all';
+      pwStrong.textContent = passwordText;
+      pwLine.appendChild(pwStrong);
+      container.appendChild(pwLine);
+
+      const ta = document.createElement('textarea');
+      ta.rows = 5;
+      ta.readOnly = true;
+      ta.className = 'w-full p-2.5 rounded-lg bg-[#07080C] border border-white/10 text-[11px] text-slate-200 font-mono';
+      ta.value = shareText;
+      container.appendChild(ta);
+
+      const row = document.createElement('div');
+      row.className = 'flex flex-wrap gap-2';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn-ghost-dark text-xs px-3 py-2';
+      copyBtn.textContent = 'Salin Teks Akses';
+      copyBtn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(shareText);
+        copyBtn.textContent = 'Tersalin!';
+        setTimeout(() => { copyBtn.textContent = 'Salin Teks Akses'; }, 1500);
+      });
+      row.appendChild(copyBtn);
+
+      if (waUrl) {
+        const waA = document.createElement('a');
+        waA.href = waUrl;
+        waA.target = '_blank';
+        waA.rel = 'noopener noreferrer';
+        waA.className = 'btn-electric text-xs px-3 py-2';
+        waA.textContent = 'Kirim via WhatsApp Pembeli';
+        row.appendChild(waA);
+      }
+
+      container.appendChild(row);
+      container.classList.remove('hidden');
     }
 
     // Tab switching
@@ -584,21 +742,60 @@ if (admin) {
           display_name: fd.get('display_name'),
           whatsapp: fd.get('whatsapp'),
           scope: fd.get('scope'),
+          max_devices: fd.get('max_devices'),
           amount_idr: fd.get('amount_idr'),
           password: fd.get('password'),
         });
         if (grantRes) {
-          grantRes.innerHTML = `
-            <div class="font-bold text-emerald-300">Akses berhasil diaktifkan untuk ${data.email}!</div>
-            <div>Password: <strong class="font-mono text-white">${data.password}</strong></div>
-            <textarea rows="5" class="w-full p-2 rounded-lg bg-[#07080C] border border-white/10 text-[11px] text-slate-200 font-mono">${data.share_text}</textarea>
-            ${data.wa_url ? `<a href="${data.wa_url}" target="_blank" class="btn-electric text-xs px-3 py-2 inline-flex">Kirim Detail Akses ke WA Pembeli</a>` : ''}
-          `;
-          grantRes.classList.remove('hidden');
+          renderCredentialCard(
+            grantRes,
+            `Akses aktif untuk ${data.email} (${data.scope}, maks ${data.max_devices} device)`,
+            String(data.password || ''),
+            String(data.share_text || ''),
+            data.wa_url
+          );
         }
       } catch (err: any) {
         alert(err.message);
       }
+    });
+
+    // One-click member password reset
+    const quickOut = document.getElementById('quick-action-output');
+    document.querySelectorAll('[data-reset-pw]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-reset-pw') || '';
+        if (!confirm(`Generate password baru acak 14 karakter untuk ${email}?`)) return;
+        try {
+          const data = await postAdmin({ action: 'reset_member_password', email });
+          if (quickOut) {
+            renderCredentialCard(
+              quickOut,
+              `Password baru dibuat untuk ${data.email}`,
+              String(data.password || ''),
+              String(data.share_text || ''),
+              data.wa_url
+            );
+          }
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
+    });
+
+    // Suspend / Unsuspend member
+    document.querySelectorAll('[data-toggle-suspend]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-toggle-suspend') || '';
+        const suspend = btn.getAttribute('data-next-suspend') === 'true';
+        if (!confirm(`${suspend ? 'Suspend / blokir instan' : 'Aktifkan kembali'} akun ${email}?`)) return;
+        try {
+          await postAdmin({ action: 'toggle_suspend', email, suspend });
+          window.location.reload();
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
     });
 
     // Toggle entitlement
@@ -696,7 +893,6 @@ if (admin) {
       }
     });
 
-    // Service order status update
     document.querySelectorAll('[data-service-status]').forEach((sel) => {
       sel.addEventListener('change', async () => {
         try {
@@ -711,7 +907,6 @@ if (admin) {
       });
     });
 
-    // Scholarship edit forms
     document.querySelectorAll('.sch-edit-form').forEach((f) => {
       f.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -732,7 +927,6 @@ if (admin) {
       });
     });
 
-    // Legacy product edit forms
     document.querySelectorAll('.legacy-edit-form').forEach((f) => {
       f.addEventListener('submit', async (e) => {
         e.preventDefault();
