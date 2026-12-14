@@ -9,18 +9,30 @@ interface Props {
 }
 
 const {
-  title = 'BEACODE.HUB — Studio AI Skills Lifetime, Jasa Scraping & Beasiswa IT Gratis',
-  description = 'Akses Lifetime 6 Style Akun & 11 SKILL.md produksi video animasi AI end-to-end, jasa scraping komentar media sosial, katalog source code Lynk.id, dan panduan beasiswa IT gratis.',
+  title = 'BEACODE.HUB — Studio Animasi AI Lifetime Rp 39rb, Jasa Scraping & Beasiswa IT',
+  description = 'Akses Lifetime All-Access Rp 39.000: panduan 7 langkah end-to-end, 6 style akun animasi AI & 16 SKILL.md siap pasang, plus jasa scraping komentar dan beasiswa IT gratis.',
   hideBottomNav = false,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="id" class="dark">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('bc_theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/images/pijak_logo.svg" />
     <link rel="alternate icon" type="image/png" href="/images/favicon.png" />
     <meta name="generator" content={Astro.generator} />
@@ -38,7 +50,7 @@ const {
     />
     <title>{title}</title>
   </head>
-  <body class="bg-[#07080C] text-[#F4F4F2] font-sans selection:bg-ember/30 selection:text-white pb-20 md:pb-0">
+  <body class="bg-[#F7F7F5] text-[#111318] dark:bg-[#07080C] dark:text-[#F4F4F2] font-sans selection:bg-ember/20 selection:text-slate-900 dark:selection:text-white pb-20 md:pb-0 transition-colors duration-200">
     <div id="scroll-progress"></div>
     <div id="bc-nav-loader" aria-hidden="true"></div>
     <div id="bc-nav-pill" role="status" aria-live="polite">
@@ -92,32 +104,32 @@ const {
       </div>
     </div>
 
-    <!-- Global Product Quick-View Modal (Dark Obsidian Theme) -->
+    <!-- Global Product Quick-View Modal (Adaptive Light/Dark) -->
     <div
       id="product-modal"
-      class="fixed inset-0 z-[100] hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-md sm:p-4 opacity-0 transition-opacity duration-200"
+      class="fixed inset-0 z-[100] hidden items-end sm:items-center justify-center bg-slate-950/60 dark:bg-black/80 backdrop-blur-md sm:p-4 opacity-0 transition-opacity duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pm-title"
     >
       <div
         id="product-modal-panel"
-        class="relative w-full sm:max-w-2xl bg-[#0F1117] text-white rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl border border-white/15 transform translate-y-6 sm:scale-95 sm:translate-y-0 transition-all duration-200 max-h-[90vh] flex flex-col"
+        class="relative w-full sm:max-w-2xl bg-white dark:bg-[#0F1117] text-slate-900 dark:text-white rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-white/15 transform translate-y-6 sm:scale-95 sm:translate-y-0 transition-all duration-200 max-h-[90vh] flex flex-col"
       >
-        <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-[#161923] shrink-0">
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161923] shrink-0">
           <div class="flex items-center gap-2">
             <span
               id="pm-category"
-              class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-electric/20 text-sky-300 border border-electric/40"
+              class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-electric/20 text-electric dark:text-sky-300 border border-blue-200 dark:border-electric/40"
             >
               Kategori
             </span>
-            <span id="pm-subtype" class="text-[11px] font-semibold text-slate-400">Digital Asset</span>
+            <span id="pm-subtype" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Digital Asset</span>
           </div>
           <button
             id="pm-close"
             type="button"
-            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
             aria-label="Tutup detail produk"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -128,49 +140,49 @@ const {
 
         <div class="overflow-y-auto p-4 sm:p-5 space-y-4">
           <div class="flex flex-col sm:flex-row gap-4">
-            <div class="w-full sm:w-40 aspect-square rounded-xl overflow-hidden border border-white/10 bg-black shrink-0">
+            <div class="w-full sm:w-40 aspect-square rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black shrink-0">
               <img id="pm-img" src="" alt="" class="w-full h-full object-cover" />
             </div>
             <div class="flex flex-col flex-1 min-w-0">
               <span
                 id="pm-delivery"
-                class="inline-flex items-center gap-1.5 w-fit text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1.5"
+                class="inline-flex items-center gap-1.5 w-fit text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 mb-1.5"
               >
                 Instan via Lynk.id
               </span>
-              <h3 id="pm-title" class="font-display text-base sm:text-lg font-extrabold text-white leading-snug mb-1.5">
+              <h3 id="pm-title" class="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug mb-1.5">
                 Judul Produk
               </h3>
               <span
                 id="pm-tech"
-                class="inline-block w-fit text-xs font-semibold text-slate-300 bg-white/5 px-2.5 py-0.5 rounded-lg border border-white/10 mb-2"
+                class="inline-block w-fit text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-white/5 px-2.5 py-0.5 rounded-lg border border-slate-200 dark:border-white/10 mb-2"
               >
                 Tech Stack
               </span>
 
               <div class="mt-auto pt-1.5 flex items-baseline gap-2.5 flex-wrap">
-                <span id="pm-price" class="font-display text-2xl font-black text-orange-400 tracking-tight">Rp 25.000</span>
-                <span id="pm-orig-price" class="text-sm text-slate-500 line-through font-semibold hidden">Rp 150.000</span>
+                <span id="pm-price" class="font-display text-2xl font-black text-ember dark:text-orange-400 tracking-tight">Rp 25.000</span>
+                <span id="pm-orig-price" class="text-sm text-slate-400 dark:text-slate-500 line-through font-semibold hidden">Rp 150.000</span>
                 <span id="pm-discount" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-rose-600 text-white hidden">-90%</span>
               </div>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Deskripsi Produk</h4>
-            <p id="pm-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Deskripsi Produk</h4>
+            <p id="pm-desc" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
           </div>
 
           <div>
-            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Yang Didapatkan &amp; Fitur Utama</h4>
-            <ul id="pm-features" class="grid sm:grid-cols-2 gap-2 text-xs text-slate-200"></ul>
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Yang Didapatkan &amp; Fitur Utama</h4>
+            <ul id="pm-features" class="grid sm:grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-200"></ul>
           </div>
         </div>
 
-        <div class="px-5 py-3.5 border-t border-white/10 bg-[#161923] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <div class="px-5 py-3.5 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161923] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div class="text-center sm:text-left min-w-0">
-            <span id="pm-url-prefix" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Halaman Produk</span>
-            <strong id="pm-url-label" class="block text-xs font-extrabold text-white truncate">lynk.id/habib.creations</strong>
+            <span id="pm-url-prefix" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Halaman Produk</span>
+            <strong id="pm-url-label" class="block text-xs font-extrabold text-slate-900 dark:text-white truncate">lynk.id/habib.creations</strong>
           </div>
           <div class="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
             <button id="pm-close-btn" type="button" class="btn-ghost-dark text-xs font-bold px-4 py-2.5 flex-1 sm:flex-none">
@@ -181,7 +193,7 @@ const {
               href="https://lynk.id/habib.creations"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-electric text-xs sm:text-sm font-bold px-5 py-2.5 flex-1 sm:flex-none"
+              class="btn-ink text-xs sm:text-sm font-bold px-5 py-2.5 flex-1 sm:flex-none"
             >
               <span id="pm-cta-text">Beli Langsung di Lynk.id</span>
               <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -197,7 +209,7 @@ const {
     <button
       id="back-to-top"
       aria-label="Kembali ke atas"
-      class="hidden md:inline-flex fixed bottom-6 right-6 z-40 p-2.5 rounded-xl bg-[#161923]/95 text-slate-200 shadow-lg border border-white/15 hover:text-white hover:border-ember/60 hover:-translate-y-0.5 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 backdrop-blur-sm cursor-pointer"
+      class="hidden md:inline-flex fixed bottom-6 right-6 z-40 p-2.5 rounded-xl bg-white/95 dark:bg-[#161923]/95 text-slate-700 dark:text-slate-200 shadow-lg border border-slate-200 dark:border-white/15 hover:text-slate-900 dark:hover:text-white hover:border-ember/60 hover:-translate-y-0.5 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 backdrop-blur-sm cursor-pointer"
     >
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18" />
@@ -381,8 +393,8 @@ const {
           pmFeatures.innerHTML = '';
           (data.features || []).forEach((f: string) => {
             const li = document.createElement('li');
-            li.className = 'flex items-start gap-2 bg-white/[0.04] p-2.5 rounded-lg border border-white/10';
-            li.innerHTML = `<svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg><span></span>`;
+            li.className = 'flex items-start gap-2 bg-slate-50 dark:bg-white/[0.04] p-2.5 rounded-lg border border-slate-200 dark:border-white/10';
+            li.innerHTML = `<svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg><span></span>`;
             li.querySelector('span')!.textContent = f;
             pmFeatures.appendChild(li);
           });
@@ -434,6 +446,16 @@ const {
           closeLightbox();
           closeProductModal();
         }
+      });
+
+      // Global Theme Switcher (Default: Professional White Light Mode; Optional: Obsidian Dark Mode)
+      document.addEventListener('click', (e) => {
+        const themeBtn = (e.target as HTMLElement).closest('[data-theme-toggle]');
+        if (!themeBtn) return;
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('bc_theme', isDark ? 'dark' : 'light');
+        } catch {}
       });
 
       // Global Password Visibility Toggle (Eye Icon)

@@ -24,25 +24,27 @@ const lifetimePack = packs.find((p) => p.pack_type === 'lifetime') || packs[0];
 const accountPacks = packs.filter((p) => p.pack_type === 'account_pack');
 const topLegacy = legacyProducts.slice(0, 5);
 const waNumber = getContactWhatsApp();
+const lifetimePriceText = lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 39.000';
+const lifetimeOrigText = lifetimePack?.original_price_idr ? formatRupiah(lifetimePack.original_price_idr) : 'Rp 199.000';
+const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide').length;
 ---
 
 <Layout
-  title="BEACODE.HUB — Studio AI Skills Lifetime, Jasa Scraping & Beasiswa IT Gratis"
-  description="Portal resmi beacode: akses Lifetime 6 Style Akun & 11 SKILL.md produksi video animasi AI end-to-end, jasa scraping komentar media sosial, katalog source code Lynk.id, dan beasiswa IT gratis."
+  title="BEACODE.HUB — Studio Animasi AI Lifetime Rp 39rb, Jasa Scraping & Beasiswa IT"
+  description="Portal resmi BEACODE: satu akses Lifetime All-Access Rp 39.000 untuk panduan 7 langkah end-to-end, 6 style akun animasi AI & 16 SKILL.md siap pasang, plus jasa scraping komentar dan beasiswa IT gratis."
 >
   <Navbar />
 
-  <main class="pt-20 pb-12 px-3 sm:px-6 max-w-[1380px] mx-auto space-y-14">
+  <main class="pt-20 pb-14 px-3 sm:px-6 max-w-[1340px] mx-auto space-y-14">
 
     <!-- ================================================================ -->
-    <!-- HERO SHELL (Bet500-Inspired Dark Obsidian Rounded Frame + Mascot) -->
+    <!-- HERO SHELL (Professional White Editorial + Adaptive Dark Mode)   -->
     <!-- ================================================================ -->
-    <section class="relative rounded-[28px] bg-[#0C0E14] border border-white/[0.08] overflow-visible shadow-2xl">
-      <!-- Ambient Ember & Electric Depth Glows -->
+    <section class="relative rounded-[28px] bg-white dark:bg-[#0C0E14] border border-slate-200/90 dark:border-white/[0.08] overflow-visible shadow-sm dark:shadow-2xl">
+      <!-- Subtle Warm Ambient Glow -->
       <div class="absolute inset-0 rounded-[28px] overflow-hidden pointer-events-none">
-        <div class="absolute -top-24 right-[8%] w-[520px] h-[520px] rounded-full bg-ember/25 blur-[130px]"></div>
-        <div class="absolute bottom-0 left-[12%] w-[420px] h-[280px] rounded-full bg-electric/15 blur-[120px]"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_35%,rgba(230,91,27,0.16),transparent_58%)]"></div>
+        <div class="absolute -top-24 right-[8%] w-[480px] h-[480px] rounded-full bg-ember/[0.09] dark:bg-ember/25 blur-[120px]"></div>
+        <div class="absolute bottom-0 left-[12%] w-[400px] h-[260px] rounded-full bg-electric/[0.07] dark:bg-electric/15 blur-[110px]"></div>
       </div>
 
       <div class="relative z-10 px-5 sm:px-10 pt-8 sm:pt-12 pb-10">
@@ -50,50 +52,48 @@ const waNumber = getContactWhatsApp();
         <div class="grid lg:grid-cols-12 gap-8 items-center">
           <!-- Left Editorial Typography & Actions -->
           <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-bold text-slate-300">
-              <span class="w-2 h-2 rounded-full bg-lime-pill animate-pulse"></span>
-              <span>6 Style Akun Studio • {skills.length} Panduan &amp; SKILL.md • Update Lifetime</span>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/[0.06] border border-slate-200/90 dark:border-white/10 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-ember animate-pulse"></span>
+              <span>1 Akses Lifetime {lifetimePriceText} • 6 Style Akun • {skillOnlyCount} File SKILL.md</span>
             </div>
 
-            <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.7rem] font-extrabold uppercase tracking-tight leading-[1.03] text-white">
-              BIKIN VIDEO AI.<br />
-              <span class="bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
-                END TO END.
-              </span>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-extrabold uppercase tracking-tight leading-[1.04] text-slate-900 dark:text-white">
+              BIKIN ANIMASI AI.<br />
+              <span class="text-ember">END TO END.</span>
             </h1>
 
-            <p class="text-sm sm:text-[15px] text-slate-400 leading-relaxed max-w-xl">
-              Satu portal untuk <strong class="text-white">6 style akun animasi AI</strong> lengkap dengan file <code class="text-orange-300 bg-white/5 px-1.5 py-0.5 rounded text-xs">SKILL.md</code> siap pasang di Claude Code, Codex CLI, &amp; Antigravity — plus jasa scraping komentar untuk riset dan info beasiswa IT gratis.
+            <p class="text-sm sm:text-[15px] text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+              Panduan interaktif 7 langkah dari nol sampai render MP4 plus <strong class="text-slate-900 dark:text-white">6 style akun animasi AI</strong> dengan file <code class="text-ember dark:text-orange-300 bg-orange-50 dark:bg-white/5 px-1.5 py-0.5 rounded text-xs font-mono">SKILL.md</code> siap pasang di Claude Code, Codex CLI, &amp; Antigravity — dilengkapi jasa scraping komentar dan info beasiswa IT gratis.
             </p>
 
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="/studio/lifetime-all-access" class="btn-electric px-6 py-3 text-sm gap-2">
-                <span>Buka Lifetime {lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 99.000'}</span>
+              <a href="/studio/lifetime-all-access" class="btn-ink px-6 py-3 text-sm gap-2">
+                <span>Buka Lifetime All-Access — {lifetimePriceText}</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
               </a>
               <a href="/akses/login" class="btn-ghost-dark px-5 py-3 text-sm gap-2">
-                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-ember" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                 </svg>
-                <span>Masuk Portal Member</span>
+                <span>Masuk Portal Guide</span>
               </a>
             </div>
 
             <!-- Compact Verified Proof Strip -->
-            <div class="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400 border-t border-white/[0.08]">
-              <div><strong class="text-white font-display text-sm">6</strong> Style Akun Siap Pakai</div>
-              <div><strong class="text-white font-display text-sm">11</strong> File SKILL.md Teruji</div>
-              <div><strong class="text-white font-display text-sm">4</strong> Panduan Pemula Nol-ke-Render</div>
-              <div><strong class="text-emerald-400 font-display text-sm">{scholarships.length}</strong> Beasiswa IT Aktif</div>
+            <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200/80 dark:border-white/[0.08]">
+              <div><strong class="text-slate-900 dark:text-white font-display text-sm">6</strong> Style Akun Terbuka Semua</div>
+              <div><strong class="text-slate-900 dark:text-white font-display text-sm">{skillOnlyCount}</strong> File SKILL.md &amp; Guardrail</div>
+              <div><strong class="text-slate-900 dark:text-white font-display text-sm">7</strong> Tahap Guide Interaktif</div>
+              <div><strong class="text-emerald-600 dark:text-emerald-400 font-display text-sm">{scholarships.length}</strong> Beasiswa IT Gratis</div>
             </div>
           </div>
 
-          <!-- Right Brand-New Original 3D Mascot (True Transparent PNG) -->
+          <!-- Right Original 3D Mascot (True Transparent PNG) -->
           <div class="lg:col-span-5 flex justify-center lg:justify-end relative">
-            <div class="relative w-72 sm:w-80 lg:w-[400px] aspect-square animate-float-slow">
-              <div class="absolute inset-6 rounded-full bg-gradient-to-tr from-ember/35 via-orange-500/20 to-electric/20 blur-3xl pointer-events-none"></div>
+            <div class="relative w-64 sm:w-72 lg:w-[370px] aspect-square animate-float-slow">
+              <div class="absolute inset-8 rounded-full bg-gradient-to-tr from-ember/25 via-orange-400/15 to-electric/15 blur-3xl pointer-events-none"></div>
               <img
                 src="/images/brand/beacode_mascot_hero.png"
                 alt="Maskot 3D Resmi BEACODE Studio AI"
@@ -101,27 +101,27 @@ const waNumber = getContactWhatsApp();
                 height="754"
                 loading="eager"
                 decoding="async"
-                class="relative z-10 w-full h-full object-contain drop-shadow-[0_24px_45px_rgba(230,91,27,0.32)] select-none"
+                class="relative z-10 w-full h-full object-contain drop-shadow-[0_20px_35px_rgba(230,91,27,0.22)] select-none"
               />
             </div>
           </div>
         </div>
 
         <!-- ============================================================ -->
-        <!-- BEACODE ORIGINALS: TILTED LIFETIME CARD + 6 PORTRAIT CARDS   -->
+        <!-- BEACODE ORIGINALS: LIFETIME MASTER + 6 INCLUDED STYLE CARDS  -->
         <!-- ============================================================ -->
         <div class="mt-8 sm:mt-10">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2.5">
-              <h2 class="font-display text-base sm:text-lg font-extrabold tracking-tight text-white uppercase">
-                BEACODE Studio Originals
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="font-display text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white uppercase">
+                6 Style Animasi dalam 1 Akses Lifetime
               </h2>
-              <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">
-                Lifetime {lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 99.000'} • Satuan Rp 18.000
+              <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 dark:bg-white/[0.06] text-ember dark:text-orange-300 border border-orange-200 dark:border-white/10">
+                Semua Terbuka Sekaligus • {lifetimePriceText}
               </span>
             </div>
-            <a href="/studio" class="text-xs font-bold text-slate-300 hover:text-white inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 transition-colors">
-              <span>Lihat Semua</span>
+            <a href="/studio" class="text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.06] border border-slate-200 dark:border-white/10 transition-colors shrink-0">
+              <span>Lihat Silabus</span>
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
@@ -129,11 +129,11 @@ const waNumber = getContactWhatsApp();
           </div>
 
           <div class="flex flex-col xl:flex-row gap-5 items-stretch">
-            <!-- Left Tilted Featured Lifetime Card (Bet500 Breakout Card Signature) -->
+            <!-- Left Tilted Featured Lifetime Card -->
             {lifetimePack && (
               <a
                 href={`/studio/${lifetimePack.slug}`}
-                class="featured-tilted-card relative xl:w-[235px] shrink-0 rounded-2xl overflow-hidden border border-orange-500/40 shadow-glow-crimson group flex flex-col justify-end min-h-[260px] xl:min-h-[285px]"
+                class="featured-tilted-card relative xl:w-[235px] shrink-0 rounded-2xl overflow-hidden border border-ember/50 shadow-glow-crimson group flex flex-col justify-end min-h-[260px] xl:min-h-[285px]"
               >
                 <img
                   src={lifetimePack.cover_image}
@@ -142,26 +142,25 @@ const waNumber = getContactWhatsApp();
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#07080C] via-[#07080C]/45 to-transparent"></div>
                 <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-lime-pill text-[#07080C] text-[10px] font-black uppercase tracking-wider shadow-md">
-                  ALL-IN • {formatRupiah(lifetimePack.price_idr)}
+                  ALL-IN • {lifetimePriceText}
                 </span>
                 <div class="relative z-10 p-4 text-center space-y-1.5">
                   <div class="font-display text-xl font-black uppercase tracking-tight text-white drop-shadow">
                     LIFETIME
                   </div>
-                  <div class="inline-block px-2.5 py-0.5 rounded-md border border-white/30 bg-black/45 backdrop-blur-sm text-[9px] font-extrabold uppercase tracking-wider text-orange-200">
-                    SEMUA 6 STYLE + UPDATE
+                  <div class="inline-block px-2.5 py-0.5 rounded-md border border-white/30 bg-black/50 backdrop-blur-sm text-[9px] font-extrabold uppercase tracking-wider text-orange-200">
+                    6 STYLE + 16 SKILL + GUIDE
                   </div>
                 </div>
               </a>
             )}
 
-            <!-- Right 6 Account Style Portrait Cards (2:3 Saturated Color Rail) -->
+            <!-- Right 6 Account Style Portrait Cards (All Included Inside Lifetime) -->
             <div class="flex-1 flex gap-3 overflow-x-auto no-scrollbar pb-2 xl:grid xl:grid-cols-6">
-              {accountPacks.map((pack) => (
+              {accountPacks.map((pack, idx) => (
                 <a
                   href={`/studio/${pack.slug}`}
-                  class="studio-portrait-card relative w-[152px] sm:w-[168px] xl:w-auto shrink-0 aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 hover:border-white/30 group flex flex-col justify-end bg-[#0F1117]"
-                  style={`box-shadow: 0 10px 28px -10px ${pack.accent_hex}66;`}
+                  class="studio-portrait-card relative w-[152px] sm:w-[168px] xl:w-auto shrink-0 aspect-[2/3] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 hover:border-ember/60 group flex flex-col justify-end bg-[#0F1117]"
                 >
                   <img
                     src={pack.cover_image}
@@ -171,16 +170,16 @@ const waNumber = getContactWhatsApp();
                   />
                   <div
                     class="absolute inset-0 pointer-events-none"
-                    style={`background: linear-gradient(180deg, ${pack.accent_hex}28 0%, transparent 38%, rgba(7,8,12,0.92) 92%);`}
+                    style={`background: linear-gradient(180deg, ${pack.accent_hex}25 0%, transparent 40%, rgba(7,8,12,0.92) 92%);`}
                   ></div>
-                  <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-lime-pill text-[#07080C] text-[9px] font-black uppercase tracking-wide shadow">
-                    {formatRupiah(pack.price_idr)}
+                  <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-white/95 text-slate-900 text-[9px] font-black uppercase tracking-wide shadow">
+                    Style {idx + 1}/6
                   </span>
                   <div class="relative z-10 p-3 text-center space-y-1">
                     <div class="font-display text-sm font-extrabold uppercase tracking-tight text-white leading-tight drop-shadow">
                       {pack.short_title}
                     </div>
-                    <div class="inline-block px-2 py-0.5 rounded border border-white/25 bg-black/50 text-[8px] font-bold uppercase tracking-widest text-slate-200">
+                    <div class="inline-block px-2 py-0.5 rounded border border-white/25 bg-black/55 text-[8px] font-bold uppercase tracking-widest text-slate-200">
                       {pack.badge_text}
                     </div>
                   </div>
@@ -191,27 +190,27 @@ const waNumber = getContactWhatsApp();
         </div>
 
         <!-- ============================================================ -->
-        <!-- CATEGORY CHIPS + SEARCH PILL BAR (Bet500 Lobby Bar)          -->
+        <!-- CATEGORY CHIPS + SEARCH PILL BAR                             -->
         <!-- ============================================================ -->
-        <div class="mt-7 pt-5 border-t border-white/[0.08] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div class="mt-7 pt-5 border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
-            <a href="#lantai" class="px-3.5 py-2 rounded-xl bg-white/12 text-white border border-white/15 text-xs font-bold shrink-0 inline-flex items-center gap-1.5">
-              <span>Lobby Hub</span>
+            <a href="#lantai" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white/12 text-white border border-slate-900 dark:border-white/15 text-xs font-bold shrink-0">
+              Ringkasan Hub
             </a>
-            <a href="/studio" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
-              Studio AI (6 Akun)
+            <a href="/studio" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.09] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
+              Studio AI (6 Style)
             </a>
-            <a href="/studio/lifetime-all-access" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-orange-300 hover:text-orange-200 border border-ember/30 text-xs font-bold shrink-0 transition-colors">
-              Lifetime Rp 99rb
+            <a href="/studio/lifetime-all-access" class="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 dark:bg-white/[0.04] dark:hover:bg-white/[0.09] text-ember dark:text-orange-300 border border-orange-200 dark:border-ember/30 text-xs font-bold shrink-0 transition-colors">
+              Lifetime {lifetimePriceText}
             </a>
-            <a href="/jasa" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
+            <a href="/jasa" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.09] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
               Jasa Scraping
             </a>
-            <a href="#beasiswa" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-emerald-300 hover:text-emerald-200 border border-emerald-500/25 text-xs font-bold shrink-0 transition-colors">
+            <a href="#beasiswa" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-white/[0.04] dark:hover:bg-white/[0.09] text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/25 text-xs font-bold shrink-0 transition-colors">
               Beasiswa Gratis
             </a>
-            <a href="/katalog" class="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white border border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
-              Katalog 14 Produk
+            <a href="/katalog" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.09] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] text-xs font-bold shrink-0 transition-colors">
+              Katalog {legacyProducts.length} Produk
             </a>
           </div>
 
@@ -225,7 +224,7 @@ const waNumber = getContactWhatsApp();
               name="q"
               aria-label="Cari produk katalog"
               placeholder="Cari produk, dataset, python..."
-              class="w-full pl-10 pr-4 py-2 rounded-full bg-white/[0.05] border border-white/10 focus:border-electric text-xs text-white placeholder:text-slate-500 outline-none transition-colors"
+              class="w-full pl-10 pr-4 py-2 rounded-full bg-slate-50 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 focus:border-electric text-xs text-slate-900 dark:text-white placeholder:text-slate-400 outline-none transition-colors"
             />
           </form>
         </div>
@@ -238,159 +237,148 @@ const waNumber = getContactWhatsApp();
     <section id="lantai" class="space-y-5 reveal-on-scroll">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember-bright">Tiga Jalur Utama</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">Tiga Jalur Utama</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
             Pilih Jalur Sesuai Kebutuhanmu
           </h2>
         </div>
-        <p class="text-xs text-slate-400 max-w-md">
+        <p class="text-xs text-slate-600 dark:text-slate-400 max-w-md">
           Semua produk digital diproses via Lynk.id agar aman dan rapi. Khusus jasa scraping dikoordinasikan langsung lewat WhatsApp.
         </p>
       </div>
 
       <div class="grid md:grid-cols-3 gap-4">
         <!-- Lantai 1: Studio AI -->
-        <div class="p-6 rounded-2xl bg-[#0F1117] border border-ember/30 hover:border-ember/60 transition-all flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute -top-12 -right-12 w-36 h-36 bg-ember/15 rounded-full blur-2xl pointer-events-none"></div>
-          <div class="space-y-3 relative z-10">
+        <div class="p-6 rounded-2xl bc-card hover:border-ember/50 transition-all flex flex-col justify-between">
+          <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-ember/20 text-orange-300 border border-ember/30">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-orange-50 dark:bg-ember/20 text-ember dark:text-orange-300 border border-orange-200 dark:border-ember/30">
                 Lantai 1 • Produk Utama
               </span>
-              <span class="text-[11px] font-bold text-slate-400">Bayar via Lynk.id</span>
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Bayar via Lynk.id</span>
             </div>
-            <h3 class="font-display text-xl font-extrabold text-white">Studio AI Skills &amp; Panduan</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Beli akses Lifetime (Rp 99.000) atau per style akun (Rp 18.000). Dapatkan 11 SKILL.md siap pasang, panduan instalasi Claude Code / Codex / Antigravity dari nol, dan update selamanya di portal <code class="text-slate-200">/akses</code>.
+            <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Studio Animasi AI Lifetime</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Sekali bayar <strong class="text-slate-900 dark:text-white">{lifetimePriceText}</strong> buka seluruh <strong class="text-slate-900 dark:text-white">6 style akun</strong>, <strong class="text-slate-900 dark:text-white">{skillOnlyCount} file SKILL.md</strong>, dan panduan 7 langkah pemula di portal interaktif <code class="text-ember dark:text-orange-300">/akses</code>.
             </p>
           </div>
-          <div class="pt-5 mt-5 border-t border-white/[0.08] flex items-center gap-2 relative z-10">
-            <a href="/studio" class="btn-ember text-xs px-4 py-2.5 flex-1">Jelajahi Studio AI</a>
+          <div class="pt-5 mt-5 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center gap-2">
+            <a href="/studio/lifetime-all-access" class="btn-ink text-xs px-4 py-2.5 flex-1">Lihat Paket {lifetimePriceText}</a>
             <a href="/akses/login" class="btn-ghost-dark text-xs px-3.5 py-2.5">Login</a>
           </div>
         </div>
 
         <!-- Lantai 2: Jasa Scraping -->
-        <div class="p-6 rounded-2xl bg-[#0F1117] border border-electric/30 hover:border-electric/60 transition-all flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute -top-12 -right-12 w-36 h-36 bg-electric/15 rounded-full blur-2xl pointer-events-none"></div>
-          <div class="space-y-3 relative z-10">
+        <div class="p-6 rounded-2xl bc-card hover:border-electric/50 transition-all flex flex-col justify-between">
+          <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-electric/20 text-sky-300 border border-electric/30">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-blue-50 dark:bg-electric/20 text-electric dark:text-sky-300 border border-blue-200 dark:border-electric/30">
                 Lantai 2 • Layanan Jasa
               </span>
-              <span class="text-[11px] font-bold text-slate-400">Order via WhatsApp</span>
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Order via WhatsApp</span>
             </div>
-            <h3 class="font-display text-xl font-extrabold text-white">Jasa Scraping Komentar</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Tarik ribuan komentar YouTube, TikTok, atau Instagram ke file CSV bersih untuk riset skripsi dan analisis sentimen. Mulai <strong class="text-white">Rp 10/komentar</strong> atau promo <strong class="text-lime-pill">Rp 5/komentar</strong> (min. 10.000 komentar).
+            <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Jasa Scraping Komentar</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Tarik ribuan komentar YouTube, TikTok, atau Instagram ke file CSV bersih untuk riset skripsi dan analisis sentimen. Mulai <strong class="text-slate-900 dark:text-white">Rp 10/komentar</strong> atau promo <strong class="text-emerald-600 dark:text-lime-pill">Rp 5/komentar</strong> (min. 10.000 komentar).
             </p>
           </div>
-          <div class="pt-5 mt-5 border-t border-white/[0.08] flex items-center gap-2 relative z-10">
+          <div class="pt-5 mt-5 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center gap-2">
             <a href="/jasa" class="btn-electric text-xs px-4 py-2.5 flex-1">Hitung Harga &amp; Pesan</a>
           </div>
         </div>
 
         <!-- Lantai 3: Beasiswa Gratis -->
-        <div class="p-6 rounded-2xl bg-[#0F1117] border border-emerald-500/30 hover:border-emerald-500/60 transition-all flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
-          <div class="space-y-3 relative z-10">
+        <div class="p-6 rounded-2xl bc-card hover:border-emerald-500/50 transition-all flex flex-col justify-between">
+          <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
                 Lantai 3 • 100% Gratis
               </span>
-              <span class="text-[11px] font-bold text-slate-400">Resmi Dicoding</span>
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Resmi Dicoding</span>
             </div>
-            <h3 class="font-display text-xl font-extrabold text-white">Beasiswa Coding &amp; AI</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Panduan lengkap pendaftaran beasiswa gratis <strong class="text-white">Pijak 2027 (IBM SkillsBuild)</strong> dan <strong class="text-white">AI Camp 2026 (DBS Foundation)</strong> beserta contoh tangkapan layar validasi misi wajib.
+            <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Beasiswa Coding &amp; AI</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Panduan lengkap pendaftaran beasiswa gratis <strong class="text-slate-900 dark:text-white">Pijak 2027 (IBM SkillsBuild)</strong> dan <strong class="text-slate-900 dark:text-white">AI Camp 2026 (DBS Foundation)</strong> beserta contoh tangkapan layar validasi misi wajib.
             </p>
           </div>
-          <div class="pt-5 mt-5 border-t border-white/[0.08] flex items-center gap-2 relative z-10">
-            <a href="/pijak-2027" class="btn-ghost-dark text-xs px-3.5 py-2.5 flex-1 border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/15">Pijak 2027</a>
-            <a href="/ai-camp-2026" class="btn-ghost-dark text-xs px-3.5 py-2.5 flex-1 border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/15">AI Camp 2026</a>
+          <div class="pt-5 mt-5 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center gap-2">
+            <a href="/pijak-2027" class="btn-ghost-dark text-xs px-3.5 py-2.5 flex-1">Pijak 2027</a>
+            <a href="/ai-camp-2026" class="btn-ghost-dark text-xs px-3.5 py-2.5 flex-1">AI Camp 2026</a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ================================================================ -->
-    <!-- PRICING COMPARISON (Dark Mode Glowing Cards — Lifetime vs Pack)  -->
+    <!-- SINGLE UNIFIED OFFER: LIFETIME ALL-ACCESS RP 39.000              -->
     <!-- ================================================================ -->
-    <section class="reveal-on-scroll space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember-bright">Skema Akses Studio AI</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
-            Sekali Bayar di Lynk.id, Akses Selamanya
-          </h2>
-        </div>
-        <a href="/studio" class="text-xs font-bold text-sky-400 hover:text-sky-300">
-          Lihat silabus 15 dokumen &amp; preview gratis →
-        </a>
-      </div>
-
-      <div class="grid lg:grid-cols-12 gap-5 items-stretch">
-        <!-- Single Account Pack Card -->
-        <div class="lg:col-span-5 p-6 sm:p-7 rounded-2xl bg-[#0F1117] border border-white/10 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Paket Per Style Akun</span>
-              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] text-slate-300 border border-white/10">6 Pilihan Gaya</span>
-            </div>
-            <div class="flex items-baseline gap-2">
-              <span class="font-display text-4xl font-extrabold text-white">Rp 18.000</span>
-              <span class="text-xs text-slate-500 line-through">Rp 45.000</span>
-              <span class="text-xs text-slate-400">/ style akun</span>
-            </div>
-            <p class="text-xs text-slate-400 leading-relaxed">
-              Cocok jika Anda ingin fokus membangun satu gaya channel dulu (misal khusus 3D X-Ray Coba Bikin atau 2.5D Horor Gang Senja).
-            </p>
-            <ul class="space-y-2.5 pt-2 text-xs text-slate-300">
-              <li class="flex items-start gap-2.5">
-                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                <span>SKILL.md khusus 1 Style Akun pilihan Anda</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                <span>Bonus 4 Panduan Pemula End-to-End (Instalasi CLI &amp; Render)</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                <span>Bonus 3 Master Skill Global (Multi-Scene SFX, Finishing DOF, Micro-Shorts)</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                <span>Update lifetime untuk style akun tersebut di portal /akses</span>
-              </li>
-            </ul>
+    {lifetimePack && (
+      <section class="reveal-on-scroll space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">1 Paket All-In Tanpa Pusing</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+              Sekali Bayar {lifetimePriceText}, Semua Style &amp; Guide Terbuka Selamanya
+            </h2>
           </div>
-          <div class="pt-6 mt-6 border-t border-white/[0.08]">
-            <a href="/studio" class="btn-ghost-dark w-full py-3 text-xs font-extrabold">
-              Pilih 1 dari 6 Style Akun
-            </a>
-          </div>
+          <a href="/studio" class="text-xs font-bold text-electric dark:text-sky-400 hover:underline">
+            Lihat silabus {skills.length} dokumen &amp; preview gratis →
+          </a>
         </div>
 
-        <!-- Featured Lifetime All-Access Card (Ember Edge Glow) -->
-        {lifetimePack && (
-          <div class="lg:col-span-7 p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-[#1A100D] via-[#121118] to-[#0F1117] border border-ember/60 shadow-glow-ember flex flex-col justify-between relative overflow-hidden">
+        <div class="grid lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Left: Inside Portal Guide Preview -->
+          <div class="lg:col-span-6 p-6 sm:p-7 rounded-2xl bc-card flex flex-col justify-between space-y-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Alur Belajar di Portal /akses</span>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">Ramah Pemula</span>
+              </div>
+              <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+                Tidak Perlu Beli Satuan — Pilih Style Langsung di Dalam Guide
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Begitu login ke <code class="font-mono text-ember">/akses</code>, Anda dipandu tahap demi tahap dari kiri ke kanan: mulai dari memahami cara kerja animasi berbasis kode, menyiapkan folder kerja, memasang 3 lapis <code class="font-mono">SKILL.md</code>, hingga memilih salah satu dari 6 gaya akun siap produksi.
+              </p>
+
+              <div class="space-y-2.5 pt-1">
+                {[
+                  { num: '01', label: 'Konsep & Setup Awal', desc: 'Rekomendasi tools (Claude Code / Codex / Antigravity), struktur folder & FFmpeg.' },
+                  { num: '02', label: 'Pasang 3 Lapis SKILL.md', desc: '6 Global Skill + 3 Lintas Akun + 7 Skill Spesifik (termasuk 2 skill Nalar Lab).' },
+                  { num: '03', label: 'Alur 7 Langkah & Prompt Siap Salin', desc: 'Dari 1 baris ide → naskah → scene → suara → cek error → render MP4 9:16.' },
+                  { num: '04', label: 'Pilih 6 Style Akun Bebas', desc: 'Pindah gaya kapan saja: Nalar Lab, Nalar Rasa, Ruang Tadabbur, Berita, Coba Bikin, Gang Senja.' },
+                ].map((step) => (
+                  <div class="flex items-start gap-3 p-3 rounded-xl bc-card-muted">
+                    <span class="w-7 h-7 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-mono text-[11px] font-black flex items-center justify-center shrink-0">
+                      {step.num}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-slate-900 dark:text-white">{step.label}</div>
+                      <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">{step.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Featured Lifetime All-Access Offer Card -->
+          <div class="lg:col-span-6 p-6 sm:p-8 rounded-2xl bg-slate-900 dark:bg-gradient-to-br dark:from-[#1A100D] dark:via-[#121118] dark:to-[#0F1117] text-white border border-slate-800 dark:border-ember/60 shadow-xl flex flex-col justify-between relative overflow-hidden">
             <div class="absolute -top-16 -right-16 w-64 h-64 bg-ember/25 rounded-full blur-3xl pointer-events-none"></div>
             <div class="space-y-4 relative z-10">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-300">Lifetime All-Access Vault</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-300">Lifetime All-Access Portal</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-lime-pill text-[#07080C] text-[10px] font-black uppercase">
-                  Paling Hemat • Semua Terbuka
+                  1 Harga • Semua Terbuka
                 </span>
               </div>
               <div class="flex items-baseline gap-3 flex-wrap">
                 <span class="font-display text-4xl sm:text-5xl font-extrabold text-white">
-                  {formatRupiah(lifetimePack.price_idr)}
+                  {lifetimePriceText}
                 </span>
-                {lifetimePack.original_price_idr && (
-                  <span class="text-sm text-slate-400 line-through font-semibold">
-                    {formatRupiah(lifetimePack.original_price_idr)}
-                  </span>
-                )}
+                <span class="text-sm text-slate-400 line-through font-semibold">
+                  {lifetimeOrigText}
+                </span>
                 <span class="text-xs font-semibold text-orange-200">sekali bayar, tanpa langganan</span>
               </div>
               <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -398,7 +386,7 @@ const waNumber = getContactWhatsApp();
               </p>
               <div class="grid sm:grid-cols-2 gap-2.5 pt-2 text-xs text-slate-200">
                 {lifetimePack.highlights.map((h) => (
-                  <div class="flex items-start gap-2 bg-white/[0.04] p-2.5 rounded-xl border border-white/10">
+                  <div class="flex items-start gap-2 bg-white/[0.06] p-2.5 rounded-xl border border-white/10">
                     <svg class="w-4 h-4 text-lime-pill shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                     <span>{h}</span>
                   </div>
@@ -413,19 +401,19 @@ const waNumber = getContactWhatsApp();
                 rel="noopener noreferrer"
                 class="btn-ember w-full sm:flex-1 py-3.5 text-sm font-extrabold gap-2"
               >
-                <span>Beli Lifetime via Lynk.id</span>
+                <span>Beli Lifetime {lifetimePriceText} via Lynk.id</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
               </a>
-              <a href={`/studio/${lifetimePack.slug}`} class="btn-ghost-dark w-full sm:w-auto px-5 py-3.5 text-xs font-bold">
-                Detail Isi Paket
+              <a href={`/studio/${lifetimePack.slug}`} class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold w-full sm:w-auto text-center transition-colors">
+                Detail &amp; Video Contoh
               </a>
             </div>
           </div>
-        )}
-      </div>
-    </section>
+        </div>
+      </section>
+    )}
 
     <!-- ================================================================ -->
     <!-- BEASISWA IT GRATIS (Pijak 2027 & AI Camp 2026 — Live Supabase)   -->
@@ -433,44 +421,44 @@ const waNumber = getContactWhatsApp();
     <section id="beasiswa" class="reveal-on-scroll space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Program Beasiswa Resmi Gratis</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Program Beasiswa Resmi Gratis</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
             Beasiswa Coding &amp; AI Aktif 2026–2027
           </h2>
         </div>
-        <div class="text-xs font-mono font-bold text-amber-300 bg-white/[0.04] border border-white/10 px-3 py-1.5 rounded-lg w-fit">
+        <div class="text-xs font-mono font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-white/[0.04] border border-amber-200 dark:border-white/10 px-3 py-1.5 rounded-lg w-fit">
           Batas Pijak: <span id="home-pijak-countdown">--h --j --m</span>
         </div>
       </div>
 
       <div class="grid md:grid-cols-2 gap-5">
         {scholarships.map((sch) => (
-          <article class="rounded-2xl bg-[#0F1117] border border-white/10 hover:border-emerald-500/40 transition-all overflow-hidden flex flex-col justify-between">
+          <article class="rounded-2xl bc-card hover:border-emerald-500/50 transition-all overflow-hidden flex flex-col justify-between">
             <div>
-              <div class="relative h-48 bg-[#0A101F] overflow-hidden border-b border-white/10">
+              <div class="relative h-48 bg-[#0A101F] overflow-hidden border-b border-slate-200 dark:border-white/10">
                 <img
                   src={sch.banner_image}
                   alt={sch.title}
                   class={`w-full h-full opacity-95 ${sch.id === 'ai-camp-2026' ? 'object-contain p-4 pt-9 pb-9 bg-[#0B1224]' : 'object-cover'}`}
                   loading="lazy"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0F1117]/80 via-transparent to-black/25 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none"></div>
                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-500 text-[#07080C] text-[10px] font-black uppercase tracking-wider">
                   {sch.badge}
                 </span>
-                <span class="absolute bottom-3 left-3 text-[11px] font-bold text-slate-200 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
+                <span class="absolute bottom-3 left-3 text-[11px] font-bold text-slate-100 bg-black/65 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
                   {sch.provider}
                 </span>
               </div>
               <div class="p-5 space-y-3">
-                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-400">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                   <span>{sch.quota}</span>
-                  <span class="text-amber-300">{sch.deadline_label}</span>
+                  <span class="text-amber-700 dark:text-amber-300">{sch.deadline_label}</span>
                 </div>
-                <h3 class="font-display text-lg sm:text-xl font-extrabold text-white">{sch.title}</h3>
-                <p class="text-xs text-slate-400 leading-relaxed">{sch.summary}</p>
-                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
-                  <strong class="text-amber-300 uppercase text-[10px] tracking-wider block mb-0.5">Syarat Wajib Seleksi</strong>
+                <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">{sch.title}</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{sch.summary}</p>
+                <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                  <strong class="text-amber-800 dark:text-amber-300 uppercase text-[10px] tracking-wider block mb-0.5">Syarat Wajib Seleksi</strong>
                   {sch.mandatory_note}
                 </div>
               </div>
@@ -502,8 +490,8 @@ const waNumber = getContactWhatsApp();
     <section class="reveal-on-scroll space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">Storefront lynk.id/habib.creations</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">Storefront lynk.id/habib.creations</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
             Source Code, Dataset NLP &amp; Modul Koding
           </h2>
         </div>
@@ -531,9 +519,9 @@ const waNumber = getContactWhatsApp();
           return (
             <article
               data-product-json={JSON.stringify(modalPayload)}
-              class="flex flex-col bg-[#0F1117] rounded-2xl border border-white/10 hover:border-electric/60 transition-all overflow-hidden group cursor-pointer"
+              class="flex flex-col bc-card rounded-2xl hover:border-electric/60 transition-all overflow-hidden group cursor-pointer"
             >
-              <div class="aspect-square w-full overflow-hidden bg-black border-b border-white/[0.08]">
+              <div class="aspect-square w-full overflow-hidden bg-slate-100 dark:bg-black border-b border-slate-200/80 dark:border-white/[0.08]">
                 <img
                   src={prod.image_url}
                   alt={prod.title}
@@ -544,27 +532,27 @@ const waNumber = getContactWhatsApp();
               <div class="p-3 flex flex-col flex-1 justify-between">
                 <div>
                   <div class="flex items-center justify-between gap-1 mb-1">
-                    <span class="text-[10px] font-bold text-slate-400 uppercase truncate">{prod.sub_type}</span>
+                    <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase truncate">{prod.sub_type}</span>
                     {prod.badge && (
-                      <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">
+                      <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 shrink-0">
                         {prod.badge}
                       </span>
                     )}
                   </div>
-                  <h3 class="text-xs font-bold text-white leading-snug line-clamp-2 min-h-[2.2rem] group-hover:text-sky-300 transition-colors">
+                  <h3 class="text-xs font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.2rem] group-hover:text-electric dark:group-hover:text-sky-300 transition-colors">
                     {prod.title}
                   </h3>
-                  <div class="mt-1 text-[10px] text-slate-400 truncate">{prod.tech_badge}</div>
+                  <div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">{prod.tech_badge}</div>
                 </div>
-                <div class="mt-2.5 pt-2 border-t border-white/[0.08] space-y-2">
+                <div class="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-white/[0.08] space-y-2">
                   <div class="flex items-baseline gap-1.5 flex-wrap">
-                    <span class="text-sm font-black text-orange-400">{formatRupiah(prod.price_idr)}</span>
+                    <span class="text-sm font-black text-ember dark:text-orange-400">{formatRupiah(prod.price_idr)}</span>
                     {prod.original_price_idr && (
-                      <span class="text-[10px] text-slate-500 line-through">{formatRupiah(prod.original_price_idr)}</span>
+                      <span class="text-[10px] text-slate-400 dark:text-slate-500 line-through">{formatRupiah(prod.original_price_idr)}</span>
                     )}
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" class="px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">
+                    <button type="button" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">
                       Detail
                     </button>
                     <a
@@ -572,7 +560,7 @@ const waNumber = getContactWhatsApp();
                       target="_blank"
                       rel="noopener noreferrer"
                       data-direct-buy
-                      class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-electric hover:bg-primary-dark text-white text-[10px] font-extrabold whitespace-nowrap"
+                      class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-electric dark:hover:bg-primary-dark text-white text-[10px] font-extrabold whitespace-nowrap"
                     >
                       <span>Beli</span>
                       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -590,44 +578,44 @@ const waNumber = getContactWhatsApp();
     <!-- LIFETIME UPDATE CHANGELOG & DIRECT WHATSAPP SUPPORT              -->
     <!-- ================================================================ -->
     <section class="reveal-on-scroll grid lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-7 p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-4">
+      <div class="lg:col-span-7 p-6 rounded-2xl bc-card space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-lime-pill">Transparansi Update Lifetime</span>
-            <h3 class="font-display text-lg font-extrabold text-white mt-0.5">Riwayat Pembaruan Skill Studio</h3>
+            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-lime-pill">Transparansi Update Lifetime</span>
+            <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">Riwayat Pembaruan Skill Studio</h3>
           </div>
-          <a href="/akses/login" class="text-xs font-bold text-sky-400 hover:underline">Buka Portal /akses</a>
+          <a href="/akses/login" class="text-xs font-bold text-electric dark:text-sky-400 hover:underline">Buka Portal /akses</a>
         </div>
         <div class="space-y-3">
           {changelogs.map((cl) => (
-            <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1">
+            <div class="p-3.5 rounded-xl bc-card-muted space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-white">{cl.title}</span>
-                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-lime-pill/15 text-lime-pill border border-lime-pill/30 shrink-0">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">{cl.title}</span>
+                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-lime-pill/15 text-emerald-700 dark:text-lime-pill border border-emerald-200 dark:border-lime-pill/30 shrink-0">
                   {cl.version}
                 </span>
               </div>
-              <p class="text-xs text-slate-400 leading-relaxed">{cl.notes}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{cl.notes}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <div class="lg:col-span-5 p-6 rounded-2xl bg-gradient-to-br from-[#121728] to-[#0F1117] border border-electric/30 flex flex-col justify-between space-y-4">
+      <div class="lg:col-span-5 p-6 rounded-2xl bc-card border-electric/30 flex flex-col justify-between space-y-4">
         <div class="space-y-2.5">
-          <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">Butuh Jasa Scraping atau Bantuan Akses?</span>
-          <h3 class="font-display text-xl font-extrabold text-white">Koordinasi Langsung via WhatsApp</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Punya daftar URL YouTube / TikTok / Instagram untuk di-scrape menjadi CSV riset, atau sudah bayar di Lynk.id dan butuh aktivasi cepat ke portal member? Hubungi langsung admin resmi kami.
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">Butuh Jasa Scraping atau Bantuan Akses?</span>
+          <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Koordinasi Langsung via WhatsApp</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Punya daftar URL YouTube / TikTok / Instagram untuk di-scrape menjadi CSV riset, atau sudah bayar di Lynk.id dan butuh aktivasi cepat ke portal guide? Hubungi langsung admin resmi kami.
           </p>
         </div>
         <div class="flex flex-col sm:flex-row gap-2.5">
           <a href="/jasa" class="btn-electric text-xs py-3 px-4 flex-1">Kalkulator Jasa Scraping</a>
           <a
-            href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin beacode, saya ingin konsultasi soal paket Studio AI / Jasa Scraping.')}`}
+            href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin BEACODE, saya ingin konsultasi soal paket Lifetime Studio AI / Jasa Scraping.')}`}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn-ghost-dark text-xs py-3 px-4 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15"
+            class="btn-ghost-dark text-xs py-3 px-4 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40"
           >
             Chat WhatsApp
           </a>

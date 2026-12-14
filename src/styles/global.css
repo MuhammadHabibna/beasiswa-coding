@@ -5,18 +5,29 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
-    background-color: #07080C;
-    color: #F4F4F2;
+    color-scheme: light;
+    background-color: #F7F7F5;
+    color: #111318;
     font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  body {
+  html.dark {
+    color-scheme: dark;
     background-color: #07080C;
     color: #F4F4F2;
+  }
+
+  body {
+    background-color: #F7F7F5;
+    color: #111318;
     overflow-x: hidden;
+  }
+
+  html.dark body {
+    background-color: #07080C;
+    color: #F4F4F2;
   }
 }
 
@@ -45,8 +56,8 @@
   transform: scaleX(0);
   opacity: 0;
   will-change: transform, opacity;
-  background: linear-gradient(90deg, #F97316 0%, #C6F135 50%, #2B6BFF 100%);
-  box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+  background: linear-gradient(90deg, #E65B1B 0%, #F97316 50%, #1F5BFF 100%);
+  box-shadow: 0 0 10px rgba(230, 91, 27, 0.45);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
@@ -65,13 +76,13 @@
   gap: 8px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #10131C;
+  background: #111318;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #E2E8F0;
+  color: #F8FAFC;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
   opacity: 0;
   transform: translateY(-6px);
   will-change: transform, opacity;
@@ -98,22 +109,30 @@
   }
 }
 
-/* Dark Obsidian Buttons */
+/* Executive Editorial Buttons (Adaptive Light + Dark) */
+.btn-ink {
+  @apply inline-flex items-center justify-center rounded-full font-bold transition-all duration-200 cursor-pointer bg-[#111318] text-white hover:bg-[#262B36] dark:bg-white dark:text-[#111318] dark:hover:bg-slate-200;
+  box-shadow: 0 4px 14px -4px rgba(17, 19, 24, 0.3);
+}
+.btn-ink:hover {
+  transform: translateY(-1px);
+}
+
 .btn-electric {
   @apply inline-flex items-center justify-center rounded-xl font-bold text-white transition-all duration-200 cursor-pointer;
   background: linear-gradient(180deg, #2B6BFF 0%, #1F5BFF 100%);
-  box-shadow: 0 8px 24px -6px rgba(31, 91, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 18px -6px rgba(31, 91, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .btn-electric:hover {
   background: linear-gradient(180deg, #3D79FF 0%, #1748D6 100%);
   transform: translateY(-1px);
-  box-shadow: 0 12px 30px -6px rgba(31, 91, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 10px 24px -6px rgba(31, 91, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .btn-ember {
   @apply inline-flex items-center justify-center rounded-xl font-bold text-white transition-all duration-200 cursor-pointer;
   background: linear-gradient(180deg, #F97316 0%, #E65B1B 100%);
-  box-shadow: 0 8px 24px -6px rgba(230, 91, 27, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 18px -6px rgba(230, 91, 27, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .btn-ember:hover {
   background: linear-gradient(180deg, #FB923C 0%, #EA580C 100%);
@@ -121,10 +140,10 @@
 }
 
 .btn-ghost-dark {
-  @apply inline-flex items-center justify-center rounded-xl font-bold text-slate-200 bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 hover:border-white/20 transition-all duration-200 cursor-pointer;
+  @apply inline-flex items-center justify-center rounded-xl font-bold transition-all duration-200 cursor-pointer bg-white text-slate-800 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 dark:bg-white/[0.06] dark:text-slate-200 dark:border-white/10 dark:hover:bg-white/[0.11] dark:hover:border-white/20;
 }
 
-/* Legacy button class compatibility for preserved scholarship sub-pages */
+/* Legacy button class compatibility for scholarship sub-pages */
 .btn-dicoding-primary {
   @apply btn-electric px-5 py-2.5 text-sm;
 }
@@ -132,10 +151,31 @@
   @apply inline-flex items-center justify-center rounded-xl font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-all duration-200 cursor-pointer px-5 py-2.5 text-sm shadow-sm;
 }
 .btn-dicoding-navy {
-  @apply inline-flex items-center justify-center rounded-xl font-bold text-white bg-slate-800 hover:bg-slate-700 border border-white/10 transition-all duration-200 cursor-pointer;
+  @apply inline-flex items-center justify-center rounded-xl font-bold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all duration-200 cursor-pointer;
 }
 
-/* Bet500-Inspired Portrait Card Hover Lift */
+/* Semantic Card Surfaces (Crisp White default + Dark Mode) */
+.bc-card {
+  @apply bg-white border border-slate-200/90 rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:bg-[#0F1117] dark:border-white/10 dark:shadow-none;
+}
+
+.bc-card-muted {
+  @apply bg-[#F3F4F6]/80 border border-slate-200/80 rounded-xl dark:bg-white/[0.04] dark:border-white/10;
+}
+
+.bc-tip-box {
+  @apply bg-[#FFFBF2] border border-[#F3DFC1] text-[#78350F] rounded-xl px-4 py-3 text-xs leading-relaxed dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-200;
+}
+
+/* Editorial Prompt Box (Always High-Contrast Dark Ink Slate for Immediate Visual Scannability) */
+.bc-prompt-box {
+  @apply rounded-2xl bg-[#14171F] border border-slate-800 text-slate-100 overflow-hidden shadow-sm dark:bg-[#05060A] dark:border-white/10;
+}
+.bc-prompt-placeholder {
+  @apply text-amber-300 font-semibold;
+}
+
+/* Portrait Card Hover Lift */
 .studio-portrait-card {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
 }
@@ -145,7 +185,7 @@
 
 /* Featured Tilted Card */
 .featured-tilted-card {
-  transform: rotate(-3.5deg);
+  transform: rotate(-2.5deg);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
 }
 .featured-tilted-card:hover {
@@ -190,55 +230,55 @@ html.reveal-init .reveal-on-scroll.visible {
   }
 }
 
-/* Dark Prose Styles for Member SKILL.md Reader */
+/* Adaptive Editorial Prose Styles for Member SKILL.md Reader (Light Default + Dark) */
 .skill-prose {
-  @apply text-slate-200 text-sm sm:text-[15px] leading-relaxed space-y-4;
+  @apply text-slate-700 dark:text-slate-200 text-sm sm:text-[15px] leading-relaxed space-y-4;
 }
 .skill-prose h1 {
-  @apply font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-2 mb-4 pb-3 border-b border-white/10;
+  @apply font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-2 mb-4 pb-3 border-b border-slate-200 dark:border-white/10;
 }
 .skill-prose h2 {
-  @apply font-display text-lg sm:text-xl font-extrabold text-white mt-8 mb-3 flex items-center gap-2;
+  @apply font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-8 mb-3 flex items-center gap-2;
 }
 .skill-prose h3 {
-  @apply font-display text-base font-bold text-orange-300 mt-6 mb-2;
+  @apply font-display text-base font-bold text-ember dark:text-orange-300 mt-6 mb-2;
 }
 .skill-prose p {
-  @apply text-slate-300 leading-relaxed;
+  @apply text-slate-700 dark:text-slate-300 leading-relaxed;
 }
 .skill-prose ul {
-  @apply list-disc pl-5 space-y-1.5 text-slate-300;
+  @apply list-disc pl-5 space-y-1.5 text-slate-700 dark:text-slate-300;
 }
 .skill-prose ol {
-  @apply list-decimal pl-5 space-y-1.5 text-slate-300;
+  @apply list-decimal pl-5 space-y-1.5 text-slate-700 dark:text-slate-300;
 }
 .skill-prose strong {
-  @apply text-white font-bold;
+  @apply text-slate-900 dark:text-white font-bold;
 }
 .skill-prose blockquote {
-  @apply border-l-4 border-ember bg-white/[0.04] px-4 py-3 rounded-r-xl text-slate-200 text-xs sm:text-sm my-4;
+  @apply border-l-4 border-ember bg-[#FFFBF2] dark:bg-white/[0.04] px-4 py-3 rounded-r-xl text-slate-800 dark:text-slate-200 text-xs sm:text-sm my-4;
 }
 .skill-prose code {
-  @apply bg-white/10 text-sky-300 px-1.5 py-0.5 rounded text-xs font-mono;
+  @apply bg-slate-100 text-slate-800 border border-slate-200/80 dark:bg-white/10 dark:text-sky-300 dark:border-transparent px-1.5 py-0.5 rounded text-xs font-mono;
 }
 .skill-prose pre {
-  @apply bg-[#05060A] border border-white/10 rounded-xl p-4 overflow-x-auto my-4;
+  @apply bg-[#14171F] dark:bg-[#05060A] border border-slate-800 dark:border-white/10 rounded-xl p-4 overflow-x-auto my-4;
 }
 .skill-prose pre code {
-  @apply bg-transparent p-0 text-xs text-slate-200;
+  @apply bg-transparent border-0 p-0 text-xs text-slate-100;
 }
 .skill-prose table {
-  @apply w-full border-collapse text-xs sm:text-sm my-4 overflow-hidden rounded-xl border border-white/10;
+  @apply w-full border-collapse text-xs sm:text-sm my-4 overflow-hidden rounded-xl border border-slate-200 dark:border-white/10;
 }
 .skill-prose th {
-  @apply bg-white/[0.06] text-left font-bold text-white px-3 py-2.5 border-b border-white/10;
+  @apply bg-slate-100 dark:bg-white/[0.06] text-left font-bold text-slate-900 dark:text-white px-3 py-2.5 border-b border-slate-200 dark:border-white/10;
 }
 .skill-prose td {
-  @apply px-3 py-2.5 border-b border-white/5 text-slate-300 align-top;
+  @apply px-3 py-2.5 border-b border-slate-100 dark:border-white/5 text-slate-700 dark:text-slate-300 align-top;
 }
 .skill-prose hr {
-  @apply border-white/10 my-6;
+  @apply border-slate-200 dark:border-white/10 my-6;
 }
 .skill-prose a {
-  @apply text-sky-400 underline hover:text-sky-300;
+  @apply text-electric dark:text-sky-400 underline hover:opacity-80;
 }

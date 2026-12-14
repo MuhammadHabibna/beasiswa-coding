@@ -31,28 +31,28 @@ const renderedHtml = await renderSafeMarkdown(doc.markdown_content || '');
 
   <main class="pt-24 pb-16 px-4 sm:px-6 max-w-4xl mx-auto space-y-6">
     <div class="flex items-center justify-between gap-3 flex-wrap">
-      <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold">
-        <a href="/studio" class="hover:text-white">Studio AI</a>
+      <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+        <a href="/studio" class="hover:text-slate-900 dark:hover:text-white">Studio AI</a>
         <span>/</span>
-        <span class="text-emerald-300">Preview Gratis</span>
+        <span class="text-emerald-700 dark:text-emerald-300">Preview Gratis</span>
       </div>
-      <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded bg-white/10 text-slate-300">
+      <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300">
         Versi {doc.version}
       </span>
     </div>
 
-    <article class="p-6 sm:p-8 rounded-3xl bg-[#0F1117] border border-white/10">
+    <article class="p-6 sm:p-10 rounded-3xl bc-card">
       <div class="skill-prose" set:html={renderedHtml} />
     </article>
 
-    <section class="p-6 rounded-2xl bg-gradient-to-r from-[#1A100D] to-[#111526] border border-ember/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section class="p-6 rounded-2xl bg-slate-900 dark:bg-gradient-to-r dark:from-[#1A100D] dark:to-[#111526] text-white border border-slate-800 dark:border-ember/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="space-y-1">
         <div class="text-xs font-extrabold uppercase tracking-wider text-orange-300">Siap Praktik End-to-End?</div>
-        <h2 class="font-display text-lg font-extrabold text-white">Buka 14 Panduan &amp; SKILL.md Lainnya di Portal Member</h2>
-        <p class="text-xs text-slate-300">Akses Lifetime All-Access Rp 99.000 atau mulai dari 1 Style Akun Rp 18.000 via Lynk.id.</p>
+        <h2 class="font-display text-lg font-extrabold text-white">Buka Portal Guide 7 Langkah &amp; 16 SKILL.md</h2>
+        <p class="text-xs text-slate-300">1 harga Lifetime All-Access Rp 39.000 — langsung buka seluruh 6 Style Akun &amp; update selamanya via Lynk.id.</p>
       </div>
       <a href="/studio/lifetime-all-access" class="btn-ember px-5 py-3 text-xs font-extrabold shrink-0">
-        Buka Lifetime All-Access
+        Buka Lifetime Rp 39rb
       </a>
     </section>
   </main>

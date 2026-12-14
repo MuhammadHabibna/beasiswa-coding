@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
+import { createSupabaseAdminClient, getContactWhatsApp } from '../../lib/supabase';
 import {
   getStudioPacks,
   getPublicSkillMetadata,
@@ -9,7 +10,11 @@ import {
   userHasPackAccess,
   formatRupiah,
 } from '../../lib/catalog';
-import { createSupabaseAdminClient, getContactWhatsApp } from '../../lib/supabase';
+import {
+  SEVEN_STEPS,
+  ACCOUNT_STYLE_GUIDES,
+  COMMON_ERRORS,
+} from '../../data/studioGuideSteps';
 
 const user = Astro.locals.user!;
 const isAdmin = Astro.locals.isAdmin;
@@ -20,371 +25,1578 @@ const deviceBlockReason = Astro.locals.deviceBlockReason;
 const waNumber = getContactWhatsApp();
 
 const [packs, allSkills, changelogs] = await Promise.all([
-  getStudioPacks(),
+  getStudioPacks(false),
   getPublicSkillMetadata(),
-  getSkillChangelogs(6),
+  getSkillChangelogs(10),
 ]);
 
-let myDevices: Array<{ device_label: string; last_ip: string; last_seen_at: string; is_blocked: boolean }> = [];
+const lifetimePack = packs.find((p) => p.pack_type === 'lifetime') || packs[0];
+const hasAnyPaid = isAdmin || entitlements.length > 0;
+const hasFullLifetime = isAdmin || entitlements.includes('all');
+
+let myDevices: any[] = [];
 const admin = createSupabaseAdminClient();
 if (admin) {
-  const { data: devs } = await admin
+  const { data } = await admin
     .from('user_devices')
     .select('device_label, last_ip, last_seen_at, is_blocked')
     .eq('user_id', user.id)
     .order('last_seen_at', { ascending: false });
-  myDevices = devs || [];
+  myDevices = data || [];
 }
 
-const hasLifetime = isAdmin || entitlements.includes('all');
-const hasAnyPaid = isAdmin || entitlements.length > 0;
-const accountPacks = packs.filter((p) => p.pack_type === 'account_pack');
-const setupDocs = allSkills.filter((s) => s.pack_slug === 'core-setup');
-const globalDocs = allSkills.filter((s) => s.pack_slug === 'global-cinema');
+const skillBySlug = new Map(allSkills.map((s) => [s.slug, s]));
+const globalSkills = allSkills.filter((s) => s.doc_type === 'global_skill');
+const lintasSkills = allSkills.filter((s) => s.doc_type === 'workflow_prompt');
+const accountSkills = allSkills.filter((s) => s.doc_type === 'account_skill');
+const setupGuides = allSkills.filter((s) => s.doc_type === 'setup_guide');
+
+const sidebarGroups = [
+  {
+    group: 'MULAI',
+    items: [
+      { id: 'mulai', label: 'Selamat datang & definisi', tag: '00' },
+    ],
+  },
+  {
+    group: 'ALUR PRODUKSI (7 TAHAP)',
+    items: [
+      { id: 'persiapan', label: 'Persiapan alat & folder', tag: '01' },
+      { id: 'pasang-skill', label: 'Cara pasang SKILL.md', tag: '02' },
+      { id: 'tujuh-langkah', label: 'Praktek 7 langkah', tag: '03' },
+      { id: 'pilih-style', label: 'Pilih 6 style animasi', tag: '04' },
+      { id: 'revisi-error', label: 'Cara revisi & solusi error', tag: '05' },
+      { id: 'lebih-cepat', label: 'Video berikutnya & bonus', tag: '06' },
+    ],
+  },
+  {
+    group: 'LIBRARY & AKUN',
+    items: [
+      { id: 'semua-skill', label: `Semua SKILL.md (${allSkills.length})`, tag: '07' },
+      { id: 'akun-lisensi', label: 'Lisensi, update & akun', tag: '08' },
+    ],
+  },
+];
+
+const flatSteps = sidebarGroups.flatMap((g) => g.items);
+
+const folderPromptText = `Buatkan struktur folder proyek video animasi di folder ini supaya tertata rapi dan mudah dirawat:
+- referensi/ untuk video referensi gaya
+- assets/ untuk turnaround sheet karakter dan daftar warna HEX
+- karakter/ untuk file karakter 3D/2D terpusat
+- naskah/ untuk naskah final yang sudah disetujui
+- audio/ untuk file suara narasi (vo.mp3) dan hasil timing
+- hasil/ untuk storyboard contact sheet dan video MP4 final
+- .agents/skills/ untuk menyimpan folder file SKILL.md dari BEACODE
+- gaya.md, karakter.md, dan prompt.md di folder utama (isi judul dulu)
+Mulai sekarang simpan setiap file baru ke folder yang cocok. File .env nanti saya buat sendiri, jangan pernah tampilkan isinya.`;
+
+const revisionPromptText = `Revisi video [JUDUL]:
+NASKAH & SUARA
+- [detik] [masalah], [maunya seperti apa].
+VISUAL
+- [detik] [masalah], [maunya seperti apa].
+TEKS & SUBTITLE
+- [detik] [masalah], [maunya seperti apa].
+Tunjukkan dulu gambar shot yang diubah sebelum render ulang penuh.`;
+
+const anyErrorPromptText = `Muncul error ini saat proses produksi:
+[TEMPEL PESAN ERROR UTUH DI SINI]
+Jelaskan dulu penyebabnya secara singkat, baru perbaiki tanpa merusak file lain.`;
+
+const secondVideoPromptText = `Ini sesi baru untuk episode baru. Baca dulu file di folder proyek:
+- gaya.md (catatan gaya visual & tempo)
+- karakter.md dan folder karakter/ (karakter yang sudah jadi)
+- prompt.md dan file SKILL.md di .agents/skills/
+Topik baru: [TOPIK EPISODE BARU].
+Kerjakan langkah 4 sampai 7 dengan karakter dan gaya yang sama. Tampilkan naskahnya dulu, jangan lanjut sebelum saya setujui.`;
+
+const promptMdTemplate = `# Prompt & Aturan yang Terbukti Jalan
+## Proyek
+- Akun / Style: [misal: Nalar Lab / Nalar Rasa / Nalar Berita]
+- Karakter utama: [NAMA 1], [NAMA 2] (file: karakter/[nama_file])
+- Durasi standar: [45 / 60] detik, vertikal 9:16, 30 fps
+- Skill aktif: [sebutkan nama folder SKILL.md di .agents/skills/]
+
+## Naskah (Langkah 4)
+[simpan pola prompt naskah terbaikmu di sini]
+
+## Storyboard (Langkah 6)
+[simpan aturan kamera dan batas area subtitle]
+
+## Render (Langkah 7)
+[simpan setelan subtitle, ducking musik, dan 2 versi audio]`;
+
+function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolean }> {
+  const parts = raw.split(/(\[[^\]]+\])/g);
+  return parts.map((part) => ({
+    text: part,
+    isVar: part.startsWith('[') && part.endsWith(']'),
+  }));
+}
 ---
 
-<Layout title="Portal Member Studio AI | BEACODE.HUB" description="Dashboard akses member BEACODE Studio AI: salin SKILL.md, unduh panduan end-to-end, dan pantau update lifetime.">
+<Layout title="Portal Guide Studio Animasi AI — BEACODE.HUB" description="Panduan interaktif bertahap dari nol sampai video animasi AI siap upload, lengkap dengan 6 style akun dan 16 file SKILL.md siap pasang.">
   <Navbar />
 
-  <main class="pt-24 pb-16 px-4 sm:px-6 max-w-7xl mx-auto space-y-8">
-
-    <!-- Member Header Bar -->
-    <section class="p-6 rounded-3xl bg-[#0F1117] border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-      <div class="space-y-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-slate-300">
-            {user.email}
-          </span>
-          {hasLifetime ? (
-            <span class="px-2.5 py-0.5 rounded-full bg-lime-pill text-[#07080C] text-[10px] font-black uppercase">
-              LIFETIME ALL-ACCESS AKTIF
-            </span>
-          ) : hasAnyPaid ? (
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black uppercase">
-              {entitlements.length} Paket Aktif
-            </span>
-          ) : (
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold uppercase">
-              Belum Ada Paket Aktif (Mode Preview)
-            </span>
-          )}
-          {isAdmin && (
-            <a href="/admin" class="px-2.5 py-0.5 rounded-md bg-ember/20 text-orange-300 border border-ember/40 text-[10px] font-extrabold uppercase hover:bg-ember/30">
-              Buka Admin CMS →
-            </a>
-          )}
-        </div>
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Portal Akses Studio AI</h1>
-        <p class="text-xs text-slate-400">
-          IP sesi (masked): <span class="font-mono text-slate-300">{Astro.locals.clientIpMasked}</span> • Perangkat terdaftar: <strong class="text-white">{myDevices.length}/2</strong>
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          id="toggle-pw-panel"
-          class="btn-ghost-dark text-xs px-4 py-2.5"
-        >
-          Atur / Ubah Password
-        </button>
-        <form method="POST" action="/api/auth/logout">
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold cursor-pointer">
-            Keluar
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- Collapsible Set Password Panel (auto-open if using temporary password from Admin) -->
-    <section id="set-password-panel" class={`${mustChangePassword ? '' : 'hidden'} p-5 rounded-2xl bg-[#0F1117] border border-ember/50 space-y-3`}>
-      {mustChangePassword && (
-        <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200">
-          <strong>Rekomendasi Keamanan:</strong> Anda login dengan password sementara. Segera buat password pribadi baru (minimal 8 karakter, kombinasi huruf dan angka) agar hanya Anda yang mengetahui password akun ini.
-        </div>
-      )}
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-white">Atur Password Akun Pribadi</h2>
-        <span class="text-[11px] text-slate-400">Min. 8 karakter (huruf + angka) • Hash bcrypt</span>
-      </div>
-      <form id="set-password-form" class="flex flex-col sm:flex-row gap-2.5">
-        <div class="relative flex-1" data-pw-wrap>
-          <input
-            type="password"
-            id="new-password-input"
-            minlength="8"
-            required
-            placeholder="Masukkan password pribadi baru (huruf + angka)..."
-            class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#07080C] border border-white/15 focus:border-electric text-xs sm:text-sm text-white outline-none"
-          />
-          <button
-            type="button"
-            data-pw-toggle
-            aria-label="Lihat password"
-            aria-pressed="false"
-            class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <svg class="pw-eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-            <svg class="pw-eye-closed hidden w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-            </svg>
-          </button>
-        </div>
-        <button type="submit" class="btn-electric text-xs px-5 py-2.5 shrink-0">Simpan Password</button>
-      </form>
-      <div id="pw-status-msg" class="hidden text-xs font-semibold"></div>
-    </section>
+  <main class="pt-20 pb-20 px-4 sm:px-6 max-w-[1260px] mx-auto">
 
     {deviceBlocked ? (
-      <!-- DEVICE LIMIT BLOCK SCREEN -->
-      <section class="p-8 rounded-3xl bg-rose-950/30 border border-rose-500/40 space-y-4 max-w-2xl mx-auto text-center">
-        <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 mx-auto flex items-center justify-center text-rose-300">
+      <!-- DEVICE LIMIT BLOCK SCREEN (PRESERVED SECURITY GUARD) -->
+      <section class="mt-8 bc-card p-8 max-w-2xl mx-auto text-center space-y-4 border-rose-300 dark:border-rose-500/40">
+        <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-500/20 border border-rose-200 dark:border-rose-500/40 mx-auto flex items-center justify-center text-rose-600 dark:text-rose-300">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
         </div>
-        <h2 class="font-display text-xl font-extrabold text-white">Batas Perangkat Tercapai</h2>
-        <p class="text-xs sm:text-sm text-rose-200 leading-relaxed">{deviceBlockReason}</p>
+        <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Batas Perangkat Tercapai</h1>
+        <p class="text-sm text-rose-700 dark:text-rose-200 leading-relaxed">{deviceBlockReason}</p>
         {myDevices.length > 0 && (
-          <div class="text-left p-4 rounded-xl bg-[#07080C] border border-white/10 space-y-2 text-xs">
-            <div class="font-bold text-slate-300">Perangkat Terdaftar pada Akun Anda:</div>
+          <div class="text-left p-4 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-200 dark:border-white/10 space-y-2 text-xs">
+            <div class="font-bold text-slate-700 dark:text-slate-300">Perangkat Terdaftar pada Akun Anda:</div>
             {myDevices.map((d) => (
-              <div class="flex items-center justify-between text-slate-400">
+              <div class="flex items-center justify-between text-slate-600 dark:text-slate-400">
                 <span>{d.device_label}</span>
                 <span class="font-mono text-[11px]">{d.last_ip}</span>
               </div>
             ))}
           </div>
         )}
-        <a
-          href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Admin beacode, akun saya (${user.email}) terkena batas perangkat. Mohon bantu reset perangkat karena saya ganti perangkat pribadi.`)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-ember px-6 py-3 text-xs font-extrabold inline-flex"
-        >
-          Hubungi Admin WhatsApp untuk Reset Perangkat
-        </a>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <a
+            href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Admin beacode, akun saya (${user.email}) terkena batas perangkat. Mohon bantu reset perangkat.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ember px-6 py-3 text-xs font-extrabold"
+          >
+            Hubungi Admin WhatsApp untuk Reset Perangkat
+          </a>
+          <form method="POST" action="/api/auth/logout">
+            <button type="submit" class="btn-ghost-dark px-5 py-3 text-xs">Keluar</button>
+          </form>
+        </div>
       </section>
     ) : (
-      <>
-        {!hasAnyPaid && (
-          <section class="p-5 rounded-2xl bg-gradient-to-r from-[#1A100D] to-[#111526] border border-ember/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <h2 class="text-sm font-extrabold text-white">Akun Anda Belum Memiliki Paket Aktif</h2>
-              <p class="text-xs text-slate-300 leading-relaxed">
-                Jika Anda baru saja membayar di Lynk.id dengan email <strong class="text-white">{user.email}</strong>, kirim bukti pesanan ke WhatsApp agar akses langsung dibuka, atau beli paket sekarang.
-              </p>
+      <div class="space-y-5 pt-2">
+
+        <!-- Security Prompt if Using Temporary Password -->
+        {mustChangePassword && (
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
+            <div>
+              <strong>Rekomendasi Keamanan:</strong> Anda sedang login dengan password sementara. Segera buat password pribadi baru agar hanya Anda yang mengetahui akses akun ini.
             </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
-              <a href="/studio/lifetime-all-access" class="btn-ember text-xs px-4 py-2.5">Beli Lifetime Rp 99rb</a>
-              <a
-                href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Admin beacode, saya sudah bayar di Lynk.id dengan email ${user.email}. Mohon aktifkan akses portal /akses saya.`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-ghost-dark text-xs px-4 py-2.5 border-emerald-500/40 text-emerald-300"
-              >
-                Aktivasi via WA
-              </a>
-            </div>
-          </section>
+            <button type="button" data-jump-step="akun-lisensi" class="btn-ink text-xs px-4 py-2 shrink-0">
+              Ganti Password Sekarang
+            </button>
+          </div>
         )}
 
-        <!-- SECTION 1: 4 Beginner Setup Guides -->
-        <section class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-lg font-extrabold text-white">1. Panduan Pemula End-to-End (Instalasi, Model AI &amp; Render)</h2>
-            <span class="text-[11px] font-bold text-slate-400">{setupDocs.length} Dokumen</span>
+        <!-- Upgrade Callout if Logged In Without Paid Lifetime Yet -->
+        {!hasAnyPaid && (
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#0F1117] border border-ember/40 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-ember">Status Akun: Mode Preview Gratis</div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                Buka seluruh panduan 7 langkah, 6 style animasi, dan 16 file <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-xs">SKILL.md</code> sekaligus dengan <strong>Lifetime All-Access ({lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 39.000'})</strong>.
+              </p>
+            </div>
+            <a
+              href={lifetimePack?.lynk_url || 'https://lynk.id/habib.creations'}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-ember px-5 py-2.5 text-xs shrink-0"
+            >
+              Buka Lifetime {lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 39.000'}
+            </a>
           </div>
-          <div class="grid md:grid-cols-2 gap-3">
-            {setupDocs.map((doc) => {
-              const unlocked = doc.is_free_preview || hasAnyPaid;
-              return (
-                <div class={`p-4 rounded-2xl border flex items-start justify-between gap-4 ${unlocked ? 'bg-[#0F1117] border-white/15 hover:border-electric/60 transition-colors' : 'bg-[#0F1117]/60 border-white/[0.06] opacity-80'}`}>
-                  <div class="space-y-1 min-w-0">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300">{doc.version}</span>
-                      {unlocked ? (
-                        <span class="text-[10px] font-bold text-emerald-300 uppercase">Terbuka</span>
-                      ) : (
-                        <span class="text-[10px] font-bold text-slate-500 uppercase">Terkunci</span>
-                      )}
-                    </div>
-                    <h3 class="text-sm font-bold text-white leading-snug">{doc.title}</h3>
-                    <p class="text-xs text-slate-400 leading-relaxed">{doc.summary}</p>
-                  </div>
-                  <div class="shrink-0">
-                    {unlocked ? (
-                      <a href={`/akses/doc/${doc.slug}`} class="btn-electric text-xs px-3.5 py-2">Buka</a>
-                    ) : (
-                      <a href="/studio/lifetime-all-access" class="btn-ghost-dark text-[11px] px-3 py-2">Buka Akses</a>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        )}
 
-        <!-- SECTION 2: 3 Global Cinema Skills -->
-        <section class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-lg font-extrabold text-white">2. Master Skill Lintas Akun (SKILL.md Global)</h2>
-            <span class="text-[11px] font-bold text-slate-400">{globalDocs.length} File SKILL.md</span>
+        <!-- Mobile Quick Stage Selector -->
+        <div class="lg:hidden bc-card p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-900 dark:text-white">Navigasi Tahapan Guide</span>
+            <span id="mobile-progress-label" class="text-[11px] font-semibold text-slate-500">0 / {flatSteps.length} selesai</span>
           </div>
-          <div class="grid md:grid-cols-3 gap-3">
-            {globalDocs.map((doc) => (
-              <div class={`p-4 rounded-2xl border flex flex-col justify-between gap-3 ${hasAnyPaid ? 'bg-[#0F1117] border-white/15' : 'bg-[#0F1117]/60 border-white/[0.06] opacity-80'}`}>
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between text-[10px]">
-                    <span class="font-mono text-sky-300">{doc.slug}/SKILL.md</span>
-                    <span class="font-mono text-slate-400">{doc.version}</span>
-                  </div>
-                  <h3 class="text-sm font-bold text-white leading-snug">{doc.title}</h3>
-                  <p class="text-xs text-slate-400 leading-relaxed">{doc.summary}</p>
-                </div>
-                {hasAnyPaid ? (
-                  <div class="flex gap-2">
-                    <a href={`/akses/doc/${doc.slug}`} class="btn-electric text-xs py-2 flex-1">Baca &amp; Salin</a>
-                    <a href={`/api/access/download/${doc.slug}`} class="btn-ghost-dark text-xs px-3 py-2">Unduh .md</a>
-                  </div>
-                ) : (
-                  <a href="/studio/lifetime-all-access" class="btn-ghost-dark text-xs py-2 gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    <span>Terkunci • Buka Paket</span>
-                  </a>
-                )}
-              </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            {flatSteps.map((s) => (
+              <button
+                type="button"
+                data-step-btn={s.id}
+                class="mobile-step-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+              >
+                {s.tag}. {s.label}
+              </button>
             ))}
           </div>
-        </section>
+        </div>
 
-        <!-- SECTION 3: 6 Account Style Packs (Unlocked vs Locked Visual State) -->
-        <section class="space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <h2 class="font-display text-lg font-extrabold text-white">3. 6 Style Akun Studio AI (SKILL.md Spesifik)</h2>
-              <p class="text-xs text-slate-400">Style yang sudah Anda beli terbuka penuh; style lain dapat dibuka kapan saja.</p>
-            </div>
-            {!hasLifetime && (
-              <a href="/studio/lifetime-all-access" class="text-xs font-extrabold text-lime-pill hover:underline">
-                Buka Semua 6 Akun sekaligus (Lifetime Rp 99.000) →
-              </a>
-            )}
-          </div>
+        <!-- MAIN TWO-COLUMN EDITORIAL GUIDE WORKSPACE -->
+        <div class="grid lg:grid-cols-12 gap-7 items-start">
 
-          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {accountPacks.map((pack) => {
-              const unlocked = userHasPackAccess(entitlements, isAdmin, pack.slug);
-              const packDocs = allSkills.filter((s) => s.pack_slug === pack.slug);
-              return (
-                <div class={`rounded-2xl border overflow-hidden flex flex-col justify-between relative ${unlocked ? 'bg-[#0F1117] border-white/15' : 'bg-[#0B0D14] border-white/[0.07]'}`}>
-                  <div class="relative h-32 overflow-hidden">
-                    <img
-                      src={pack.cover_image}
-                      alt={pack.name}
-                      class={`w-full h-full object-cover ${unlocked ? '' : 'grayscale opacity-45 blur-[1px]'}`}
-                    />
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0F1117] via-[#0F1117]/40 to-transparent"></div>
-                    <div class="absolute top-3 inset-x-3 flex items-center justify-between">
-                      <span class="px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[10px] font-bold uppercase text-white">
-                        {pack.badge_text}
-                      </span>
-                      {unlocked ? (
-                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-[#07080C] text-[10px] font-black uppercase">
-                          Terbuka
-                        </span>
-                      ) : (
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/80 border border-white/20 text-[10px] font-bold text-slate-300">
-                          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                          Terkunci
-                        </span>
-                      )}
+          <!-- ============================================================ -->
+          <!-- LEFT STICKY SIDEBAR (CLEAN EDITORIAL PROGRESS FLOW)          -->
+          <!-- ============================================================ -->
+          <aside class="hidden lg:block lg:col-span-3 sticky top-20">
+            <div class="bc-card p-5 space-y-5">
+              <!-- Course Title + Live Progress Bar -->
+              <div class="space-y-2.5 pb-4 border-b border-slate-200/80 dark:border-white/10">
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                  BEACODE STUDIO AI
+                </div>
+                <div class="font-display text-base font-extrabold text-slate-900 dark:text-white leading-snug">
+                  Guide Studio Animasi AI
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                  <div id="guide-progress-bar" class="h-full rounded-full bg-[#111318] dark:bg-ember transition-all duration-300" style="width: 11%"></div>
+                </div>
+                <div id="guide-progress-text" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                  Ikuti urut dari atas ke bawah.
+                </div>
+              </div>
+
+              <!-- Grouped Step Navigation -->
+              <nav class="space-y-4" aria-label="Tahapan panduan Studio AI">
+                {sidebarGroups.map((grp) => (
+                  <div class="space-y-1">
+                    <div class="px-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                      {grp.group}
                     </div>
-                    <div class="absolute bottom-2.5 left-4 font-display text-lg font-extrabold text-white uppercase">
-                      {pack.short_title}
+                    {grp.items.map((item) => (
+                      <button
+                        type="button"
+                        data-step-btn={item.id}
+                        class="sidebar-step-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/[0.06] border border-transparent transition-all cursor-pointer"
+                      >
+                        <span
+                          data-step-dot={item.id}
+                          class="w-5 h-5 rounded-md border border-slate-300 dark:border-white/20 bg-white dark:bg-transparent flex items-center justify-center shrink-0 text-[10px] font-bold text-slate-400 transition-colors"
+                        >
+                          <span class="step-dot-inner w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                          <svg class="step-check-svg hidden w-3 h-3 text-white dark:text-[#111318]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                          </svg>
+                        </span>
+                        <span class="truncate flex-1">{item.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </nav>
+
+              <!-- Compact Account Status Strip -->
+              <div class="pt-4 border-t border-slate-200/80 dark:border-white/10 space-y-2 text-[11px]">
+                <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                  <span class="truncate max-w-[155px]" title={user.email || ''}>{user.email}</span>
+                  <span class={`font-bold px-1.5 py-0.5 rounded text-[10px] ${hasFullLifetime ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'}`}>
+                    {isAdmin ? 'Admin' : hasFullLifetime ? 'Lifetime' : 'Member'}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  {isAdmin && (
+                    <a href="/admin" class="text-[11px] font-bold text-ember hover:underline">Admin CMS</a>
+                  )}
+                  <a
+                    href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Admin beacode, saya member (${user.email}) ingin bertanya seputar Guide Studio AI.`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white ml-auto"
+                  >
+                    Bantuan WA
+                  </a>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- ============================================================ -->
+          <!-- RIGHT MAIN LEARNING PANE (9 FOCUSED STAGES, ZERO CLUTTER)    -->
+          <!-- ============================================================ -->
+          <div class="lg:col-span-9 space-y-6 min-w-0">
+
+            <!-- ========================================================== -->
+            <!-- STEP 00: SELAMAT DATANG & DEFINISI                         -->
+            <!-- ========================================================== -->
+            <section data-step-panel="mulai" class="guide-panel space-y-6">
+              <div class="space-y-3">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                  MULAI • TAHAP 00
+                </div>
+                <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                  Selamat datang di Guide Studio Animasi AI
+                </h1>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                  Di portal ini kamu belajar membuat video animasi pendek vertikal 9:16 (3D, 2.5D, maupun 2D) secara end-to-end menggunakan AI Coding Agent dan <strong>16 file SKILL.md</strong> siap pasang — tanpa perlu menguasai Blender, coding manual, atau tampil di depan kamera.
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <button type="button" data-complete-next="mulai" data-next="persiapan" class="btn-ink text-xs sm:text-sm px-6 py-3 gap-2">
+                    <span>Mulai Tahap 1: Persiapan Alat</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                  </button>
+                  <button type="button" data-jump-step="pilih-style" class="btn-ghost-dark text-xs sm:text-sm px-5 py-3">
+                    Langsung Pilih 6 Style Akun
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bookmark / Lifetime Notice -->
+              <div class="p-4 rounded-2xl bg-white dark:bg-[#0F1117] border border-dashed border-slate-300 dark:border-white/20 text-xs text-slate-600 dark:text-slate-300">
+                <strong class="text-slate-900 dark:text-white">Simpan halaman ini (bookmark).</strong> Seluruh panduan 7 langkah, 6 style akun, 16 file <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10">SKILL.md</code>, dan pembaruan versi terbaru seumur hidup selalu tersedia di sini.
+              </div>
+
+              <!-- Definisi Singkat: Apa itu SKILL.md? -->
+              <div class="bc-card p-6 space-y-4">
+                <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">
+                  Apa itu Studio Animasi AI &amp; SKILL.md?
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Jika kamu meminta AI biasa membuat animasi, hasilnya sering kaku, karakter berubah-ubah, kamera diam, atau teks terpotong. File <strong class="text-slate-900 dark:text-white">SKILL.md</strong> adalah "buku SOP sutradara" dalam format teks terstruktur yang dibaca oleh Claude Code, Antigravity, Codex CLI, atau Gemini CLI. Begitu dipasang, AI langsung tahu standar kamera, pencahayaan, pacing 1,2–2,8 detik per shot, efek suara, hingga checklist QA sebelum render.
+                </p>
+                <div class="grid sm:grid-cols-3 gap-3 pt-1">
+                  <div class="bc-card-muted p-4 space-y-1">
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white">1. Kamu Mengarahkan</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">Pilih 1 dari 6 style akun, tentukan topik, lalu tempel prompt yang sudah disiapkan.</p>
+                  </div>
+                  <div class="bc-card-muted p-4 space-y-1">
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white">2. AI Membangun</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">AI membaca SKILL.md, menulis naskah, membangun karakter 3D/2D lewat kode, dan menyusun storyboard.</p>
+                  </div>
+                  <div class="bc-card-muted p-4 space-y-1">
+                    <div class="text-xs font-extrabold text-slate-900 dark:text-white">3. Kamu Cek &amp; Render</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">Lihat gambar storyboard dulu, minta revisi singkat jika ada yang kurang pas, lalu render MP4 siap upload.</p>
+                  </div>
+                </div>
+                <div class="pt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span class="font-semibold">Yang tidak perlu kamu kuasai:</span>
+                  <span class="px-2.5 py-1 rounded-full border border-slate-200 dark:border-white/10 line-through">Skill Blender 3D</span>
+                  <span class="px-2.5 py-1 rounded-full border border-slate-200 dark:border-white/10 line-through">Skill Coding Manual</span>
+                  <span class="px-2.5 py-1 rounded-full border border-slate-200 dark:border-white/10 line-through">Skill Editing Berat</span>
+                </div>
+              </div>
+
+              <!-- 3 Aturan Main + Cara Baca Kotak Prompt -->
+              <div class="grid md:grid-cols-2 gap-4">
+                <div class="bc-card p-5 space-y-3">
+                  <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">Tiga Aturan Main Wajib</h3>
+                  <ol class="space-y-2 text-xs text-slate-600 dark:text-slate-300 list-decimal pl-4">
+                    <li><strong class="text-slate-900 dark:text-white">1 konsep cerita = 1 sesi AI.</strong> Kerjakan langkah 1 sampai 7 di sesi yang sama. Cerita baru, buka sesi baru agar aturan tidak campur.</li>
+                    <li><strong class="text-slate-900 dark:text-white">Ganti semua teks di kurung siku.</strong> Contoh <code class="text-amber-600 dark:text-amber-300">[TOPIKMU]</code> diganti topik nyatamu, dan tanda kurungnya dihapus.</li>
+                    <li><strong class="text-slate-900 dark:text-white">Selalu lihat dulu, baru render.</strong> Naskah &amp; storyboard dicek dulu sebelum render penuh. Salah di awal murah; salah setelah render mahal waktu.</li>
+                  </ol>
+                </div>
+
+                <div class="bc-card p-5 space-y-3">
+                  <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">Cara Membaca Panduan Ini</h3>
+                  <div class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                    <div class="flex items-start gap-2.5">
+                      <span class="px-2 py-0.5 rounded bg-[#14171F] text-white font-mono text-[10px] shrink-0">Kotak Gelap</span>
+                      <span>Prompt siap salin 1-klik. Label di atas kotak menunjukkan ditempel ke tool mana.</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                      <span class="px-2 py-0.5 rounded bg-[#14171F] text-amber-300 font-mono text-[10px] shrink-0">[EMAS]</span>
+                      <span>Bagian yang wajib kamu ubah sesuai topik atau nama karaktermu sendiri.</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                      <span class="px-2 py-0.5 rounded bg-[#FFFBF2] border border-[#F3DFC1] text-[#78350F] font-bold text-[10px] shrink-0">Tips</span>
+                      <span>Trik produksi lapangan agar hasil video langsung rapi tanpa ulang render berkali-kali.</span>
                     </div>
                   </div>
+                </div>
+              </div>
 
-                  <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
-                    <div class="space-y-2">
-                      {packDocs.map((d) => (
-                        <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
-                          <div class="min-w-0">
-                            <div class="text-xs font-bold text-white truncate">{d.title}</div>
-                            <div class="text-[10px] font-mono text-slate-400">{d.slug}/SKILL.md • {d.version}</div>
+              <div class="flex justify-end pt-2">
+                <button type="button" data-complete-next="mulai" data-next="persiapan" class="btn-ink text-xs px-6 py-3 gap-2">
+                  <span>Selesai, lanjut: Persiapan alat &amp; folder</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- STEP 01: PERSIAPAN ALAT, BIAYA & FOLDER PROYEK             -->
+            <!-- ========================================================== -->
+            <section data-step-panel="persiapan" class="guide-panel hidden space-y-6">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+                  ALUR PRODUKSI • TAHAP 01 DARI 06
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Persiapan: Alat, Biaya &amp; Folder Proyek
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300">
+                  Yang wajib hanya 2: laptop/PC (tidak disarankan lewat HP) dan satu AI Coding Agent (Claude Code, Antigravity, Codex CLI, atau Gemini CLI). Sisanya tersedia opsi gratis untuk latihan.
+                </p>
+              </div>
+
+              <!-- Tabel Alat & Biaya -->
+              <div class="bc-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 font-bold text-xs text-slate-900 dark:text-white">
+                  Daftar Alat &amp; Rekomendasi Opsi Hemat
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 dark:bg-white/[0.04] text-[10px] uppercase text-slate-500 border-b border-slate-200 dark:border-white/10">
+                      <tr>
+                        <th class="px-4 py-2.5">Alat</th>
+                        <th class="px-4 py-2.5">Dipakai Di</th>
+                        <th class="px-4 py-2.5">Opsi Gratis</th>
+                        <th class="px-4 py-2.5">Opsi Berbayar (Produksi Rutin)</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-white/5 text-slate-700 dark:text-slate-300">
+                      <tr>
+                        <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">AI Coding Agent<br/><span class="font-normal text-[11px] text-slate-500">Antigravity / Claude Code / Codex / Gemini CLI</span></td>
+                        <td class="px-4 py-3">Langkah 1, 3, 4, 6, 7</td>
+                        <td class="px-4 py-3">Antigravity &amp; Gemini CLI punya kuota gratis untuk mulai</td>
+                        <td class="px-4 py-3">Claude Pro (~US$20/bln) atau ChatGPT Plus (Codex)</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">AI Gambar Karakter<br/><span class="font-normal text-[11px] text-slate-500">ChatGPT / Gemini</span></td>
+                        <td class="px-4 py-3">Langkah 2 (buat sekali)</td>
+                        <td class="px-4 py-3">Cukup versi gratis (karakter hanya dibuat 1x per seri)</td>
+                        <td class="px-4 py-3">Opsional jika butuh banyak variasi turnaround sheet</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">Suara Narasi (VO)<br/><span class="font-normal text-[11px] text-slate-500">edge-tts / ElevenLabs</span></td>
+                        <td class="px-4 py-3">Langkah 5</td>
+                        <td class="px-4 py-3"><code>edge-tts</code> (Python gratis) atau rekaman suara sendiri</td>
+                        <td class="px-4 py-3">ElevenLabs Starter (~US$6/bln, lisensi komersial 20-30 video)</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">Runtime Lokal<br/><span class="font-normal text-[11px] text-slate-500">Node.js + Python</span></td>
+                        <td class="px-4 py-3">Render MP4 &amp; Whisper</td>
+                        <td class="px-4 py-3">100% Gratis (Node.js LTS, Python 3.11+, FFmpeg)</td>
+                        <td class="px-4 py-3">-</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Prompt Bikin Struktur Folder Otomatis -->
+              <div class="bc-card p-5 space-y-3">
+                <div class="space-y-1">
+                  <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">
+                    Buat Struktur Folder Proyek Otomatis (1 Menit)
+                  </h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400">
+                    Jangan menaruh file proyek sembarangan di Desktop. Buat 1 folder kosong (misal <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10">studio-animasi</code>), buka AI Coding Agent di folder tersebut, lalu tempel prompt berikut:
+                  </p>
+                </div>
+
+                <div class="bc-prompt-box">
+                  <div class="flex items-center justify-between px-4 py-2.5 bg-white/[0.04] border-b border-white/10 text-[11px]">
+                    <span class="font-bold text-slate-300">PROMPT · TEMPEL KE CLAUDE CODE / ANTIGRAVITY / CODEX</span>
+                    <button type="button" data-copy-text={folderPromptText} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] transition-colors cursor-pointer">
+                      Salin Prompt
+                    </button>
+                  </div>
+                  <pre class="p-4 text-xs font-mono leading-relaxed whitespace-pre-wrap text-slate-200">{folderPromptText}</pre>
+                </div>
+
+                <div class="bc-tip-box">
+                  <strong>Tips Keamanan:</strong> File <code class="font-mono font-bold">.env</code> (tempat menyimpan API Key ElevenLabs jika nanti berlangganan) selalu dibuat manual oleh Anda sendiri — jangan pernah menempelkan API Key di kotak chat.
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" data-jump-step="mulai" class="btn-ghost-dark text-xs px-4 py-2.5">
+                  &larr; Selamat datang
+                </button>
+                <button type="button" data-complete-next="persiapan" data-next="pasang-skill" class="btn-ink text-xs px-6 py-3 gap-2">
+                  <span>Selesai, lanjut: Cara pasang SKILL.md</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- STEP 02: CARA PASANG SKILL.MD & MEMAHAMI 3 LAPIS SKILL     -->
+            <!-- ========================================================== -->
+            <section data-step-panel="pasang-skill" class="guide-panel hidden space-y-6">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+                  ALUR PRODUKSI • TAHAP 02 DARI 06
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Memahami 3 Lapis SKILL.md &amp; Cara Memasangnya
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300">
+                  Seluruh <strong>16 file SKILL.md</strong> (+ 1 referensi teknis) di BEACODE memakai awalan nama folder yang langsung menjelaskan cakupannya — jadi kamu tidak perlu menebak skill mana dipakai untuk akun mana.
+                </p>
+              </div>
+
+              <!-- 3 Lapis Skill Visual Cards -->
+              <div class="grid md:grid-cols-3 gap-4">
+                <div class="bc-card p-5 space-y-2">
+                  <span class="inline-block px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 text-[10px] font-extrabold uppercase">Lapis 1 · {globalSkills.length} Skill</span>
+                  <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white"><code>global-*</code></h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Fondasi teknis lintas semua proyek: bayangan &amp; cahaya Three.js, gerak kamera film, gerak karakter anti-moonwalk, fisika prop, QA render paralel, dan finishing akhir 2 versi audio.
+                  </p>
+                </div>
+                <div class="bc-card p-5 space-y-2">
+                  <span class="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 text-[10px] font-extrabold uppercase">Lapis 2 · {lintasSkills.length} Skill</span>
+                  <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white"><code>lintas-*</code></h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Booster retensi untuk beberapa akun: tempo padat multi-scene + SFX per objek, format Micro-Shorts absurd 7-25 detik, dan 3 mode visual variasi (Objek Taktil, Huruf Kaca, Chibi).
+                  </p>
+                </div>
+                <div class="bc-card p-5 space-y-2">
+                  <span class="inline-block px-2 py-0.5 rounded-md bg-orange-50 text-ember dark:bg-ember/20 dark:text-orange-300 text-[10px] font-extrabold uppercase">Lapis 3 · {accountSkills.length} Dokumen</span>
+                  <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">Khusus 6 Akun</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Identitas visual &amp; pola cerita tiap akun. <strong>Nalar Lab memiliki 2 SKILL.md + 1 Technical Guardrails</strong>, sedangkan 5 akun lainnya masing-masing memiliki 1 SKILL.md khusus.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Matriks Pemetaan Exact dari README.md -->
+              <div class="bc-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 font-bold text-xs text-slate-900 dark:text-white">
+                  Peta Lengkap: Skill Apa Dipakai untuk Akun Apa?
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 dark:bg-white/[0.04] text-[10px] uppercase text-slate-500 border-b border-slate-200 dark:border-white/10">
+                      <tr>
+                        <th class="px-4 py-2.5">Style Akun</th>
+                        <th class="px-4 py-2.5">Khusus Akun</th>
+                        <th class="px-4 py-2.5">Lintas Akun</th>
+                        <th class="px-4 py-2.5">Global</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-white/5 text-slate-700 dark:text-slate-300">
+                      <tr>
+                        <td class="px-4 py-2.5 font-bold text-slate-900 dark:text-white">Nalar Lab</td>
+                        <td class="px-4 py-2.5"><strong>2 SKILL.md</strong> + Guardrails</td>
+                        <td class="px-4 py-2.5">multiscene, absurd shorts</td>
+                        <td class="px-4 py-2.5">Semua 6 Global 3D</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-2.5 font-bold text-slate-900 dark:text-white">Nalar Rasa</td>
+                        <td class="px-4 py-2.5">1 SKILL.md (2D)</td>
+                        <td class="px-4 py-2.5">multiscene, mode taktil-kaca-chibi</td>
+                        <td class="px-4 py-2.5"><code>global-finishing</code> saja (2D murni)</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-2.5 font-bold text-slate-900 dark:text-white">Ruang Tadabbur</td>
+                        <td class="px-4 py-2.5">1 SKILL.md (3D)</td>
+                        <td class="px-4 py-2.5">multiscene, absurd shorts, mode taktil-kaca-chibi</td>
+                        <td class="px-4 py-2.5">Semua 6 Global 3D</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-2.5 font-bold text-slate-900 dark:text-white">Nalar Berita</td>
+                        <td class="px-4 py-2.5">1 SKILL.md (3D)</td>
+                        <td class="px-4 py-2.5">multiscene, absurd shorts</td>
+                        <td class="px-4 py-2.5">Semua 6 Global 3D</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-2.5 font-bold text-slate-900 dark:text-white">Coba Bikin</td>
+                        <td class="px-4 py-2.5">1 SKILL.md (3D X-Ray)</td>
+                        <td class="px-4 py-2.5">absurd shorts</td>
+                        <td class="px-4 py-2.5">Semua 6 Global 3D</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-2.5 font-bold text-slate-900 dark:text-white">Gang Senja</td>
+                        <td class="px-4 py-2.5">1 SKILL.md (2.5D)</td>
+                        <td class="px-4 py-2.5">absurd shorts</td>
+                        <td class="px-4 py-2.5"><code>global-finishing</code> saja (2.5D)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Lokasi Folder Pasang -->
+              <div class="bc-card p-5 space-y-3">
+                <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">
+                  Di Mana File SKILL.md Disimpan? (Kompatibel Agent Skills Terbuka)
+                </h3>
+                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                  <div class="bc-card-muted p-3.5 space-y-1">
+                    <div class="font-bold text-slate-900 dark:text-white">Antigravity, Codex CLI, &amp; Gemini CLI</div>
+                    <code class="block text-[11px] font-mono text-ember break-all">.agents/skills/&lt;nama-skill&gt;/SKILL.md</code>
+                  </div>
+                  <div class="bc-card-muted p-3.5 space-y-1">
+                    <div class="font-bold text-slate-900 dark:text-white">Claude Code (Desktop / Terminal)</div>
+                    <code class="block text-[11px] font-mono text-electric break-all">.claude/skills/&lt;nama-skill&gt;/SKILL.md</code>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-500">
+                  Cukup unduh file `.md` dari Tahap 04 atau Tahap 07, taruh di folder sesuai nama skill-nya, lalu sebut nama skill tersebut di prompt kamu.
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" data-jump-step="persiapan" class="btn-ghost-dark text-xs px-4 py-2.5">
+                  &larr; Persiapan alat
+                </button>
+                <button type="button" data-complete-next="pasang-skill" data-next="tujuh-langkah" class="btn-ink text-xs px-6 py-3 gap-2">
+                  <span>Selesai, lanjut: Praktek 7 langkah</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- STEP 03: PRAKTEK 7 LANGKAH (ACCORDION INTERAKTIF + PROMPT) -->
+            <!-- ========================================================== -->
+            <section data-step-panel="tujuh-langkah" class="guide-panel hidden space-y-5">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+                  ALUR PRODUKSI • TAHAP 03 DARI 06
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Praktek 7 Langkah Sampai Video Pertama Jadi
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300">
+                  Klik setiap langkah di bawah ini secara berurutan. Setiap langkah berisi ringkasan singkat, prompt siap salin 1-klik, tips, dan tanda selesai.
+                </p>
+              </div>
+
+              <div class="space-y-2.5">
+                {SEVEN_STEPS.map((st, idx) => (
+                  <div class="bc-card overflow-hidden">
+                    <button
+                      type="button"
+                      data-acc-toggle={`step-${st.num}`}
+                      class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+                    >
+                      <div class="flex items-center gap-3.5 min-w-0">
+                        <span class="w-7 h-7 rounded-full border-2 border-amber-500/80 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-display text-xs font-extrabold flex items-center justify-center shrink-0">
+                          {st.num}
+                        </span>
+                        <div class="min-w-0">
+                          <div class="font-display text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                            {st.title}
                           </div>
-                          {unlocked ? (
-                            <div class="flex gap-1.5 shrink-0">
-                              <a href={`/akses/doc/${d.slug}`} class="px-2.5 py-1.5 rounded-lg bg-electric hover:bg-primary-dark text-white text-[10px] font-extrabold">
-                                Buka
-                              </a>
-                              <a href={`/api/access/download/${d.slug}`} class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-bold">
-                                .md
-                              </a>
-                            </div>
-                          ) : (
-                            <span class="text-[10px] text-slate-500 font-bold shrink-0">Locked</span>
-                          )}
+                          <div class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {st.shortDesc}
+                          </div>
                         </div>
-                      ))}
+                      </div>
+                      <span class="acc-icon text-lg font-bold text-slate-400 shrink-0">{idx === 0 ? '−' : '+'}</span>
+                    </button>
+
+                    <div
+                      id={`acc-step-${st.num}`}
+                      class={`${idx === 0 ? '' : 'hidden'} px-5 pb-5 pt-2 border-t border-slate-100 dark:border-white/[0.07] space-y-4`}
+                    >
+                      <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                        {st.summary}
+                      </p>
+
+                      {hasAnyPaid ? (
+                        <div class="space-y-3">
+                          {st.prompts.map((pr) => (
+                            <div class="bc-prompt-box">
+                              <div class="flex items-center justify-between gap-2 px-4 py-2 bg-white/[0.04] border-b border-white/10 text-[11px]">
+                                <span class="font-bold text-slate-300 truncate">
+                                  {pr.label} <span class="text-slate-500 font-normal">· {pr.targetTool}</span>
+                                </span>
+                                <button
+                                  type="button"
+                                  data-copy-text={pr.text}
+                                  class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] shrink-0 cursor-pointer"
+                                >
+                                  Salin Prompt
+                                </button>
+                              </div>
+                              <pre class="p-4 text-xs font-mono leading-relaxed whitespace-pre-wrap text-slate-200">{highlightPlaceholders(pr.text).map((seg) => (
+                                seg.isVar ? <span class="bc-prompt-placeholder">{seg.text}</span> : seg.text
+                              ))}</pre>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 text-xs">
+                          <span class="text-slate-600 dark:text-slate-300">Prompt siap tempel langkah {st.num} terbuka penuh di akses Lifetime All-Access (Rp 39.000).</span>
+                          <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] px-3.5 py-2 shrink-0">Buka Akses</a>
+                        </div>
+                      )}
+
+                      <div class="bc-tip-box">
+                        <strong>Tips Produksi:</strong> {st.tip}
+                      </div>
+
+                      {st.mistake && (
+                        <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+                          <strong>Kesalahan yang sering terjadi:</strong> {st.mistake}
+                        </div>
+                      )}
+
+                      <div class="bc-card-muted p-3.5 space-y-1.5">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Tanda langkah {st.num} selesai</div>
+                        <ul class="space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                          {st.checklist.map((chk) => (
+                            <li class="flex items-start gap-2">
+                              <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                              <span>{chk}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" data-jump-step="pasang-skill" class="btn-ghost-dark text-xs px-4 py-2.5">
+                  &larr; Cara pasang SKILL.md
+                </button>
+                <button type="button" data-complete-next="tujuh-langkah" data-next="pilih-style" class="btn-ink text-xs px-6 py-3 gap-2">
+                  <span>Selesai, lanjut: Pilih 6 style animasi</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- STEP 04: PILIH STYLE DARI 6 AKUN BEACODE + SKILL PER AKUN  -->
+            <!-- ========================================================== -->
+            <section data-step-panel="pilih-style" class="guide-panel hidden space-y-6">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+                  ALUR PRODUKSI • TAHAP 04 DARI 06
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Pilih Style Animasi dari 6 Akun Studio
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300">
+                  Seluruh 6 style akun sudah termasuk di akses Lifetime All-Access kamu. Klik salah satu kartu di bawah untuk melihat daftar lengkap <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-xs">SKILL.md</code> (termasuk akun yang memiliki 2 skill) dan prompt starter-nya.
+                </p>
+              </div>
+
+              <!-- 6 Interactive Style Selector Cards -->
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {ACCOUNT_STYLE_GUIDES.map((st, idx) => (
+                  <button
+                    type="button"
+                    data-style-select={st.slug}
+                    class={`style-select-card relative aspect-[2/3] rounded-2xl overflow-hidden text-left border-2 transition-all cursor-pointer group ${
+                      idx === 0
+                        ? 'border-slate-900 dark:border-ember shadow-md scale-[1.01]'
+                        : 'border-slate-200 dark:border-white/10 hover:border-slate-400'
+                    }`}
+                  >
+                    <img src={st.cover} alt={st.name} class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 text-slate-900 text-[9px] font-black uppercase shadow-sm">
+                      {st.renderLoad}
+                    </span>
+                    <div class="absolute bottom-2.5 inset-x-2.5 text-white">
+                      <div class="font-display text-xs font-extrabold uppercase leading-tight">{st.name.replace(/ (3D|2D|2\.5D).*$/, '')}</div>
+                      <div class="text-[10px] text-slate-200">{st.accountSkillSlugs.length} dok. khusus</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <!-- Selected Style Detail Panels -->
+              {ACCOUNT_STYLE_GUIDES.map((st, idx) => {
+                const ownDocs = st.accountSkillSlugs.map((sl) => skillBySlug.get(sl)).filter(Boolean);
+                const lintasDocs = st.lintasSkillSlugs.map((sl) => skillBySlug.get(sl)).filter(Boolean);
+                const globDocs =
+                  st.globalScope === 'all6'
+                    ? globalSkills
+                    : globalSkills.filter((g) => g.slug === 'global-finishing-bayangan-dof-cta');
+
+                return (
+                  <div data-style-detail={st.slug} class={`style-detail-panel ${idx === 0 ? '' : 'hidden'} bc-card p-6 space-y-5`}>
+                    <div class="flex flex-col sm:flex-row gap-5 items-start">
+                      <img src={st.cover} alt={st.name} class="w-28 sm:w-32 aspect-[2/3] rounded-xl object-cover border border-slate-200 dark:border-white/10 shrink-0" />
+                      <div class="space-y-2 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-800 dark:text-slate-200 text-[10px] font-bold">
+                            {st.engine}
+                          </span>
+                          <span class="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
+                            Render: {st.renderLoad}
+                          </span>
+                          <span class="text-[11px] font-mono text-slate-400">{st.handle}</span>
+                        </div>
+                        <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">{st.name}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <strong class="text-slate-900 dark:text-white">Cocok untuk:</strong> {st.bestFor}.
+                        </p>
+                        <div class="text-xs text-slate-500">
+                          Total skill terhubung: <strong class="text-slate-900 dark:text-white">{ownDocs.length} khusus akun</strong> + <strong class="text-slate-900 dark:text-white">{lintasDocs.length} lintas akun</strong> + <strong class="text-slate-900 dark:text-white">{globDocs.length} global</strong>.
+                        </div>
+                      </div>
                     </div>
 
-                    {!unlocked && (
-                      <div class="pt-2 border-t border-white/[0.08] flex gap-2">
-                        <a href={pack.lynk_url} target="_blank" rel="noopener noreferrer" class="btn-ember text-[11px] py-2 flex-1">
-                          Buka Paket ({formatRupiah(pack.price_idr)})
-                        </a>
-                        <a href="/studio/lifetime-all-access" class="btn-ghost-dark text-[11px] px-3 py-2">
-                          Lifetime
-                        </a>
+                    <!-- Skill List for This Account -->
+                    <div class="space-y-4">
+                      <!-- 1. Account-specific skills -->
+                      <div class="space-y-2">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-ember">
+                          1. Skill Khusus {st.name} ({ownDocs.length} file)
+                        </div>
+                        <div class="space-y-2">
+                          {ownDocs.map((doc: any) => {
+                            const unlocked = userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
+                            return (
+                              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="min-w-0 space-y-0.5">
+                                  <div class="text-xs font-bold text-slate-900 dark:text-white">{doc.title}</div>
+                                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{doc.summary}</div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                  {unlocked ? (
+                                    <>
+                                      <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] px-3.5 py-1.5">Baca</a>
+                                      <a href={`/api/access/download/${doc.slug}`} class="btn-ghost-dark text-[11px] px-3 py-1.5">Unduh .md</a>
+                                    </>
+                                  ) : (
+                                    <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] px-3 py-1.5">Buka Lifetime</a>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <!-- 2. Lintas + Global combined compact pills -->
+                      <div class="grid md:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                          <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                            2. Skill Lintas Akun ({lintasDocs.length} file)
+                          </div>
+                          <div class="space-y-1.5">
+                            {lintasDocs.map((doc: any) => (
+                              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
+                                <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">{doc.title}</span>
+                                {hasAnyPaid && (
+                                  <a href={`/akses/doc/${doc.slug}`} class="text-[11px] font-bold text-electric hover:underline shrink-0">Buka</a>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div class="space-y-2">
+                          <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                            3. Skill Global Terkait ({globDocs.length} file)
+                          </div>
+                          <div class="space-y-1.5">
+                            {globDocs.map((doc: any) => (
+                              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
+                                <span class="font-semibold text-slate-800 dark:text-slate-200 truncate">{doc.title}</span>
+                                {hasAnyPaid && (
+                                  <a href={`/akses/doc/${doc.slug}`} class="text-[11px] font-bold text-electric hover:underline shrink-0">Buka</a>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Starter Prompt for This Style -->
+                    {hasAnyPaid && (
+                      <div class="bc-prompt-box">
+                        <div class="flex items-center justify-between gap-2 px-4 py-2 bg-white/[0.04] border-b border-white/10 text-[11px]">
+                          <span class="font-bold text-slate-300">PROMPT STARTER · {st.name.toUpperCase()}</span>
+                          <button type="button" data-copy-text={st.starterPrompt} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] cursor-pointer">
+                            Salin Prompt
+                          </button>
+                        </div>
+                        <pre class="p-4 text-xs font-mono leading-relaxed whitespace-pre-wrap text-slate-200">{highlightPlaceholders(st.starterPrompt).map((seg) => (
+                          seg.isVar ? <span class="bc-prompt-placeholder">{seg.text}</span> : seg.text
+                        ))}</pre>
                       </div>
                     )}
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
 
-        <!-- SECTION 4: Live Update Feed -->
-        {changelogs.length > 0 && (
-          <section class="p-6 rounded-2xl bg-[#0F1117] border border-white/10 space-y-3">
-            <h2 class="font-display text-base font-extrabold text-white">Riwayat Pembaruan Skill (Lifetime Updates)</h2>
-            <div class="grid md:grid-cols-2 gap-3">
-              {changelogs.map((c) => (
-                <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-white">{c.title}</span>
-                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-lime-pill/15 text-lime-pill">{c.version}</span>
-                  </div>
-                  <p class="text-xs text-slate-400">{c.notes}</p>
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" data-jump-step="tujuh-langkah" class="btn-ghost-dark text-xs px-4 py-2.5">
+                  &larr; Praktek 7 langkah
+                </button>
+                <button type="button" data-complete-next="pilih-style" data-next="revisi-error" class="btn-ink text-xs px-6 py-3 gap-2">
+                  <span>Selesai, lanjut: Revisi &amp; solusi error</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- STEP 05: CARA REVISI & SOLUSI 6 ERROR UMUM                 -->
+            <!-- ========================================================== -->
+            <section data-step-panel="revisi-error" class="guide-panel hidden space-y-6">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+                  ALUR PRODUKSI • TAHAP 05 DARI 06
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
-      </>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Cara Memberi Revisi &amp; Solusi 6 Error Umum
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300">
+                  Revisi yang spesifik membuat video beres dalam satu putaran. Tonton sampai habis dulu, catat detiknya, lalu kirim seluruh revisi dalam satu pesan terkelompok.
+                </p>
+              </div>
+
+              <!-- Template Revisi 1 Putaran -->
+              <div class="bc-card p-5 space-y-4">
+                <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">Template Revisi Berbasis Timestamp</h3>
+                <div class="bc-prompt-box">
+                  <div class="flex items-center justify-between px-4 py-2 bg-white/[0.04] border-b border-white/10 text-[11px]">
+                    <span class="font-bold text-slate-300">TEMPLATE REVISI · 1 PUTARAN BERES</span>
+                    <button type="button" data-copy-text={revisionPromptText} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] cursor-pointer">
+                      Salin Prompt
+                    </button>
+                  </div>
+                  <pre class="p-4 text-xs font-mono leading-relaxed whitespace-pre-wrap text-slate-200">{highlightPlaceholders(revisionPromptText).map((seg) => (
+                    seg.isVar ? <span class="bc-prompt-placeholder">{seg.text}</span> : seg.text
+                  ))}</pre>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 space-y-1.5">
+                    <div class="font-extrabold text-rose-800 dark:text-rose-300 uppercase text-[10px]">Contoh Samar (Hindari)</div>
+                    <p class="text-rose-700 dark:text-rose-200">"Kurang bagus, perbaiki ya."</p>
+                    <p class="text-rose-700 dark:text-rose-200">"Musiknya ganggu, karakternya aneh."</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 space-y-1.5">
+                    <div class="font-extrabold text-emerald-800 dark:text-emerald-300 uppercase text-[10px]">Contoh Jelas (Langsung Tepat)</div>
+                    <p class="text-emerald-800 dark:text-emerald-200">"0:12 kamera terlalu dekat, mundurkan 20%."</p>
+                    <p class="text-emerald-800 dark:text-emerald-200">"0:05-0:09 musik menutupi suara, turunkan volume -6dB."</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabel 6 Error Umum -->
+              <div class="bc-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 font-bold text-xs text-slate-900 dark:text-white">
+                  6 Error yang Paling Sering Muncul &amp; Cara Beresinnya
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 dark:bg-white/[0.04] text-[10px] uppercase text-slate-500 border-b border-slate-200 dark:border-white/10">
+                      <tr>
+                        <th class="px-4 py-2.5">Error</th>
+                        <th class="px-4 py-2.5">Penyebab</th>
+                        <th class="px-4 py-2.5">Solusi Cepat</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-white/5 text-slate-700 dark:text-slate-300">
+                      {COMMON_ERRORS.map((err) => (
+                        <tr>
+                          <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">{err.error}</td>
+                          <td class="px-4 py-3 text-slate-500 dark:text-slate-400">{err.cause}</td>
+                          <td class="px-4 py-3">{err.fix}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Universal Error Prompt -->
+              <div class="bc-prompt-box">
+                <div class="flex items-center justify-between px-4 py-2 bg-white/[0.04] border-b border-white/10 text-[11px]">
+                  <span class="font-bold text-slate-300">PROMPT · KETEMU ERROR LAIN? TEMPEL PESAN UTUH</span>
+                  <button type="button" data-copy-text={anyErrorPromptText} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] cursor-pointer">
+                    Salin Prompt
+                  </button>
+                </div>
+                <pre class="p-4 text-xs font-mono leading-relaxed whitespace-pre-wrap text-slate-200">{highlightPlaceholders(anyErrorPromptText).map((seg) => (
+                  seg.isVar ? <span class="bc-prompt-placeholder">{seg.text}</span> : seg.text
+                ))}</pre>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" data-jump-step="pilih-style" class="btn-ghost-dark text-xs px-4 py-2.5">
+                  &larr; Pilih 6 style
+                </button>
+                <button type="button" data-complete-next="revisi-error" data-next="lebih-cepat" class="btn-ink text-xs px-6 py-3 gap-2">
+                  <span>Selesai, lanjut: Video berikutnya &amp; bonus</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- STEP 06: VIDEO BERIKUTNYA LEBIH CEPAT & BONUS DETAIL       -->
+            <!-- ========================================================== -->
+            <section data-step-panel="lebih-cepat" class="guide-panel hidden space-y-6">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+                  ALUR PRODUKSI • TAHAP 06 DARI 06
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Video Berikutnya Jauh Lebih Cepat + Bonus Detail 3D
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300">
+                  Karakter dan aturan gaya cukup dibuat sekali. Untuk episode ke-2 dan seterusnya, cukup buka sesi baru lalu ulang <strong>Langkah 4 sampai 7</strong> saja.
+                </p>
+              </div>
+
+              <div class="bc-card p-5 space-y-4">
+                <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">Prompt Mulai Episode Kedua (Sesi Baru)</h3>
+                <div class="bc-prompt-box">
+                  <div class="flex items-center justify-between px-4 py-2 bg-white/[0.04] border-b border-white/10 text-[11px]">
+                    <span class="font-bold text-slate-300">PROMPT · SESI BARU EPISODE KE-2</span>
+                    <button type="button" data-copy-text={secondVideoPromptText} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] cursor-pointer">
+                      Salin Prompt
+                    </button>
+                  </div>
+                  <pre class="p-4 text-xs font-mono leading-relaxed whitespace-pre-wrap text-slate-200">{highlightPlaceholders(secondVideoPromptText).map((seg) => (
+                    seg.isVar ? <span class="bc-prompt-placeholder">{seg.text}</span> : seg.text
+                  ))}</pre>
+                </div>
+
+                <details class="bc-card-muted p-4 text-xs">
+                  <summary class="font-bold text-slate-900 dark:text-white cursor-pointer">Lihat Template prompt.md (Catatan Prompt Terbukti Jalan)</summary>
+                  <div class="mt-3 bc-prompt-box">
+                    <div class="flex items-center justify-between px-4 py-2 bg-white/[0.04] border-b border-white/10 text-[11px]">
+                      <span class="font-bold text-slate-300">TEMPLATE prompt.md</span>
+                      <button type="button" data-copy-text={promptMdTemplate} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] cursor-pointer">
+                        Salin Template
+                      </button>
+                    </div>
+                    <pre class="p-4 text-xs font-mono leading-relaxed whitespace-pre-wrap text-slate-200">{promptMdTemplate}</pre>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Checklist Sebelum Upload -->
+              <div class="bc-card p-5 space-y-3">
+                <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">Checklist 8 Poin Sebelum Upload</h3>
+                <div class="grid sm:grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
+                  {[
+                    '2 detik pertama langsung masuk hook tanpa salam pembuka.',
+                    'Semua angka dan fakta sudah dicek ulang.',
+                    'Subtitle terbaca jelas di HP & tidak tertutup tombol bawah.',
+                    'Suara narasi dominan; musik tidak menutupi vokal.',
+                    'Karakter konsisten dengan sheet di seluruh adegan.',
+                    'Versi dengan musik & _tanpa_musik keduanya tersimpan.',
+                    'Cover tetap terbaca rapi saat terpotong kotak di profil.',
+                    'Baca komentar penonton untuk ide episode berikutnya.',
+                  ].map((item) => (
+                    <div class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10">
+                      <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Bonus Karakter Detail: Three.js vs Meshy AI vs Blender MCP -->
+              <div class="bc-card overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-200 dark:border-white/10 font-bold text-xs text-slate-900 dark:text-white">
+                  Bonus: Kapan Pakai Karakter Kode vs Meshy AI vs Blender MCP?
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 dark:bg-white/[0.04] text-[10px] uppercase text-slate-500 border-b border-slate-200 dark:border-white/10">
+                      <tr>
+                        <th class="px-4 py-2.5">Jalur</th>
+                        <th class="px-4 py-2.5">Ganti Ekspresi</th>
+                        <th class="px-4 py-2.5">Biaya</th>
+                        <th class="px-4 py-2.5">Paling Cocok Untuk</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-white/5 text-slate-700 dark:text-slate-300">
+                      <tr>
+                        <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">Kode Three.js / 2D (Utama)</td>
+                        <td class="px-4 py-3 text-emerald-700 dark:text-emerald-300 font-semibold">Sangat mudah (panggil nama fungsi)</td>
+                        <td class="px-4 py-3">Termasuk AI Agent</td>
+                        <td class="px-4 py-3">Produksi rutin harian &amp; karakter ekspresif</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">Meshy AI (Image-to-3D GLB)</td>
+                        <td class="px-4 py-3">Terbatas (ekspresi statis)</td>
+                        <td class="px-4 py-3">Gratis 100 kredit/bln (Meshy 6 Lite, CC BY 4.0)</td>
+                        <td class="px-4 py-3">Maskot bertekstur tinggi atau prop detail</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-bold text-slate-900 dark:text-white">Blender + MCP for Blender</td>
+                        <td class="px-4 py-3">Tergantung rig model</td>
+                        <td class="px-4 py-3">100% Gratis Open Source</td>
+                        <td class="px-4 py-3">Jika sudah punya desain 3D original sendiri</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" data-jump-step="revisi-error" class="btn-ghost-dark text-xs px-4 py-2.5">
+                  &larr; Revisi &amp; error
+                </button>
+                <button type="button" data-complete-next="lebih-cepat" data-next="semua-skill" class="btn-ink text-xs px-6 py-3 gap-2">
+                  <span>Selesai, lanjut: Semua file SKILL.md</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- STEP 07: LIBRARY LENGKAP SEMUA FILE SKILL.MD               -->
+            <!-- ========================================================== -->
+            <section data-step-panel="semua-skill" class="guide-panel hidden space-y-5">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+                  LIBRARY • TAHAP 07
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Daftar Lengkap Panduan &amp; SKILL.md ({allSkills.length} Dokumen)
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-300">
+                  Cari, baca langsung, atau unduh file <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-xs">.md</code> siap pasang untuk seluruh 6 style akun, 6 master skill global, dan 3 skill lintas akun.
+                </p>
+              </div>
+
+              <!-- Filter & Search Bar -->
+              <div class="bc-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5">
+                  {[
+                    { key: 'all', label: `Semua (${allSkills.length})` },
+                    { key: 'setup_guide', label: `Panduan (${setupGuides.length})` },
+                    { key: 'global_skill', label: `Global (${globalSkills.length})` },
+                    { key: 'workflow_prompt', label: `Lintas (${lintasSkills.length})` },
+                    { key: 'account_skill', label: `Khusus Akun (${accountSkills.length})` },
+                  ].map((f, idx) => (
+                    <button
+                      type="button"
+                      data-lib-filter={f.key}
+                      class={`lib-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                        idx === 0
+                          ? 'bg-[#111318] text-white border-[#111318] dark:bg-white dark:text-[#111318] dark:border-white'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 dark:bg-white/[0.04] dark:text-slate-300 dark:border-white/10'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="search"
+                  id="lib-search-input"
+                  placeholder="Cari nama skill atau akun..."
+                  class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-200 dark:border-white/15 text-xs text-slate-900 dark:text-white outline-none focus:border-slate-900 dark:focus:border-electric sm:w-56"
+                />
+              </div>
+
+              <!-- Documents Grid -->
+              <div id="lib-docs-grid" class="grid md:grid-cols-2 gap-3.5">
+                {allSkills.map((doc) => {
+                  const unlocked = doc.is_free_preview || userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
+                  const badgeLabel =
+                    doc.doc_type === 'setup_guide'
+                      ? 'Panduan Pemula'
+                      : doc.doc_type === 'global_skill'
+                      ? 'Global'
+                      : doc.doc_type === 'workflow_prompt'
+                      ? 'Lintas Akun'
+                      : doc.pack_slug;
+                  return (
+                    <article
+                      data-doc-type={doc.doc_type}
+                      data-doc-search={`${doc.title} ${doc.summary} ${doc.slug} ${doc.pack_slug}`.toLowerCase()}
+                      class="lib-doc-card bc-card p-4 flex flex-col justify-between gap-3.5"
+                    >
+                      <div class="space-y-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                            {doc.version}
+                          </span>
+                          <span class="text-[10px] font-extrabold uppercase tracking-wider text-ember">
+                            {badgeLabel}
+                          </span>
+                          {doc.is_free_preview && (
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                              Gratis
+                            </span>
+                          )}
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
+                        <div class="text-[10px] font-mono text-slate-400">folder: .agents/skills/{doc.slug}/</div>
+                      </div>
+
+                      <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-white/[0.07]">
+                        {unlocked ? (
+                          <>
+                            <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] px-4 py-2 flex-1">
+                              Baca Lengkap
+                            </a>
+                            <a href={`/api/access/download/${doc.slug}`} class="btn-ghost-dark text-[11px] px-3.5 py-2">
+                              Unduh .md
+                            </a>
+                          </>
+                        ) : (
+                          <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] px-4 py-2 w-full">
+                            Buka lewat Lifetime Rp 39.000
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" data-jump-step="lebih-cepat" class="btn-ghost-dark text-xs px-4 py-2.5">
+                  &larr; Video berikutnya
+                </button>
+                <button type="button" data-complete-next="semua-skill" data-next="akun-lisensi" class="btn-ink text-xs px-6 py-3 gap-2">
+                  <span>Selesai, lanjut: Lisensi, update &amp; akun</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- ========================================================== -->
+            <!-- STEP 08: LISENSI MONETISASI, CHANGELOG & PENGATURAN AKUN   -->
+            <!-- ========================================================== -->
+            <section data-step-panel="akun-lisensi" class="guide-panel hidden space-y-6">
+              <div class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+                  REFERENSI &amp; AKUN • TAHAP 08
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  Lisensi Monetisasi, Update Lifetime &amp; Keamanan Akun
+                </h2>
+              </div>
+
+              <!-- Aturan Monetisasi -->
+              <div class="bc-card p-5 space-y-3">
+                <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">
+                  Aturan Aman untuk Konten Monetisasi (YouTube / TikTok / Reels)
+                </h3>
+                <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4 leading-relaxed">
+                  <li><strong class="text-slate-900 dark:text-white">Hak Output:</strong> Video dan karakter original yang kamu buat sendiri menjadi milikmu sepenuhnya.</li>
+                  <li><strong class="text-slate-900 dark:text-white">Lisensi Suara:</strong> Gunakan suara berlisensi komersial (ElevenLabs minimal Starter) atau rekaman suaramu sendiri untuk kanal monetisasi; <code>edge-tts</code> khusus latihan.</li>
+                  <li><strong class="text-slate-900 dark:text-white">Originalitas &amp; Anti-Inauthentic:</strong> Ciptakan karakter original sendiri, jangan meniru logo/aset studio lain, dan pastikan tiap video punya nilai cerita/edukasi baru agar lolos kebijakan monetisasi YouTube.</li>
+                  <li><strong class="text-slate-900 dark:text-white">Lisensi Portal:</strong> 1 akun akses BEACODE hanya berlaku untuk penggunaan pribadi (maks. 2 perangkat). Dilarang menyebarluaskan ulang file SKILL.md secara publik.</li>
+                </ul>
+              </div>
+
+              <!-- Changelog Update Lifetime -->
+              {changelogs.length > 0 && (
+                <div class="bc-card p-5 space-y-3">
+                  <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">
+                    Riwayat Update Lifetime Terbaru
+                  </h3>
+                  <div class="space-y-2.5">
+                    {changelogs.map((cl) => (
+                      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 space-y-1">
+                        <div class="flex items-center gap-2 text-[11px]">
+                          <span class="px-2 py-0.5 rounded bg-[#111318] text-white dark:bg-lime-pill dark:text-[#07080C] font-mono font-bold">{cl.version}</span>
+                          <span class="font-bold text-slate-900 dark:text-white">{cl.title}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">{cl.notes}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <!-- Set / Change Personal Password (With Eye Icon!) -->
+              <div class="bc-card p-5 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">Atur / Ganti Password Akun Pribadi</h3>
+                  <span class="text-[11px] text-slate-500">Min. 8 karakter (huruf + angka) • Hash bcrypt</span>
+                </div>
+                <form id="set-password-form" class="flex flex-col sm:flex-row gap-2.5">
+                  <div class="relative flex-1" data-pw-wrap>
+                    <input
+                      type="password"
+                      id="new-password-input"
+                      minlength="8"
+                      required
+                      placeholder="Masukkan password pribadi baru (huruf + angka)..."
+                      class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-slate-900 dark:focus:border-electric text-xs sm:text-sm text-slate-900 dark:text-white outline-none"
+                    />
+                    <button
+                      type="button"
+                      data-pw-toggle
+                      aria-label="Lihat password"
+                      aria-pressed="false"
+                      class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    >
+                      <svg class="pw-eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                      <svg class="pw-eye-closed hidden w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                      </svg>
+                    </button>
+                  </div>
+                  <button type="submit" class="btn-ink text-xs px-5 py-2.5 shrink-0">Simpan Password</button>
+                </form>
+                <div id="pw-status-msg" class="hidden text-xs font-semibold"></div>
+              </div>
+
+              <!-- Registered Devices + Logout -->
+              <div class="bc-card p-5 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">Perangkat &amp; Sesi Aktif</h3>
+                    <p class="text-xs text-slate-500">Email login: <strong class="text-slate-900 dark:text-white">{user.email}</strong></p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    {isAdmin && (
+                      <a href="/admin" class="btn-ember text-xs px-4 py-2">Buka Admin CMS</a>
+                    )}
+                    <form method="POST" action="/api/auth/logout">
+                      <button type="submit" class="btn-ghost-dark text-xs px-4 py-2">Keluar (Logout)</button>
+                    </form>
+                  </div>
+                </div>
+                {myDevices.length > 0 && (
+                  <div class="space-y-1.5 pt-2 border-t border-slate-100 dark:border-white/10 text-xs">
+                    {myDevices.map((d) => (
+                      <div class="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                        <span>{d.device_label}</span>
+                        <span class="font-mono text-[11px]">{d.last_ip}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div class="flex justify-start pt-2">
+                <button type="button" data-jump-step="semua-skill" class="btn-ghost-dark text-xs px-4 py-2.5">
+                  &larr; Semua SKILL.md
+                </button>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </div>
     )}
   </main>
 
   <Footer />
 
   <script>
-    const toggleBtn = document.getElementById('toggle-pw-panel');
-    const pwPanel = document.getElementById('set-password-panel');
+    const STORAGE_KEY_DONE = 'bc_guide_done_steps_v2';
+    const STORAGE_KEY_ACTIVE = 'bc_guide_active_step_v2';
+    const ALL_STEP_IDS = [
+      'mulai',
+      'persiapan',
+      'pasang-skill',
+      'tujuh-langkah',
+      'pilih-style',
+      'revisi-error',
+      'lebih-cepat',
+      'semua-skill',
+      'akun-lisensi',
+    ];
+
+    function loadDoneSteps(): Set<string> {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DONE);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveDoneSteps(set: Set<string>) {
+      try {
+        localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(Array.from(set)));
+      } catch {}
+    }
+
+    const doneSteps = loadDoneSteps();
+
+    function updateProgressUI() {
+      const doneCount = ALL_STEP_IDS.filter((id) => doneSteps.has(id)).length;
+      const pct = Math.max(8, Math.round((doneCount / ALL_STEP_IDS.length) * 100));
+      const bar = document.getElementById('guide-progress-bar');
+      const txt = document.getElementById('guide-progress-text');
+      const mobTxt = document.getElementById('mobile-progress-label');
+
+      if (bar) bar.style.width = pct + '%';
+      if (txt) {
+        txt.textContent =
+          doneCount === ALL_STEP_IDS.length
+            ? 'Semua tahap selesai. Siap produksi rutin!'
+            : `${doneCount} dari ${ALL_STEP_IDS.length} tahap selesai`;
+      }
+      if (mobTxt) mobTxt.textContent = `${doneCount} / ${ALL_STEP_IDS.length} selesai`;
+
+      ALL_STEP_IDS.forEach((id) => {
+        const dot = document.querySelector(`[data-step-dot="${id}"]`);
+        if (!dot) return;
+        const isDone = doneSteps.has(id);
+        dot.classList.toggle('bg-[#111318]', isDone);
+        dot.classList.toggle('dark:bg-white', isDone);
+        dot.classList.toggle('border-[#111318]', isDone);
+        dot.classList.toggle('dark:border-white', isDone);
+        dot.querySelector('.step-dot-inner')?.classList.toggle('hidden', isDone);
+        dot.querySelector('.step-check-svg')?.classList.toggle('hidden', !isDone);
+      });
+    }
+
+    function showStep(stepId: string, scrollTop = true) {
+      if (!ALL_STEP_IDS.includes(stepId)) stepId = 'mulai';
+      document.querySelectorAll('.guide-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.getAttribute('data-step-panel') !== stepId);
+      });
+
+      document.querySelectorAll('.sidebar-step-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-step-btn') === stepId;
+        btn.classList.toggle('bg-slate-100', active);
+        btn.classList.toggle('dark:bg-white/10', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('dark:text-white', active);
+        btn.classList.toggle('border-slate-900', active);
+        btn.classList.toggle('dark:border-white/40', active);
+        btn.classList.toggle('font-bold', active);
+      });
+
+      document.querySelectorAll('.mobile-step-pill').forEach((btn) => {
+        const active = btn.getAttribute('data-step-btn') === stepId;
+        btn.classList.toggle('bg-[#111318]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-[#111318]', active);
+        btn.classList.toggle('dark:bg-white', active);
+        btn.classList.toggle('dark:text-[#111318]', active);
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEY_ACTIVE, stepId);
+      } catch {}
+
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Bind sidebar & mobile step clicks
+    document.querySelectorAll('[data-step-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-step-btn');
+        if (id) showStep(id);
+      });
+    });
+
+    // Bind jump buttons
+    document.querySelectorAll('[data-jump-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-jump-step');
+        if (id) showStep(id);
+      });
+    });
+
+    // Bind "Selesai, lanjut" buttons
+    document.querySelectorAll('[data-complete-next]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const doneId = btn.getAttribute('data-complete-next');
+        const nextId = btn.getAttribute('data-next');
+        if (doneId) {
+          doneSteps.add(doneId);
+          saveDoneSteps(doneSteps);
+          updateProgressUI();
+        }
+        if (nextId) showStep(nextId);
+      });
+    });
+
+    // 7-Step Accordion Toggle
+    document.querySelectorAll('[data-acc-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-acc-toggle');
+        const body = document.getElementById(`acc-${key}`);
+        const icon = btn.querySelector('.acc-icon');
+        if (!body) return;
+        const willOpen = body.classList.contains('hidden');
+        body.classList.toggle('hidden', !willOpen);
+        if (icon) icon.textContent = willOpen ? '−' : '+';
+      });
+    });
+
+    // 6-Style Interactive Selector
+    document.querySelectorAll('[data-style-select]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const slug = card.getAttribute('data-style-select');
+        if (!slug) return;
+        document.querySelectorAll('.style-select-card').forEach((c) => {
+          const active = c.getAttribute('data-style-select') === slug;
+          c.classList.toggle('border-slate-900', active);
+          c.classList.toggle('dark:border-ember', active);
+          c.classList.toggle('shadow-md', active);
+          c.classList.toggle('scale-[1.01]', active);
+          c.classList.toggle('border-slate-200', !active);
+          c.classList.toggle('dark:border-white/10', !active);
+        });
+        document.querySelectorAll('.style-detail-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.getAttribute('data-style-detail') !== slug);
+        });
+      });
+    });
+
+    // 1-Click Copy Prompt buttons
+    document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const txt = btn.getAttribute('data-copy-text') || '';
+        try {
+          await navigator.clipboard.writeText(txt);
+          const orig = btn.textContent;
+          btn.textContent = 'Tersalin!';
+          setTimeout(() => {
+            btn.textContent = orig || 'Salin Prompt';
+          }, 1500);
+        } catch {}
+      });
+    });
+
+    // Library Filter & Search (Step 07)
+    let activeLibFilter = 'all';
+    const libSearch = document.getElementById('lib-search-input') as HTMLInputElement | null;
+
+    function applyLibFilter() {
+      const q = (libSearch?.value || '').trim().toLowerCase();
+      document.querySelectorAll('.lib-doc-card').forEach((card) => {
+        const type = card.getAttribute('data-doc-type') || '';
+        const hay = card.getAttribute('data-doc-search') || '';
+        const matchType = activeLibFilter === 'all' || type === activeLibFilter;
+        const matchQ = !q || hay.includes(q);
+        card.classList.toggle('hidden', !(matchType && matchQ));
+      });
+    }
+
+    document.querySelectorAll('.lib-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLibFilter = btn.getAttribute('data-lib-filter') || 'all';
+        document.querySelectorAll('.lib-filter-btn').forEach((b) => {
+          const on = b.getAttribute('data-lib-filter') === activeLibFilter;
+          b.classList.toggle('bg-[#111318]', on);
+          b.classList.toggle('text-white', on);
+          b.classList.toggle('border-[#111318]', on);
+          b.classList.toggle('dark:bg-white', on);
+          b.classList.toggle('dark:text-[#111318]', on);
+          b.classList.toggle('dark:border-white', on);
+          b.classList.toggle('bg-white', !on);
+          b.classList.toggle('text-slate-600', !on);
+          b.classList.toggle('border-slate-200', !on);
+        });
+        applyLibFilter();
+      });
+    });
+
+    libSearch?.addEventListener('input', applyLibFilter);
+
+    // Set Password Form (Step 08)
     const pwForm = document.getElementById('set-password-form') as HTMLFormElement | null;
     const pwInput = document.getElementById('new-password-input') as HTMLInputElement | null;
     const pwMsg = document.getElementById('pw-status-msg');
-
-    toggleBtn?.addEventListener('click', () => {
-      pwPanel?.classList.toggle('hidden');
-    });
-
     pwForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!pwInput || !pwMsg) return;
-      pwMsg.classList.add('hidden');
+      (window as any).__bcLoadingStart?.();
+      pwMsg.classList.remove('hidden');
+      pwMsg.className = 'text-xs font-semibold text-slate-600 dark:text-slate-300';
+      pwMsg.textContent = 'Menyimpan password baru...';
       try {
         const res = await fetch('/api/auth/set-password', {
           method: 'POST',
@@ -392,16 +1604,30 @@ const globalDocs = allSkills.filter((s) => s.pack_slug === 'global-cinema');
           body: JSON.stringify({ password: pwInput.value }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal menyimpan password.');
-        pwMsg.className = 'text-xs font-semibold text-emerald-300';
-        pwMsg.textContent = data.message;
-        pwMsg.classList.remove('hidden');
+        if (!res.ok) throw new Error(data.error || 'Gagal memperbarui password.');
+        pwMsg.className = 'text-xs font-semibold text-emerald-700 dark:text-emerald-300';
+        pwMsg.textContent = 'Password berhasil diperbarui! Sekarang Anda bisa login kapan saja memakai email dan password ini.';
         pwInput.value = '';
       } catch (err: any) {
-        pwMsg.className = 'text-xs font-semibold text-rose-300';
+        pwMsg.className = 'text-xs font-semibold text-rose-700 dark:text-rose-300';
         pwMsg.textContent = err.message;
-        pwMsg.classList.remove('hidden');
+      } finally {
+        (window as any).__bcLoadingDone?.();
       }
     });
+
+    // Initialize saved step or URL hash (?step=pilih-style)
+    const urlStep = new URLSearchParams(window.location.search).get('step');
+    let initStep = 'mulai';
+    if (urlStep && ALL_STEP_IDS.includes(urlStep)) {
+      initStep = urlStep;
+    } else {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_ACTIVE);
+        if (saved && ALL_STEP_IDS.includes(saved)) initStep = saved;
+      } catch {}
+    }
+    updateProgressUI();
+    showStep(initStep, false);
   </script>
 </Layout>

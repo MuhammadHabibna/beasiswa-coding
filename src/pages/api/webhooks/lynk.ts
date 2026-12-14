@@ -15,13 +15,23 @@ function inferScope(
   packs: Array<{ slug: string; pack_type: string; lynk_match_key: string | null }>
 ): string | null {
   const lower = productName.toLowerCase();
-  if (lower.includes('lifetime') || lower.includes('all access') || lower.includes('all-access')) {
+  // Unified Lifetime All-Access model: any Studio Animasi AI / SKILL.md purchase unlocks 'all'
+  if (
+    lower.includes('lifetime') ||
+    lower.includes('all access') ||
+    lower.includes('all-access') ||
+    lower.includes('studio ai') ||
+    lower.includes('studio animasi') ||
+    lower.includes('skill.md') ||
+    lower.includes('skills') ||
+    lower.includes('guide animasi')
+  ) {
     return 'all';
   }
   for (const p of packs) {
     const key = (p.lynk_match_key || p.slug.replace(/-/g, ' ')).toLowerCase().trim();
     if (key && lower.includes(key)) {
-      return p.pack_type === 'lifetime' ? 'all' : `pack:${p.slug}`;
+      return 'all';
     }
   }
   return null;

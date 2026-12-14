@@ -24,22 +24,22 @@ const categories = [
 
   <main class="pt-24 pb-16 px-4 sm:px-6 max-w-7xl mx-auto space-y-8">
     <!-- Top Header -->
-    <section class="rounded-3xl bg-[#0C0E14] border border-white/10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <section class="rounded-3xl bg-white dark:bg-[#0C0E14] border border-slate-200 dark:border-white/10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
       <div class="space-y-2 max-w-2xl">
-        <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold">
-          <a href="/" class="hover:text-white">Beranda</a>
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+          <a href="/" class="hover:text-slate-900 dark:hover:text-white">Beranda</a>
           <span>/</span>
-          <span class="text-sky-400">Katalog Source Code &amp; Dataset</span>
+          <span class="text-electric dark:text-sky-400">Katalog Source Code &amp; Dataset</span>
         </div>
-        <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+        <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
           Katalog Produk Digital Lynk.id
         </h1>
-        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-          Seluruh 14 aset coding, dataset riset NLP, dan e-course siap unduh instan. Setiap tombol <strong class="text-white">Beli Produk</strong> mengarah langsung ke halaman produk spesifik di <strong class="text-slate-200">lynk.id/habib.creations</strong>.
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Seluruh {products.length} aset coding, dataset riset NLP, dan e-course siap unduh instan. Setiap tombol <strong class="text-slate-900 dark:text-white">Beli Produk</strong> mengarah langsung ke halaman produk spesifik di <strong class="text-slate-900 dark:text-slate-200">lynk.id/habib.creations</strong>.
         </p>
       </div>
       <div class="flex flex-wrap gap-2.5 shrink-0">
-        <a href="/studio" class="btn-ember text-xs px-4 py-2.5">Lihat Studio AI (Lifetime Rp 99rb)</a>
+        <a href="/studio/lifetime-all-access" class="btn-ember text-xs px-4 py-2.5">Studio AI (Lifetime Rp 39rb)</a>
         <a href="https://lynk.id/habib.creations" target="_blank" rel="noopener noreferrer" class="btn-ghost-dark text-xs px-4 py-2.5">
           Buka Storefront Lynk.id
         </a>
@@ -55,8 +55,8 @@ const categories = [
             data-kcat={c.key}
             class={`kcat-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors shrink-0 cursor-pointer ${
               initialCategory === c.key
-                ? 'bg-electric text-white border-electric'
-                : 'bg-[#0F1117] text-slate-300 border-white/10 hover:border-white/25'
+                ? 'bg-slate-900 dark:bg-electric text-white border-slate-900 dark:border-electric'
+                : 'bg-white dark:bg-[#0F1117] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-slate-400'
             }`}
           >
             {c.label} <span class="opacity-70 ml-1">({c.count})</span>
@@ -71,11 +71,12 @@ const categories = [
             type="search"
             id="k-search"
             value={initialQ}
+            aria-label="Cari source code atau dataset"
             placeholder="Cari source code, dataset, python..."
-            class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0F1117] border border-white/10 focus:border-electric text-xs text-white placeholder:text-slate-500 outline-none"
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-[#0F1117] border border-slate-200 dark:border-white/10 focus:border-electric text-xs text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
           />
         </div>
-        <select id="k-sort" class="px-3 py-2 rounded-xl bg-[#0F1117] border border-white/10 text-xs font-bold text-white outline-none">
+        <select id="k-sort" aria-label="Urutkan produk" class="px-3 py-2 rounded-xl bg-white dark:bg-[#0F1117] border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white outline-none">
           <option value="default">Urutan Unggulan</option>
           <option value="price-asc">Harga Termurah</option>
           <option value="price-desc">Harga Tertinggi</option>
@@ -84,11 +85,11 @@ const categories = [
       </div>
     </section>
 
-    <div class="text-xs text-slate-400">
-      Menampilkan <strong id="k-count" class="text-white">{products.length}</strong> produk aktif di Lynk.id
+    <div class="text-xs text-slate-600 dark:text-slate-400">
+      Menampilkan <strong id="k-count" class="text-slate-900 dark:text-white">{products.length}</strong> produk aktif di Lynk.id
     </div>
 
-    <!-- High-Density 5-Col Desktop / 2-Col Mobile Dark Grid -->
+    <!-- High-Density 5-Col Desktop / 2-Col Mobile Grid -->
     <div id="k-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
       {products.map((prod, idx) => {
         const modalPayload = {
@@ -114,38 +115,38 @@ const categories = [
             data-order={idx}
             data-haystack={`${prod.title} ${prod.category} ${prod.sub_type} ${prod.tech_badge} ${prod.description}`.toLowerCase()}
             data-product-json={JSON.stringify(modalPayload)}
-            class="flex flex-col bg-[#0F1117] rounded-2xl border border-white/10 hover:border-electric/60 transition-all overflow-hidden group cursor-pointer"
+            class="flex flex-col bc-card rounded-2xl hover:border-electric/60 transition-all overflow-hidden group cursor-pointer"
           >
-            <div class="aspect-square w-full overflow-hidden bg-black border-b border-white/[0.08]">
+            <div class="aspect-square w-full overflow-hidden bg-slate-100 dark:bg-black border-b border-slate-200/80 dark:border-white/[0.08]">
               <img src={prod.image_url} alt={prod.title} loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
             </div>
             <div class="p-3 flex flex-col flex-1 justify-between">
               <div>
                 <div class="flex items-center justify-between gap-1 mb-1">
-                  <span class="text-[10px] font-bold text-slate-400 uppercase truncate">{prod.sub_type}</span>
+                  <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase truncate">{prod.sub_type}</span>
                   {prod.badge && (
-                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">
+                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 shrink-0">
                       {prod.badge}
                     </span>
                   )}
                 </div>
-                <h2 class="text-xs sm:text-[13px] font-bold text-white leading-snug line-clamp-2 min-h-[2.25rem] group-hover:text-sky-300 transition-colors">
+                <h2 class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.25rem] group-hover:text-electric dark:group-hover:text-sky-300 transition-colors">
                   {prod.title}
                 </h2>
-                <div class="mt-1 text-[11px] text-slate-400 truncate">{prod.tech_badge}</div>
+                <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">{prod.tech_badge}</div>
               </div>
-              <div class="mt-2.5 pt-2 border-t border-white/[0.08] space-y-2">
+              <div class="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-white/[0.08] space-y-2">
                 <div class="flex items-baseline gap-1.5 flex-wrap">
-                  <span class="text-sm sm:text-base font-black text-orange-400">{formatRupiah(prod.price_idr)}</span>
+                  <span class="text-sm sm:text-base font-black text-ember dark:text-orange-400">{formatRupiah(prod.price_idr)}</span>
                   {prod.original_price_idr && (
-                    <span class="text-[10px] text-slate-500 line-through">{formatRupiah(prod.original_price_idr)}</span>
+                    <span class="text-[10px] text-slate-400 dark:text-slate-500 line-through">{formatRupiah(prod.original_price_idr)}</span>
                   )}
                   {prod.discount_percent && (
-                    <span class="text-[10px] font-extrabold text-rose-400">-{prod.discount_percent}%</span>
+                    <span class="text-[10px] font-extrabold text-rose-600 dark:text-rose-400">-{prod.discount_percent}%</span>
                   )}
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-[11px] font-bold shrink-0 cursor-pointer">
+                  <button type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 text-[11px] font-bold shrink-0 cursor-pointer">
                     Detail
                   </button>
                   <a
@@ -154,7 +155,7 @@ const categories = [
                     rel="noopener noreferrer"
                     data-direct-buy
                     title={`Beli langsung di ${prod.lynk_url}`}
-                    class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-electric hover:bg-primary-dark text-white text-[11px] font-extrabold whitespace-nowrap"
+                    class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-electric dark:hover:bg-primary-dark text-white text-[11px] font-extrabold whitespace-nowrap"
                   >
                     <span class="hidden sm:inline">Beli Produk</span>
                     <span class="sm:hidden">Beli</span>
@@ -168,9 +169,9 @@ const categories = [
       })}
     </div>
 
-    <div id="k-empty" class="hidden py-12 text-center rounded-2xl bg-[#0F1117] border border-white/10 space-y-2">
-      <p class="text-sm font-bold text-white">Produk tidak ditemukan.</p>
-      <p class="text-xs text-slate-400">Coba kata kunci lain atau tampilkan semua kategori.</p>
+    <div id="k-empty" class="hidden py-12 text-center rounded-2xl bc-card space-y-2">
+      <p class="text-sm font-bold text-slate-900 dark:text-white">Produk tidak ditemukan.</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Coba kata kunci lain atau tampilkan semua kategori.</p>
     </div>
   </main>
 
@@ -221,12 +222,15 @@ const categories = [
         activeCat = btn.getAttribute('data-kcat') || 'all';
         document.querySelectorAll('.kcat-btn').forEach((b) => {
           const isAct = b.getAttribute('data-kcat') === activeCat;
-          b.classList.toggle('bg-electric', isAct);
+          b.classList.toggle('bg-slate-900', isAct);
+          b.classList.toggle('dark:bg-electric', isAct);
           b.classList.toggle('text-white', isAct);
-          b.classList.toggle('border-electric', isAct);
-          b.classList.toggle('bg-[#0F1117]', !isAct);
-          b.classList.toggle('text-slate-300', !isAct);
-          b.classList.toggle('border-white/10', !isAct);
+          b.classList.toggle('border-slate-900', isAct);
+          b.classList.toggle('bg-white', !isAct);
+          b.classList.toggle('dark:bg-[#0F1117]', !isAct);
+          b.classList.toggle('text-slate-700', !isAct);
+          b.classList.toggle('dark:text-slate-300', !isAct);
+          b.classList.toggle('border-slate-200', !isAct);
         });
         runFilter();
       });

@@ -4,7 +4,7 @@ const user = Astro.locals.user;
 const isAdmin = Astro.locals.isAdmin;
 
 const navLinks = [
-  { href: '/studio', label: 'Studio AI', badge: 'NEW', match: ['/studio'] },
+  { href: '/studio', label: 'Studio AI', badge: 'RP 39RB', match: ['/studio'] },
   { href: '/jasa', label: 'Jasa Scraping', match: ['/jasa'] },
   { href: '/pijak-2027', label: 'Beasiswa', match: ['/pijak-2027', '/ai-camp-2026'] },
   { href: '/katalog', label: 'Katalog Kode', match: ['/katalog'] },
@@ -15,17 +15,17 @@ function isActive(matches: string[]) {
 }
 ---
 
-<header class="fixed top-0 inset-x-0 z-50 bg-[#07080C]/90 backdrop-blur-md border-b border-white/[0.08]">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-    <!-- Brand Wordmark (Bet500 Bold Geometric Caps Style) -->
+<header class="fixed top-0 inset-x-0 z-50 bg-white/95 dark:bg-[#07080C]/90 backdrop-blur-md border-b border-slate-200/90 dark:border-white/[0.08] transition-colors">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <!-- Brand Wordmark -->
     <a href="/" class="flex items-center gap-2.5 group shrink-0">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-ember-bright to-ember flex items-center justify-center shadow-glow-ember">
+      <div class="w-8 h-8 rounded-lg bg-[#111318] dark:bg-gradient-to-br dark:from-ember-bright dark:to-ember flex items-center justify-center shadow-sm">
         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
         </svg>
       </div>
-      <span class="font-display text-lg font-extrabold tracking-tight text-white">
-        BEACODE<span class="text-slate-400">.HUB</span>
+      <span class="font-display text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+        BEACODE<span class="text-slate-400 font-semibold">.HUB</span>
       </span>
     </a>
 
@@ -37,59 +37,72 @@ function isActive(matches: string[]) {
           <a
             href={item.href}
             class={`relative px-3.5 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 ${
-              active ? 'text-white bg-white/[0.06]' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+              active
+                ? 'text-slate-900 bg-slate-100 dark:text-white dark:bg-white/[0.08]'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/[0.04]'
             }`}
           >
             <span>{item.label}</span>
             {item.badge && (
-              <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-lime-pill text-[#07080C] leading-none">
+              <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-ember/15 text-ember dark:bg-lime-pill dark:text-[#07080C] leading-none">
                 {item.badge}
               </span>
-            )}
-            {active && (
-              <span class="absolute bottom-0.5 left-3.5 right-3.5 h-[2px] rounded-full bg-electric" />
             )}
           </a>
         );
       })}
     </nav>
 
-    <!-- Right Action Area -->
+    <!-- Right Action Area + Light/Dark Theme Switcher -->
     <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Ganti tema Terang atau Gelap"
+        title="Ganti Tema (Putih / Gelap)"
+        class="w-9 h-9 rounded-full inline-flex items-center justify-center border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.12] transition-colors cursor-pointer"
+      >
+        <!-- Moon icon shown in Light Mode (click to switch to Dark) -->
+        <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+        <!-- Sun icon shown in Dark Mode (click to switch to Light) -->
+        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </button>
+
       {user ? (
         <>
           {isAdmin && (
             <a
               href="/admin"
-              class={`hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+              class={`hidden sm:inline-flex items-center px-3 py-2 rounded-full text-xs font-bold border transition-colors ${
                 currentPath.startsWith('/admin')
-                  ? 'bg-ember/20 text-orange-300 border-ember/50'
-                  : 'bg-white/[0.05] text-slate-300 border-white/10 hover:text-white'
+                  ? 'bg-ember/15 text-ember border-ember/40 dark:text-orange-300'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 dark:bg-white/[0.05] dark:text-slate-300 dark:border-white/10 dark:hover:text-white'
               }`}
             >
               Admin CMS
             </a>
           )}
-          <a href="/akses" class="btn-electric text-xs px-3.5 py-2 gap-1.5">
+          <a href="/akses" class="btn-ink text-xs px-4 py-2 gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
-            <span>Portal Member</span>
+            <span>Portal Guide</span>
           </a>
         </>
       ) : (
         <>
           <a
             href="/akses/login"
-            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 transition-colors"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 dark:text-slate-300 dark:hover:text-white dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/10 transition-colors"
           >
-            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <span>Login Akses</span>
+            <span>Login Member</span>
           </a>
-          <a href="/studio/lifetime-all-access" class="btn-electric text-xs px-3.5 py-2 gap-1.5">
-            <span>Lifetime Access</span>
+          <a href="/studio/lifetime-all-access" class="btn-ink text-xs px-4 py-2 gap-1.5">
+            <span>Lifetime Rp 39rb</span>
           </a>
         </>
       )}
@@ -98,7 +111,7 @@ function isActive(matches: string[]) {
       <button
         type="button"
         id="mobile-menu-toggle"
-        class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white bg-white/[0.05] border border-white/10 cursor-pointer"
+        class="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 border border-slate-200 dark:text-slate-300 dark:hover:text-white dark:bg-white/[0.05] dark:border-white/10 cursor-pointer"
         aria-label="Buka menu navigasi"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -109,26 +122,26 @@ function isActive(matches: string[]) {
   </div>
 
   <!-- Mobile Drawer -->
-  <div id="mobile-menu-drawer" class="hidden md:hidden bg-[#0F1117] border-t border-white/10 px-4 py-4 space-y-2">
-    <a href="/studio" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/[0.04] text-sm font-bold text-white">
-      <span>Studio AI (Lifetime &amp; 6 Style Akun)</span>
-      <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-lime-pill text-[#07080C]">NEW</span>
+  <div id="mobile-menu-drawer" class="hidden md:hidden bg-white dark:bg-[#0F1117] border-t border-slate-200 dark:border-white/10 px-4 py-4 space-y-2 shadow-lg">
+    <a href="/studio" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.05] text-sm font-bold text-slate-900 dark:text-white">
+      <span>Studio AI (Lifetime All-Access Rp 39rb)</span>
+      <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-ember text-white">ALL-IN</span>
     </a>
-    <a href="/jasa" class="block px-3 py-2.5 rounded-xl hover:bg-white/[0.04] text-sm font-semibold text-slate-200">
+    <a href="/jasa" class="block px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.04] text-sm font-semibold text-slate-700 dark:text-slate-200">
       Jasa Scraping Komentar (WhatsApp)
     </a>
-    <a href="/pijak-2027" class="block px-3 py-2.5 rounded-xl hover:bg-white/[0.04] text-sm font-semibold text-slate-200">
+    <a href="/pijak-2027" class="block px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.04] text-sm font-semibold text-slate-700 dark:text-slate-200">
       Beasiswa Pijak 2027 (IBM SkillsBuild)
     </a>
-    <a href="/ai-camp-2026" class="block px-3 py-2.5 rounded-xl hover:bg-white/[0.04] text-sm font-semibold text-slate-200">
+    <a href="/ai-camp-2026" class="block px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.04] text-sm font-semibold text-slate-700 dark:text-slate-200">
       AI Camp 2026 (DBS Foundation)
     </a>
-    <a href="/katalog" class="block px-3 py-2.5 rounded-xl hover:bg-white/[0.04] text-sm font-semibold text-slate-200">
+    <a href="/katalog" class="block px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.04] text-sm font-semibold text-slate-700 dark:text-slate-200">
       Katalog Source Code &amp; Dataset Lynk.id
     </a>
-    <div class="pt-2 border-t border-white/10 flex gap-2">
+    <div class="pt-2 border-t border-slate-200 dark:border-white/10 flex gap-2">
       <a href={user ? '/akses' : '/akses/login'} class="btn-ghost-dark text-xs py-2.5 flex-1">
-        {user ? 'Portal Member' : 'Login Akses'}
+        {user ? 'Portal Guide' : 'Login Member'}
       </a>
       {isAdmin && (
         <a href="/admin" class="btn-ember text-xs py-2.5 flex-1">Admin CMS</a>

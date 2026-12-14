@@ -139,7 +139,7 @@ export function userHasPackAccess(
   if (isAdmin) return true;
   if (!entitlements || entitlements.length === 0) return false;
   if (entitlements.includes('all')) return true;
-  if (packSlug === 'core-setup' || packSlug === 'global-cinema') {
+  if (packSlug === 'core-setup' || packSlug === 'global-cinema' || packSlug === 'lintas-akun') {
     return entitlements.length > 0;
   }
   return entitlements.includes(`pack:${packSlug}`);
@@ -148,20 +148,20 @@ export function userHasPackAccess(
 const FALLBACK_STUDIO_PACKS: StudioPackRecord[] = [
   {
     slug: 'lifetime-all-access',
-    name: 'Lifetime All-Access Studio AI',
+    name: 'Lifetime All-Access BEACODE Studio AI',
     short_title: 'LIFETIME ALL-ACCESS',
-    badge_text: 'BEST VALUE',
-    accent_hex: '#CA2C12',
+    badge_text: 'ALL-IN LIFETIME',
+    accent_hex: '#E65B1B',
     pack_type: 'lifetime',
-    price_idr: 99000,
-    original_price_idr: 299000,
-    tagline: 'Sekali bayar, buka seluruh 6 gaya akun, 11 SKILL.md siap pasang, panduan pemula dari nol, dan update selamanya.',
-    description: 'Paket paling lengkap untuk membangun video animasi AI end-to-end dengan Claude Code, Codex CLI, dan Antigravity.',
+    price_idr: 39000,
+    original_price_idr: 199000,
+    tagline: 'Sekali bayar Rp 39.000, buka seluruh panduan 7 langkah, 6 style akun, 16 SKILL.md siap pasang, dan update selamanya.',
+    description: 'Akses penuh seumur hidup untuk membangun video animasi AI end-to-end dengan Claude Code, Antigravity, Codex CLI, dan Gemini CLI.',
     cover_image: '/images/studio/pack_lifetime.jpg',
     youtube_shorts_url: null,
     highlights: [
-      'Akses seluruh 6 Style Akun + 11 file SKILL.md siap pasang',
-      '4 Panduan Pemula End-to-End (instalasi terminal hingga render 30fps)',
+      'Akses seluruh 6 Style Akun + 16 file SKILL.md siap pasang',
+      'Panduan interaktif 7 langkah dari nol hingga render MP4 30fps',
       'Update seumur hidup di portal /akses tanpa bayar ulang',
     ],
     lynk_url: 'https://lynk.id/habib.creations',

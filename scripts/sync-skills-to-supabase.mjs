@@ -111,24 +111,24 @@ function sanitizeSkillMarkdown(raw, meta) {
 const STUDIO_PACKS = [
   {
     slug: 'lifetime-all-access',
-    name: 'Lifetime All-Access Studio AI',
+    name: 'Lifetime All-Access BEACODE Studio AI',
     short_title: 'LIFETIME ALL-ACCESS',
-    badge_text: 'BEST VALUE',
-    accent_hex: '#CA2C12',
+    badge_text: 'ALL-IN LIFETIME',
+    accent_hex: '#E65B1B',
     pack_type: 'lifetime',
-    price_idr: 99000,
-    original_price_idr: 299000,
-    tagline: 'Sekali bayar, buka seluruh 6 gaya akun, 11 SKILL.md siap pasang, panduan pemula dari nol, dan update selamanya.',
+    price_idr: 39000,
+    original_price_idr: 199000,
+    tagline: 'Satu kali bayar Rp 39.000 — langsung buka seluruh panduan 7 langkah end-to-end, 6 style akun animasi AI, 16 SKILL.md siap pasang, dan update selamanya.',
     description:
-      'Paket paling lengkap untuk kreator dan pemula yang ingin langsung membangun ekosistem video animasi AI end-to-end. Mencakup seluruh 6 style akun studio, 3 master skill sinematik lintas akun, panduan instalasi Claude Code / Codex CLI / Antigravity di terminal, rekomendasi model hemat biaya, serta akses update skill baru tanpa bayar ulang.',
+      'Akses penuh seumur hidup untuk seluruh ekosistem Studio Animasi AI BEACODE. Tanpa perlu beli terpisah per akun: langsung dapatkan alur panduan terstruktur dari nol sampai render, 6 style akun siap pilih, 6 Master Skill Global, 3 Skill Lintas Akun, 7 Skill Khusus Akun, prompt siap salin, serta seluruh pembaruan skill di masa depan.',
     cover_image: '/images/studio/pack_lifetime.jpg',
     youtube_shorts_url: null,
     highlights: [
-      'Akses penuh seluruh 6 Style Akun (hemat Rp 9.000 dibanding beli satuan 6x + bonus semua update baru)',
-      '11 file SKILL.md siap copy & download untuk Claude Code, Codex CLI, dan Antigravity',
-      'Panduan pemula end-to-end: instalasi terminal, struktur folder, hingga render MP4 30fps',
-      'Rekomendasi model AI, sinkronisasi audio offline 0 kredit (faster-whisper), & QA checklist',
-      'Update seumur hidup di portal /akses setiap kali standar skill dan workflow diperbarui',
+      'Akses penuh seluruh 6 Style Akun (Nalar Lab, Nalar Rasa, Ruang Tadabbur, Nalar Berita, Coba Bikin, Gang Senja)',
+      '16 file SKILL.md terstruktur (6 Global + 3 Lintas Akun + 7 Khusus Akun) + Technical Guardrails',
+      'Panduan interaktif 7 langkah dari nol: setup alat, bikin karakter, 3D/2D via kode, naskah, suara, storyboard, render',
+      'Kompatibel langsung di Claude Code, Antigravity, Codex CLI, dan Gemini CLI',
+      'Update seumur hidup gratis di portal /akses tanpa biaya tambahan',
     ],
     lynk_url: 'https://lynk.id/habib.creations',
     lynk_match_key: 'lifetime',
@@ -138,23 +138,23 @@ const STUDIO_PACKS = [
   },
   {
     slug: 'nalar-lab',
-    name: 'Style Akun: Nalar Lab 3D Cinema',
+    name: 'Style 01: Nalar Lab 3D Cinema',
     short_title: 'NALAR LAB',
-    badge_text: '3D CINEMA',
+    badge_text: '3D CINEMA • 2 SKILL',
     accent_hex: '#E65B1B',
     pack_type: 'account_pack',
-    price_idr: 18000,
-    original_price_idr: 45000,
-    tagline: 'Animasi 3D Three.js bergaya Comic-Stroke, drama bersambung, dan cerita logika sehari-hari.',
+    price_idr: 39000,
+    original_price_idr: 199000,
+    tagline: 'Animasi 3D Three.js bergaya Comic-Stroke, drama bersambung, dan cerita nalar sehari-hari.',
     description:
-      'Paket khusus gaya visual Nalar Lab: karakter 3D artikulasi, efek outline Comic-Ink Stroke, cold-open flash-forward hook, kamera film multi-shot, dan pacing cepat 25-40 cut per episode. Sudah termasuk panduan instalasi pemula dan 3 master skill global.',
+      'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Dilengkapi 2 SKILL.md khusus (Drama 3D Standar Minimal + Cerita Nalar Sehari-hari), dokumen Technical Guardrails, 2 Skill Lintas Akun, dan 6 Master Skill Global 3D.',
     cover_image: '/images/studio/pack_nalar_lab.jpg',
     youtube_shorts_url: null,
     highlights: [
-      '2 SKILL.md inti: 3D Cinema Drama + Cerita Logis 3D Comic-Stroke',
-      'Termasuk 3 Master Skill Global (Multi-Scene SFX, Finishing DOF/Shadow, Micro-Shorts)',
-      'Termasuk 4 Panduan Pemula End-to-End (Instalasi CLI sampai render video)',
-      'Akses update lifetime khusus style Nalar Lab di portal member',
+      '2 SKILL.md khusus akun: nalarlab-drama-3d-standar-minimal & nalarlab-cerita-nalar-sehari-hari',
+      'Bonus dokumen teknis: technical-guardrails.md anti-bug render 3D',
+      'Terhubung dengan 6 Skill Global 3D + 2 Skill Lintas Akun (Multiscene & Absurd Shorts)',
+      'Langsung terbuka otomatis di Lifetime All-Access Rp 39.000',
     ],
     lynk_url: 'https://lynk.id/habib.creations',
     lynk_match_key: 'nalar lab',
@@ -164,23 +164,23 @@ const STUDIO_PACKS = [
   },
   {
     slug: 'nalar-rasa',
-    name: 'Style Akun: Nalar Rasa 2D Emosi',
+    name: 'Style 02: Nalar Rasa 2D Emosi',
     short_title: 'NALAR RASA',
     badge_text: '2D SLICE OF LIFE',
     accent_hex: '#2563EB',
     pack_type: 'account_pack',
-    price_idr: 18000,
-    original_price_idr: 45000,
-    tagline: 'Animasi 2D sinematik slice-of-life keluarga, mindset stoik, dan metafora visual emosional.',
+    price_idr: 39000,
+    original_price_idr: 199000,
+    tagline: 'Animasi 2D stickman sinematik, slice-of-life hangat, dan metafora visual emosional tanpa Three.js.',
     description:
-      'Paket produksi animasi 2D berlatar hangat dan penuh detail ruangan (lived-in stage), protagonis bercahaya, tipografi editorial serif, comic speech bubble, serta rotasi 3 format repostable termasuk micro-metaphor tanpa VO.',
+      'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Ringan dirender (2D murni), kaya suasana ruangan malam, protagonis bercahaya, tipografi editorial, dan 2 Skill Lintas Akun (Multiscene SFX + Mode Taktil/Kaca/Chibi).',
     cover_image: '/images/studio/pack_nalar_rasa.jpg',
     youtube_shorts_url: null,
     highlights: [
-      'SKILL.md lengkap produksi 2D Letterbox Cinema & anti-bug visual',
-      'Pola 3 format viral: Micro-Metaphor 0-kredit, Slice-of-Life, & POV Meja Malam',
-      'Termasuk 4 Panduan Pemula End-to-End & 3 Master Skill Global',
-      'Akses update lifetime khusus style Nalar Rasa',
+      'SKILL.md khusus: nalarrasa-produksi-stickman-2d + anti-bug runbook',
+      'Cocok untuk laptop ringan (2D murni, cepat render) + global-finishing',
+      'Terhubung dengan 2 Skill Lintas Akun (Multiscene & Mode Taktil-Kaca-Chibi)',
+      'Langsung terbuka otomatis di Lifetime All-Access Rp 39.000',
     ],
     lynk_url: 'https://lynk.id/habib.creations',
     lynk_match_key: 'nalar rasa',
@@ -190,23 +190,23 @@ const STUDIO_PACKS = [
   },
   {
     slug: 'ruang-tadabbur',
-    name: 'Style Akun: Ruang Tadabbur Cinema',
+    name: 'Style 03: Ruang Tadabbur Cinema',
     short_title: 'RUANG TADABBUR',
     badge_text: '3D REFLEKSI',
     accent_hex: '#10B981',
     pack_type: 'account_pack',
-    price_idr: 18000,
-    original_price_idr: 45000,
-    tagline: 'Pure visual storyteller 3D sinematik dan 3 mode variasi non-monoton untuk konten hikmah.',
+    price_idr: 39000,
+    original_price_idr: 199000,
+    tagline: 'Pure visual storyteller 3D tenang untuk kisah hikmah, lengkap dengan 3 mode variasi non-monoton.',
     description:
-      'Standar produksi konten refleksi dan kisah hikmah tanpa teks berlebih di layar. Dilengkapi 2 SKILL.md mendalam: arsitektur panggung 3D tenang dan 3 mode visual variasi (POV Meja Taktil, Glassmorphic, serta Chibi 3D cepat).',
+      'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Standar produksi konten refleksi dan kisah hikmah tanpa teks berlebih di layar, didukung seluruh 3 Skill Lintas Akun (termasuk Mode Taktil, Huruf Kaca, & Chibi) serta 6 Skill Global 3D.',
     cover_image: '/images/studio/pack_ruang_tadabbur.jpg',
     youtube_shorts_url: null,
     highlights: [
-      '2 SKILL.md khusus: Pure Visual Storyteller + 3 Mode Visual Variasi',
-      'Workflow pre-produksi VO-Ready elastis hemat kredit audio',
-      'Termasuk 4 Panduan Pemula End-to-End & 3 Master Skill Global',
-      'Akses update lifetime khusus style Ruang Tadabbur',
+      'SKILL.md khusus: ruangtadabbur-produksi-kisah + alur VO-Ready hemat kredit',
+      'Terhubung dengan seluruh 3 Skill Lintas Akun (Multiscene, Absurd Shorts, Mode Taktil-Kaca-Chibi)',
+      'Didukung penuh oleh 6 Master Skill Global 3D (Cahaya, Kamera, Karakter, Fisika, QA, Finishing)',
+      'Langsung terbuka otomatis di Lifetime All-Access Rp 39.000',
     ],
     lynk_url: 'https://lynk.id/habib.creations',
     lynk_match_key: 'ruang tadabbur',
@@ -216,23 +216,23 @@ const STUDIO_PACKS = [
   },
   {
     slug: 'nalar-berita',
-    name: 'Style Akun: Nalar Berita Editorial 3D',
+    name: 'Style 04: Nalar Berita Editorial 3D',
     short_title: 'NALAR BERITA',
     badge_text: '3D EDITORIAL',
     accent_hex: '#7C3AED',
     pack_type: 'account_pack',
-    price_idr: 18000,
-    original_price_idr: 45000,
-    tagline: 'Storytelling berita dan fenomena viral bergaya 3D semi-meme yang ringan, tajam, dan terverifikasi.',
+    price_idr: 39000,
+    original_price_idr: 199000,
+    tagline: 'Storytelling berita dan fenomena viral bergaya 3D semi-meme yang tajam, ringan, dan terverifikasi.',
     description:
-      'Ubah isu ekonomi, teknologi, dan peristiwa viral menjadi video 3D naratif yang menghibur tanpa gaya presenter kaku. Lengkap dengan standar prop 3D relevan, kamera non-zoom, dan guardrail verifikasi fakta lintas media.',
+      'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Ubah berita ekonomi, teknologi, dan isu viral menjadi animasi 3D naratif dengan 3 karakter khas, guardrail cek fakta silang, 2 Skill Lintas Akun, dan 6 Skill Global 3D.',
     cover_image: '/images/studio/pack_nalar_berita.jpg',
     youtube_shorts_url: null,
     highlights: [
-      'SKILL.md editorial 3D semi-meme + aturan anti-template set',
-      'Guardrail verifikasi sumber berita silang agar aman & kredibel',
-      'Termasuk 4 Panduan Pemula End-to-End & 3 Master Skill Global',
-      'Akses update lifetime khusus style Nalar Berita',
+      'SKILL.md khusus: nalarberita-editorial-3d + protokol cek fakta lintas sumber',
+      'Standar set studio non-template, prop 3D relevan, dan kamera editorial',
+      'Terhubung dengan 6 Skill Global 3D + 2 Skill Lintas Akun (Multiscene & Absurd Shorts)',
+      'Langsung terbuka otomatis di Lifetime All-Access Rp 39.000',
     ],
     lynk_url: 'https://lynk.id/habib.creations',
     lynk_match_key: 'nalar berita',
@@ -242,23 +242,23 @@ const STUDIO_PACKS = [
   },
   {
     slug: 'coba-bikin',
-    name: 'Style Akun: Coba Bikin 3D X-Ray',
+    name: 'Style 05: Coba Bikin 3D X-Ray',
     short_title: 'COBA BIKIN',
     badge_text: '3D X-RAY',
     accent_hex: '#0891B2',
     pack_type: 'account_pack',
-    price_idr: 18000,
-    original_price_idr: 45000,
+    price_idr: 39000,
+    original_price_idr: 199000,
     tagline: 'Konten What-If absurd, tangga rekayasa benda, dan visual X-Ray Cutaway 3D kasat mata.',
     description:
-      'Playbook lengkap membuat video edukasi sains ringan dengan formula Hook Ultra-Absurd, 5-6 tangga sebab-akibat tanpa jargon kuliah berat, visual belahan penampang X-Ray 3D, serta panduan desain karakter chibi original.',
+      'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Playbook lengkap membuat video edukasi sains ringan dengan Hook What-If, visual belahan penampang X-Ray 3D, karakter chibi original, 6 Skill Global 3D, dan Absurd Micro-Shorts.',
     cover_image: '/images/studio/pack_coba_bikin.jpg',
     youtube_shorts_url: null,
     highlights: [
-      'SKILL.md formula Hook What-If + Tangga Rekayasa + 3D X-Ray Cutaway',
-      'Standar desain karakter original anti-plagiat & pop-assembly prop',
-      'Termasuk 4 Panduan Pemula End-to-End & 3 Master Skill Global',
-      'Akses update lifetime khusus style Coba Bikin',
+      'SKILL.md khusus: cobabikin-absurd-what-if-3d + teknik belahan X-Ray Cutaway',
+      'Formula 5-6 tangga sebab-akibat tanpa jargon kuliah berat',
+      'Terhubung dengan 6 Skill Global 3D + Skill Lintas Absurd Micro-Shorts',
+      'Langsung terbuka otomatis di Lifetime All-Access Rp 39.000',
     ],
     lynk_url: 'https://lynk.id/habib.creations',
     lynk_match_key: 'coba bikin',
@@ -268,23 +268,23 @@ const STUDIO_PACKS = [
   },
   {
     slug: 'gang-senja',
-    name: 'Style Akun: Gang Senja 2.5D Mistis',
+    name: 'Style 06: Gang Senja 2.5D Mistis',
     short_title: 'GANG SENJA',
     badge_text: '2.5D MISTIS',
     accent_hex: '#DC2626',
     pack_type: 'account_pack',
-    price_idr: 18000,
-    original_price_idr: 45000,
+    price_idr: 39000,
+    original_price_idr: 199000,
     tagline: 'Universe horor hangat kampung 2.5D dengan cast tetap, komedi deadpan, dan atmosfer malam.',
     description:
-      'Panduan merancang serial horor-mistis bernuansa kampung yang variatif (mistis-haru, horor koplak deadpan, tongkrongan warung) dengan sistem lore antar-episode, efek double-exposure, dual-color subtitle, dan desain SFX bernapas.',
+      'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Panduan serial horor-mistis bernuansa kampung 2.5D (mistis-haru, horor koplak deadpan, tongkrongan warung) dengan sistem lore antar-episode, efek double-exposure, dan SFX bernapas.',
     cover_image: '/images/studio/pack_gang_senja.jpg',
     youtube_shorts_url: null,
     highlights: [
-      'SKILL.md 4 arketipe cerita, sistem cast tetap, & palet malam hangat',
-      'Teknik efek ghostly double-exposure & 0% template latar berulang',
-      'Termasuk 4 Panduan Pemula End-to-End & 3 Master Skill Global',
-      'Akses update lifetime khusus style Gang Senja',
+      'SKILL.md khusus: gangsenja-cerita-mistis (4 arketipe cerita & cast tetap)',
+      'Teknik 2.5D ringan dirender + efek ghostly double-exposure & dual-color subtitle',
+      'Terhubung dengan Skill Global Finishing & Lintas Absurd Micro-Shorts',
+      'Langsung terbuka otomatis di Lifetime All-Access Rp 39.000',
     ],
     lynk_url: 'https://lynk.id/habib.creations',
     lynk_match_key: 'gang senja',
@@ -539,101 +539,157 @@ Jaga loudness final di kisaran **-16 LUFS** (filter FFmpeg \`loudnorm\`) agar su
 
 const SKILL_MAP = [
   {
-    folder: 'nalar-multiscene-sfx-hook-cinema',
+    folder: 'global-finishing-bayangan-dof-cta',
     pack_slug: 'global-cinema',
-    packLabel: 'Master Skill Lintas Akun (Termasuk di Semua Paket)',
-    title: 'Master Skill: Multi-Scene Quick Cuts, Show-Every-Noun & Object-Level SFX',
-    summary: 'Aturan inti pacing 1,2-2,8 detik per shot, 7 pola hook pembuka, visualisasi setiap kata benda, gerak kamera film, dan kepadatan SFX.',
+    packLabel: 'Global (Semua Akun)',
+    title: 'Global 01: Finishing Bayangan, Smooth DOF, Motion Blur & 2 Versi Audio',
+    summary: 'Standar finishing akhir untuk semua akun: bayangan wajib semua objek, depth-of-field halus, motion blur, outro CTA, dan ekspor 2 versi audio (musik & tanpa musik).',
     doc_type: 'global_skill',
     sort_order: 10,
   },
   {
-    folder: 'cinema-finishing-dof-shadow-cta',
+    folder: 'global-3d-bayangan-cahaya',
     pack_slug: 'global-cinema',
-    packLabel: 'Master Skill Lintas Akun (Termasuk di Semua Paket)',
-    title: 'Master Skill: Finishing Bayangan 100%, Smooth DOF & Motion Blur',
-    summary: 'Standar finishing visual global: bayangan wajib semua objek, depth-of-field halus, rack focus, motion blur whip-pan, dan aturan dual-audio.',
+    packLabel: 'Global (Semua Akun 3D)',
+    title: 'Global 02: Teknik Bayangan, Pencahayaan Three.js & Preset Mood',
+    summary: 'Teknik lighting Three.js agar visual 3D tidak pucat/flat: key light, rim light, fill lembut, bayangan ground, dan preset pencahayaan per suasana.',
     doc_type: 'global_skill',
     sort_order: 11,
   },
   {
-    folder: 'absurd-micro-shorts',
+    folder: 'global-3d-gerak-kamera',
     pack_slug: 'global-cinema',
-    packLabel: 'Master Skill Lintas Akun (Termasuk di Semua Paket)',
-    title: 'Master Skill: Format Absurd Micro-Shorts 7-25 Detik Hemat VO',
-    summary: '4 format video pendek 7-25 detik (Pengakuan Absurd, Fakta-Plesetan, Pantangan Horor-Komedi, Cek Rumor) untuk stok konten cepat dan high-rewatch.',
+    packLabel: 'Global (Semua Akun 3D)',
+    title: 'Global 03: Jenis Shot, Gerak Kamera Film & Framing 9:16 Anti-Tembus',
+    summary: 'Kamus shot kamera sinematik untuk vertikal 9:16: dolly, orbit, Dutch angle, rack framing, dan aturan mencegah kamera menembus dinding/prop.',
     doc_type: 'global_skill',
     sort_order: 12,
   },
   {
-    folder: 'nalar-cinema-3d-bareminimum',
+    folder: 'global-3d-gerak-karakter',
+    pack_slug: 'global-cinema',
+    packLabel: 'Global (Semua Akun 3D)',
+    title: 'Global 04: Gerak Karakter 3D (Jalan, Lari, Belok, Duduk & Idle Hidup)',
+    summary: 'Standar animasi karakter berbasis kode agar tidak kaku atau moonwalk: siklus langkah, jalur belok anti-tembus, duduk, kedip acak, dan pernapasan idle.',
+    doc_type: 'global_skill',
+    sort_order: 13,
+  },
+  {
+    folder: 'global-3d-fisika-objek',
+    pack_slug: 'global-cinema',
+    packLabel: 'Global (Semua Akun 3D)',
+    title: 'Global 05: Fisika Objek, Skala Prop Multi-Part & Anti-Clip',
+    summary: 'Aturan prop 3D meyakinkan: rotasi roda sinkron jarak tempuh, papan teks terbaca di HP, skala realistis antar benda, dan pencegahan objek saling tembus.',
+    doc_type: 'global_skill',
+    sort_order: 14,
+  },
+  {
+    folder: 'global-3d-qa-render',
+    pack_slug: 'global-cinema',
+    packLabel: 'Global (Semua Akun 3D)',
+    title: 'Global 06: Scene Deterministik, Urutan QA Contact Sheet & Render Paralel',
+    summary: 'Workflow render cepat dan konsisten: scene deterministik berbasis waktu, inspeksi contact sheet sebelum full render, dan render paralel ke MP4 30fps.',
+    doc_type: 'global_skill',
+    sort_order: 15,
+  },
+  {
+    folder: 'lintas-multiscene-sfx-hook',
+    pack_slug: 'lintas-akun',
+    packLabel: 'Lintas Akun (Lab, Rasa, Tadabbur, Berita)',
+    title: 'Lintas 01: Tempo Padat Multi-Scene, SFX per Objek & 7 Pola Hook',
+    summary: 'Formula menjaga retensi tontonan tinggi: potongan 1,2-2,8 detik per shot, visualisasi setiap kata benda penting, gerak kamera film, dan SFX per aksi.',
+    doc_type: 'workflow_prompt',
+    sort_order: 16,
+  },
+  {
+    folder: 'lintas-absurd-micro-shorts',
+    pack_slug: 'lintas-akun',
+    packLabel: 'Lintas Akun (Lab, Berita, Tadabbur, Coba Bikin, Gang Senja)',
+    title: 'Lintas 02: Format Absurd Micro-Shorts 7-25 Detik (4 Pola Cepat)',
+    summary: '4 pola video super pendek 7-25 detik yang hemat kredit VO dan tinggi rewatch untuk mempercepat jadwal upload harian.',
+    doc_type: 'workflow_prompt',
+    sort_order: 17,
+  },
+  {
+    folder: 'lintas-mode-taktil-kaca-chibi',
+    pack_slug: 'lintas-akun',
+    packLabel: 'Lintas Akun (Ruang Tadabbur, Nalar Rasa)',
+    title: 'Lintas 03: 3 Mode Visual Variasi (Objek Taktil, Huruf Kaca & Chibi)',
+    summary: 'Tiga mode visual alternatif non-monoton: Mode D objek taktil close-up meja malam, Mode E huruf kaca glassmorphic, dan Mode F drama chibi cepat.',
+    doc_type: 'workflow_prompt',
+    sort_order: 18,
+  },
+  {
+    folder: 'nalarlab-drama-3d-standar-minimal',
     pack_slug: 'nalar-lab',
-    packLabel: 'Style Akun: Nalar Lab 3D Cinema',
-    title: 'Skill Nalar Lab: Standar Produksi 3D Cinema Drama & Rig Karakter',
+    packLabel: 'Style 01: Nalar Lab 3D Cinema (Skill 1/2)',
+    title: 'Nalar Lab (1/2): Standar Produksi Drama 3D Minimal & Rig Karakter',
     summary: 'Playbook produksi drama 3D Three.js bersambung: multi-shot kamera, animasi jalan halus anti-moonwalk, cold-open flash-forward, dan kepadatan latar 3 lapis.',
     doc_type: 'account_skill',
     sort_order: 20,
   },
   {
-    folder: 'nalar-pilar4-cerita-logis',
+    folder: 'nalarlab-cerita-nalar-sehari-hari',
     pack_slug: 'nalar-lab',
-    packLabel: 'Style Akun: Nalar Lab 3D Cinema',
-    title: 'Skill Nalar Lab: Cerita Logis 3D Comic-Stroke & Fast-Paced Narrator',
+    packLabel: 'Style 01: Nalar Lab 3D Cinema (Skill 2/2)',
+    title: 'Nalar Lab (2/2): Cerita Nalar Sehari-hari 3D Comic-Stroke',
     summary: 'Formula cerita logika sehari-hari 65-75 detik dengan narator cepat 165-180 WPM, efek Comic-Ink Stroke 3D, ekspresi komedi 2D-on-3D, dan mode X-Ray.',
     doc_type: 'account_skill',
     sort_order: 21,
   },
   {
-    folder: 'nalar-rasa-production',
+    folder: 'nalarlab-drama-3d-standar-minimal',
+    customFile: 'references/technical-guardrails.md',
+    customSlug: 'nalarlab-technical-guardrails',
+    pack_slug: 'nalar-lab',
+    packLabel: 'Style 01: Nalar Lab 3D Cinema (Referensi Teknis)',
+    title: 'Nalar Lab (Ref): Technical Guardrails Anti-Bug Render 3D',
+    summary: 'Dokumen referensi teknis mendalam berisi daftar jebakan WebGL/Three.js, pencahayaan, dan sinkronisasi frame agar render 3D bebas error.',
+    doc_type: 'account_skill',
+    sort_order: 22,
+  },
+  {
+    folder: 'nalarrasa-produksi-stickman-2d',
     pack_slug: 'nalar-rasa',
-    packLabel: 'Style Akun: Nalar Rasa 2D Emosi',
-    title: 'Skill Nalar Rasa: Produksi 2D Slice-of-Life Cinema & Anti-Bug Runbook',
+    packLabel: 'Style 02: Nalar Rasa 2D Emosi',
+    title: 'Nalar Rasa: Produksi Animasi Stickman 2D Sinematik & Anti-Bug Runbook',
     summary: 'Runbook lengkap animasi 2D emosional: panggung letterbox kaya objek, protagonis bercahaya, 3 rotasi format viral, tipografi serif, dan QA audio.',
     doc_type: 'account_skill',
     sort_order: 30,
   },
   {
-    folder: 'ruang-tadabbur-cinema',
+    folder: 'ruangtadabbur-produksi-kisah',
     pack_slug: 'ruang-tadabbur',
-    packLabel: 'Style Akun: Ruang Tadabbur Cinema',
-    title: 'Skill Ruang Tadabbur: Pure Visual Storyteller 3D & VO-Ready Pipeline',
-    summary: 'Standar produksi konten refleksi dan kisah hikmah 3D tanpa teks non-naskah, 3 mode visual khas, dan alur pre-produksi hemat kredit VO.',
+    packLabel: 'Style 03: Ruang Tadabbur Cinema',
+    title: 'Ruang Tadabbur: Pure Visual Storyteller 3D & VO-Ready Pipeline',
+    summary: 'Standar produksi konten refleksi dan kisah hikmah 3D tanpa teks non-naskah, komposisi tenang, dan alur pre-produksi hemat kredit VO.',
     doc_type: 'account_skill',
     sort_order: 40,
   },
   {
-    folder: 'tadabbur-leveling-jiwateduh-modes',
-    pack_slug: 'ruang-tadabbur',
-    packLabel: 'Style Akun: Ruang Tadabbur Cinema',
-    title: 'Skill Variasi Mode: POV Meja Malam Taktil, Glassmorphic & Chibi 3D',
-    summary: 'Panduan teknis 3 mode visual non-monoton (Canvas 2D + Three.js): close-up tangan/meja malam garis neon emas, visual glassmorphic, dan drama chibi cepat.',
-    doc_type: 'account_skill',
-    sort_order: 41,
-  },
-  {
-    folder: 'nalar-berita-editorial',
+    folder: 'nalarberita-editorial-3d',
     pack_slug: 'nalar-berita',
-    packLabel: 'Style Akun: Nalar Berita Editorial 3D',
-    title: 'Skill Nalar Berita: Storytelling Editorial 3D Semi-Meme & Fact-Check',
-    summary: 'Standar penyajian isu viral dan kebijakan publik dalam animasi 3D menghibur, prop realistis, kamera non-zoom, dan protokol verifikasi lintas media.',
+    packLabel: 'Style 04: Nalar Berita Editorial 3D',
+    title: 'Nalar Berita: Storytelling Editorial 3D Semi-Meme & Cek Fakta',
+    summary: 'Standar penyajian isu viral dan kebijakan publik dalam animasi 3D menghibur, 3 karakter khas, prop realistis, kamera editorial, dan cek fakta silang.',
     doc_type: 'account_skill',
     sort_order: 50,
   },
   {
-    folder: 'coba-bikin-absurd-3d',
+    folder: 'cobabikin-absurd-what-if-3d',
     pack_slug: 'coba-bikin',
-    packLabel: 'Style Akun: Coba Bikin 3D X-Ray',
-    title: 'Skill Coba Bikin: Formula What-If Absurd, Tangga Rekayasa & 3D X-Ray Cutaway',
-    summary: 'Playbook konten edukasi sains ringan: Hook Template C, 5-6 tangga sebab-akibat tanpa jargon berat, karakter chibi original, dan cutaway 3D.',
+    packLabel: 'Style 05: Coba Bikin 3D X-Ray',
+    title: 'Coba Bikin: Formula What-If Absurd, Tangga Rekayasa & 3D X-Ray Cutaway',
+    summary: 'Playbook konten edukasi sains ringan: Hook What-If absurd, 5-6 tangga sebab-akibat tanpa jargon berat, karakter chibi original, dan cutaway 3D.',
     doc_type: 'account_skill',
     sort_order: 60,
   },
   {
-    folder: 'gang-senja-mystical-story',
+    folder: 'gangsenja-cerita-mistis',
     pack_slug: 'gang-senja',
-    packLabel: 'Style Akun: Gang Senja 2.5D Mistis',
-    title: 'Skill Gang Senja: Horor-Mistis Kampung 2.5D, Cast Tetap & Deadpan Comedy',
-    summary: 'Playbook cerita horor hangat kampung: 4 arketipe cerita, sistem cast tetap, efek ghostly double-exposure, dual-color subtitle, dan desain SFX bernapas.',
+    packLabel: 'Style 06: Gang Senja 2.5D Mistis',
+    title: 'Gang Senja: Horor-Mistis Kampung 2.5D, Cast Tetap & Deadpan Comedy',
+    summary: 'Playbook cerita horor hangat kampung: 4 arketipe cerita, sistem cast tetap, efek ghostly double-exposure, dual-color subtitle, dan SFX bernapas.',
     doc_type: 'account_skill',
     sort_order: 70,
   },
@@ -1002,28 +1058,47 @@ const SCHOLARSHIP_PROGRAMS = [
 ];
 
 async function main() {
-  console.log('1. Upserting studio_packs (7 packs)...');
+  console.log('1. Upserting studio_packs (preserving admin-edited lynk_url & youtube_shorts_url)...');
+  const { data: existingPacks } = await supabase
+    .from('studio_packs')
+    .select('slug, lynk_url, youtube_shorts_url');
+  const existingMap = new Map((existingPacks || []).map((p) => [p.slug, p]));
+
+  const mergedPacks = STUDIO_PACKS.map((p) => {
+    const prev = existingMap.get(p.slug);
+    return {
+      ...p,
+      lynk_url:
+        prev?.lynk_url && prev.lynk_url !== 'https://lynk.id/habib.creations'
+          ? prev.lynk_url
+          : p.lynk_url,
+      youtube_shorts_url: prev?.youtube_shorts_url || p.youtube_shorts_url,
+    };
+  });
+
   const { error: packErr } = await supabase
     .from('studio_packs')
-    .upsert(STUDIO_PACKS, { onConflict: 'slug' });
+    .upsert(mergedPacks, { onConflict: 'slug' });
   if (packErr) throw new Error('studio_packs upsert failed: ' + packErr.message);
 
-  console.log('2. Preparing core setup guides (4 docs) + 11 sanitized SKILL.md files...');
+  console.log('2. Preparing core setup guides (4 docs) + 17 sanitized SKILL.md & reference files...');
   const allDocs = [...CORE_SETUP_GUIDES];
 
   for (const item of SKILL_MAP) {
-    const filePath = path.join(SKILLS_SOURCE_DIR, item.folder, 'SKILL.md');
+    const relFile = item.customFile || 'SKILL.md';
+    const docSlug = item.customSlug || item.folder;
+    const filePath = path.join(SKILLS_SOURCE_DIR, item.folder, relFile);
     if (!fs.existsSync(filePath)) {
       console.warn(`  [WARN] Missing skill file: ${filePath}`);
       continue;
     }
     const raw = fs.readFileSync(filePath, 'utf8');
     const cleanMd = sanitizeSkillMarkdown(raw, {
-      slug: item.folder,
+      slug: docSlug,
       packLabel: item.packLabel,
     });
     allDocs.push({
-      slug: item.folder,
+      slug: docSlug,
       pack_slug: item.pack_slug,
       title: item.title,
       summary: item.summary,
@@ -1040,19 +1115,30 @@ async function main() {
     .from('skill_documents')
     .upsert(allDocs, { onConflict: 'slug' });
   if (docErr) throw new Error('skill_documents upsert failed: ' + docErr.message);
+
+  // Clean up deprecated old skill slugs from v1.0 so portal stays clean with zero duplicates
+  const validSlugs = new Set(allDocs.map((d) => d.slug));
+  const { data: allDbDocs } = await supabase.from('skill_documents').select('id, slug');
+  const staleIds = (allDbDocs || []).filter((d) => !validSlugs.has(d.slug)).map((d) => d.id);
+  if (staleIds.length > 0) {
+    await supabase.from('skill_documents').delete().in('id', staleIds);
+    console.log(`   Cleaned up ${staleIds.length} renamed legacy skill slugs.`);
+  }
   console.log(`   Synced ${allDocs.length} skill documents.`);
 
-  console.log('3. Seeding initial skill_changelogs if empty...');
-  const { count: clCount } = await supabase
+  console.log('3. Recording v2.0 changelog if not yet present...');
+  const { data: existingV2 } = await supabase
     .from('skill_changelogs')
-    .select('*', { count: 'exact', head: true });
-  if (!clCount) {
+    .select('id')
+    .eq('version', VERSION_TAG)
+    .maybeSingle();
+  if (!existingV2) {
     const { error: clErr } = await supabase.from('skill_changelogs').insert([
       {
-        version: 'v1.0',
+        version: VERSION_TAG,
         pack_slug: 'all',
-        title: 'Rilis Perdana: 6 Style Akun, 11 SKILL.md & 4 Panduan End-to-End Pemula',
-        notes: 'Seluruh 11 file SKILL.md telah dibersihkan dan dilengkapi panduan instalasi terminal (Claude Code, Codex CLI, Antigravity), rekomendasi model AI, serta pipeline render 30fps.',
+        title: `Rilis ${VERSION_TAG}: 16 SKILL.md Terstruktur (6 Global, 3 Lintas, 7 Khusus Akun) & Panduan Interaktif 7 Langkah`,
+        notes: 'Seluruh paket disatukan menjadi Lifetime All-Access Rp 39.000 dengan alur belajar langkah demi langkah, pemetaan 6 style akun lengkap, dan 16 file SKILL.md terbaru + Technical Guardrails.',
       },
     ]);
     if (clErr) throw new Error('skill_changelogs insert failed: ' + clErr.message);

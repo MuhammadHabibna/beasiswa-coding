@@ -21,11 +21,16 @@ if (!pack) {
   return Astro.redirect('/studio');
 }
 
+const lifetimePack = packs.find((p) => p.pack_type === 'lifetime') || pack;
 const otherPacks = packs.filter((p) => p.slug !== pack.slug);
 const isLifetime = pack.pack_type === 'lifetime';
 
-// Collect own YouTube Shorts sample videos; for Lifetime pack, if none set explicitly,
-// automatically aggregate sample videos from the 6 account style packs.
+// Unified Lifetime All-Access checkout price & URL
+const checkoutPrice = lifetimePack.price_idr;
+const checkoutOrigPrice = lifetimePack.original_price_idr;
+const checkoutLynkUrl = lifetimePack.lynk_url;
+
+// Collect own YouTube Shorts sample videos; for Lifetime pack, aggregate from the 6 account styles if empty.
 const ownYtIds = extractYouTubeIds(pack.youtube_shorts_url);
 const ytItems: Array<{ id: string; label: string }> =
   ownYtIds.length > 0
@@ -42,6 +47,7 @@ const ytItems: Array<{ id: string; label: string }> =
         .filter((item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx)
     : [];
 const primaryYt = ytItems[0] || null;
+
 const user = Astro.locals.user;
 const entitlements = Astro.locals.entitlements || [];
 const isAdmin = Astro.locals.isAdmin;
@@ -55,12 +61,13 @@ const includedSkills = isLifetime
       (s) =>
         s.pack_slug === pack.slug ||
         s.pack_slug === 'core-setup' ||
-        s.pack_slug === 'global-cinema'
+        s.pack_slug === 'global-cinema' ||
+        s.pack_slug === 'lintas-akun'
     );
 ---
 
 <Layout
-  title={`${pack.name} — ${formatRupiah(pack.price_idr)} | BEACODE.HUB`}
+  title={`${pack.name} — Lifetime All-Access ${formatRupiah(checkoutPrice)} | BEACODE.HUB`}
   description={pack.description}
 >
   <Navbar />
@@ -68,21 +75,18 @@ const includedSkills = isLifetime
   <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto space-y-12">
 
     <!-- Breadcrumb -->
-    <div class="flex items-center gap-2 text-xs text-slate-400 font-semibold">
-      <a href="/" class="hover:text-white">Beranda</a>
+    <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+      <a href="/" class="hover:text-slate-900 dark:hover:text-white">Beranda</a>
       <span>/</span>
-      <a href="/studio" class="hover:text-white">Studio AI</a>
+      <a href="/studio" class="hover:text-slate-900 dark:hover:text-white">Studio AI</a>
       <span>/</span>
-      <span class="text-white">{pack.short_title}</span>
+      <span class="text-slate-900 dark:text-white">{pack.short_title}</span>
     </div>
 
     <!-- Product Hero -->
-    <section
-      class="relative rounded-3xl bg-[#0C0E14] border border-white/10 p-6 sm:p-10 overflow-hidden"
-      style={`box-shadow: 0 24px 60px -20px ${pack.accent_hex}55;`}
-    >
+    <section class="relative rounded-3xl bg-white dark:bg-[#0C0E14] border border-slate-200 dark:border-white/10 p-6 sm:p-10 overflow-hidden shadow-sm">
       <div
-        class="absolute -top-20 -right-20 w-[420px] h-[420px] rounded-full blur-[130px] pointer-events-none opacity-30"
+        class="absolute -top-20 -right-20 w-[380px] h-[380px] rounded-full blur-[120px] pointer-events-none opacity-15 dark:opacity-30"
         style={`background: ${pack.accent_hex};`}
       ></div>
 
@@ -91,7 +95,7 @@ const includedSkills = isLifetime
         <div class="lg:col-span-4 space-y-3">
           {primaryYt ? (
             <div class="w-full max-w-[290px] mx-auto space-y-2.5">
-              <div class="aspect-[9/16] w-full rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl">
+              <div class="aspect-[9/16] w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-white/15 bg-black shadow-xl">
                 <iframe
                   id="main-shorts-iframe"
                   src={`https://www.youtube.com/embed/${primaryYt.id}?rel=0&modestbranding=1`}
@@ -107,10 +111,10 @@ const includedSkills = isLifetime
                     <button
                       type="button"
                       data-switch-yt={item.id}
-                      class={`yt-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
+                      class={`yt-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
                         idx === 0
-                          ? 'bg-electric text-white border-electric'
-                          : 'bg-white/[0.05] text-slate-300 border-white/10 hover:border-white/30'
+                          ? 'bg-slate-900 dark:bg-electric text-white border-slate-900 dark:border-electric'
+                          : 'bg-slate-100 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-slate-400'
                       }`}
                     >
                       {item.label}
@@ -120,13 +124,13 @@ const includedSkills = isLifetime
               )}
             </div>
           ) : (
-            <div class="aspect-[2/3] w-full max-w-[290px] mx-auto rounded-2xl overflow-hidden border border-white/15 bg-[#0F1117] relative shadow-2xl">
+            <div class="aspect-[2/3] w-full max-w-[290px] mx-auto rounded-2xl overflow-hidden border border-slate-200 dark:border-white/15 bg-[#0F1117] relative shadow-xl">
               <img src={pack.cover_image} alt={pack.name} class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-t from-[#07080C] via-transparent to-transparent"></div>
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-lime-pill text-[#07080C] text-[10px] font-black uppercase">
                 {pack.badge_text}
               </span>
-              <div class="absolute bottom-3 inset-x-3 p-2.5 rounded-xl bg-black/70 backdrop-blur-sm border border-white/10 text-[10px] text-slate-300 text-center">
+              <div class="absolute bottom-3 inset-x-3 p-2.5 rounded-xl bg-black/70 backdrop-blur-sm border border-white/10 text-[10px] text-slate-200 text-center">
                 Contoh video YouTube Shorts dapat ditautkan langsung dari panel Admin CMS.
               </div>
             </div>
@@ -136,11 +140,11 @@ const includedSkills = isLifetime
         <!-- Right Sales Details & CTA -->
         <div class="lg:col-span-8 space-y-5">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 text-[11px] font-bold uppercase tracking-wider text-orange-300">
-              {isLifetime ? 'Akses Seluruh 6 Style Akun' : 'Paket Style Akun Satuan'}
+            <span class="px-2.5 py-1 rounded-md bg-orange-50 dark:bg-white/[0.06] border border-orange-200 dark:border-white/10 text-[11px] font-bold uppercase tracking-wider text-ember dark:text-orange-300">
+              {isLifetime ? 'Semua 6 Style Akun + Guide Interaktif' : 'Termasuk di Lifetime All-Access'}
             </span>
-            <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-bold text-emerald-300">
-              Akses Lifetime + Update
+            <span class="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              Sekali Bayar • Update Lifetime
             </span>
             {hasAccess && (
               <span class="px-2.5 py-1 rounded-md bg-lime-pill text-[#07080C] text-[11px] font-black uppercase">
@@ -149,23 +153,25 @@ const includedSkills = isLifetime
             )}
           </div>
 
-          <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+          <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
             {pack.name}
           </h1>
 
-          <p class="text-sm text-slate-300 leading-relaxed">{pack.description}</p>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{pack.description}</p>
 
-          <!-- Price Box -->
-          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <!-- Unified Lifetime Price Box -->
+          <div class="p-4 sm:p-5 rounded-2xl bc-card-muted flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Harga Sekali Bayar (Checkout Lynk.id)</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {isLifetime ? 'Harga Lifetime All-Access (Checkout Lynk.id)' : 'Buka Style Ini + 5 Style Lainnya Sekaligus'}
+              </div>
               <div class="flex items-baseline gap-2.5 mt-0.5">
-                <span class="font-display text-3xl sm:text-4xl font-extrabold text-orange-400">
-                  {formatRupiah(pack.price_idr)}
+                <span class="font-display text-3xl sm:text-4xl font-extrabold text-ember dark:text-orange-400">
+                  {formatRupiah(checkoutPrice)}
                 </span>
-                {pack.original_price_idr && (
-                  <span class="text-sm text-slate-500 line-through font-semibold">
-                    {formatRupiah(pack.original_price_idr)}
+                {checkoutOrigPrice && (
+                  <span class="text-sm text-slate-400 dark:text-slate-500 line-through font-semibold">
+                    {formatRupiah(checkoutOrigPrice)}
                   </span>
                 )}
               </div>
@@ -173,33 +179,33 @@ const includedSkills = isLifetime
 
             <div class="flex flex-wrap gap-2.5">
               {hasAccess ? (
-                <a href="/akses" class="btn-electric px-6 py-3 text-sm gap-2">
-                  <span>Buka Materi di Portal /akses</span>
+                <a href="/akses" class="btn-ink px-6 py-3 text-sm gap-2">
+                  <span>Buka Portal Guide /akses</span>
                 </a>
               ) : (
                 <a
-                  href={pack.lynk_url}
+                  href={checkoutLynkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn-ember px-6 py-3 text-sm gap-2"
                 >
-                  <span>Beli via Lynk.id</span>
+                  <span>Beli Lifetime via Lynk.id</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 </a>
               )}
               <a href={user ? '/akses' : '/akses/login'} class="btn-ghost-dark px-4 py-3 text-xs">
-                {user ? 'Portal Member' : 'Sudah Beli? Login'}
+                {user ? 'Portal Guide' : 'Sudah Beli? Login'}
               </a>
             </div>
           </div>
 
           <!-- Highlights -->
           <div class="space-y-2.5">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Yang Anda Dapatkan</h2>
-            <ul class="grid sm:grid-cols-2 gap-2.5 text-xs text-slate-200">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Yang Anda Dapatkan</h2>
+            <ul class="grid sm:grid-cols-2 gap-2.5 text-xs text-slate-700 dark:text-slate-200">
               {pack.highlights.map((h) => (
-                <li class="flex items-start gap-2 bg-white/[0.03] p-3 rounded-xl border border-white/[0.08]">
-                  <svg class="w-4 h-4 text-lime-pill shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                <li class="flex items-start gap-2 bc-card-muted p-3 rounded-xl">
+                  <svg class="w-4 h-4 text-emerald-600 dark:text-lime-pill shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
                   <span>{h}</span>
                 </li>
               ))}
@@ -207,12 +213,12 @@ const includedSkills = isLifetime
           </div>
 
           {!isLifetime && (
-            <div class="p-3.5 rounded-xl bg-ember/10 border border-ember/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <span class="text-orange-200">
-                Ingin akses seluruh 6 Style Akun sekaligus dengan harga lebih hemat?
+            <div class="p-3.5 rounded-xl bg-orange-50 dark:bg-ember/10 border border-orange-200 dark:border-ember/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <span class="text-slate-700 dark:text-orange-200">
+                Style <strong class="text-slate-900 dark:text-white">{pack.short_title}</strong> sudah termasuk otomatis di paket tunggal <strong class="text-ember">Lifetime All-Access ({formatRupiah(checkoutPrice)})</strong> bersama 5 style lainnya.
               </span>
-              <a href="/studio/lifetime-all-access" class="font-extrabold text-lime-pill hover:underline shrink-0">
-                Lihat Lifetime Rp 99.000 →
+              <a href="/studio/lifetime-all-access" class="font-extrabold text-ember hover:underline shrink-0">
+                Lihat Isi Lengkap →
               </a>
             </div>
           )}
@@ -220,23 +226,23 @@ const includedSkills = isLifetime
       </div>
     </section>
 
-    <!-- Multi-Video Shorts Showcase Gallery (shown when 2+ sample Shorts exist) -->
+    <!-- Multi-Video Shorts Showcase Gallery -->
     {ytItems.length > 1 && (
       <section class="space-y-4">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-widest text-orange-400">Galeri Video Contoh</span>
-            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">Galeri Video Contoh</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
               {ytItems.length} Contoh Hasil Video YouTube Shorts
             </h2>
           </div>
-          <span class="text-xs text-slate-400">Klik kartu mana saja untuk memutar langsung</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Klik kartu mana saja untuk memutar langsung</span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {ytItems.map((item) => (
             <div
-              class="yt-gallery-card relative aspect-[9/16] rounded-2xl overflow-hidden border border-white/10 bg-[#0F1117] group cursor-pointer"
+              class="yt-gallery-card relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] group cursor-pointer"
               data-play-yt={item.id}
             >
               <img
@@ -264,49 +270,49 @@ const includedSkills = isLifetime
 
     <!-- Included Skill Documents List -->
     <section class="space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">Daftar Dokumen &amp; SKILL.md</span>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white mt-0.5">
-            {includedSkills.length} File yang Terbuka di Paket Ini
-          </h2>
-        </div>
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">Daftar Dokumen &amp; SKILL.md</span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+          {includedSkills.length} File yang Terkait {isLifetime ? '(Semua Terbuka)' : `dengan ${pack.short_title}`}
+        </h2>
       </div>
 
       <div class="grid md:grid-cols-2 gap-3">
         {includedSkills.map((doc) => {
           const canOpen = doc.is_free_preview || hasAccess;
           return (
-            <div class="p-4 rounded-2xl bg-[#0F1117] border border-white/10 flex items-start justify-between gap-3">
+            <div class="p-4 rounded-2xl bc-card flex items-start justify-between gap-3">
               <div class="space-y-1 min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300">{doc.version}</span>
-                  <span class="text-[10px] font-bold uppercase text-slate-400">
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">{doc.version}</span>
+                  <span class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
                     {doc.doc_type === 'setup_guide'
                       ? 'Panduan Pemula'
-                      : doc.doc_type === 'global_skill'
-                      ? 'Master Skill Global'
+                      : doc.pack_slug === 'global-cinema'
+                      ? 'Global Skill'
+                      : doc.pack_slug === 'lintas-akun'
+                      ? 'Lintas Akun'
                       : `Style ${doc.pack_slug}`}
                   </span>
                   {doc.is_free_preview && (
-                    <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Preview Gratis</span>
+                    <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Preview Gratis</span>
                   )}
                 </div>
-                <h3 class="text-sm font-bold text-white leading-snug">{doc.title}</h3>
-                <p class="text-xs text-slate-400 leading-relaxed">{doc.summary}</p>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
               </div>
               <div class="shrink-0">
                 {canOpen ? (
                   <a
                     href={doc.is_free_preview && !user ? `/studio/preview/${doc.slug}` : `/akses/doc/${doc.slug}`}
-                    class="btn-electric text-[11px] px-3 py-2"
+                    class="btn-ink text-[11px] px-3 py-2"
                   >
                     Buka
                   </a>
                 ) : (
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-[10px] font-bold text-slate-400">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-500 dark:text-slate-400">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    Terkunci
+                    Lifetime
                   </span>
                 )}
               </div>
@@ -316,19 +322,19 @@ const includedSkills = isLifetime
       </div>
     </section>
 
-    <!-- Other Studio Packs -->
+    <!-- Other Studio Styles -->
     <section class="space-y-4">
-      <h2 class="font-display text-lg font-extrabold text-white">Lihat Paket Studio AI Lainnya</h2>
+      <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Style Lain yang Juga Terbuka di Lifetime</h2>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {otherPacks.slice(0, 6).map((op) => (
           <a
             href={`/studio/${op.slug}`}
-            class="studio-portrait-card relative aspect-[2/3] rounded-xl overflow-hidden border border-white/10 hover:border-white/30 flex flex-col justify-end p-2.5"
+            class="studio-portrait-card relative aspect-[2/3] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 hover:border-ember/60 flex flex-col justify-end p-2.5 bg-[#0F1117]"
           >
             <img src={op.cover_image} alt={op.name} loading="lazy" class="absolute inset-0 w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t from-[#07080C] via-[#07080C]/30 to-transparent"></div>
-            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-lime-pill text-[#07080C] text-[9px] font-black">
-              {formatRupiah(op.price_idr)}
+            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-white/95 text-slate-900 text-[9px] font-black">
+              {op.pack_type === 'lifetime' ? formatRupiah(checkoutPrice) : op.badge_text}
             </span>
             <div class="relative z-10 text-center">
               <div class="font-display text-xs font-extrabold uppercase text-white">{op.short_title}</div>
@@ -353,12 +359,14 @@ const includedSkills = isLifetime
         }
         switchBtns.forEach((btn) => {
           const isMatch = btn.getAttribute('data-switch-yt') === ytId;
-          btn.classList.toggle('bg-electric', isMatch);
+          btn.classList.toggle('bg-slate-900', isMatch);
+          btn.classList.toggle('dark:bg-electric', isMatch);
           btn.classList.toggle('text-white', isMatch);
-          btn.classList.toggle('border-electric', isMatch);
-          btn.classList.toggle('bg-white/[0.05]', !isMatch);
-          btn.classList.toggle('text-slate-300', !isMatch);
-          btn.classList.toggle('border-white/10', !isMatch);
+          btn.classList.toggle('border-slate-900', isMatch);
+          btn.classList.toggle('bg-slate-100', !isMatch);
+          btn.classList.toggle('dark:bg-white/[0.05]', !isMatch);
+          btn.classList.toggle('text-slate-700', !isMatch);
+          btn.classList.toggle('dark:text-slate-300', !isMatch);
         });
       }
 

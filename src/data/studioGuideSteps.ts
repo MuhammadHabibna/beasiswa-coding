@@ -1,0 +1,382 @@
+export interface GuidePromptBox {
+  label: string;
+  targetTool: string;
+  text: string;
+}
+
+export interface SevenStepItem {
+  num: number;
+  title: string;
+  shortDesc: string;
+  summary: string;
+  tip: string;
+  mistake?: string;
+  prompts: GuidePromptBox[];
+  checklist: string[];
+}
+
+export interface AccountStyleGuideMeta {
+  slug: string;
+  name: string;
+  handle: string;
+  engine: string;
+  renderLoad: 'Ringan' | 'Sedang' | 'Padat';
+  bestFor: string;
+  cover: string;
+  accent: string;
+  accountSkillSlugs: string[];
+  lintasSkillSlugs: string[];
+  globalScope: 'all6' | 'finishingOnly';
+  starterPrompt: string;
+}
+
+export const SEVEN_STEPS: SevenStepItem[] = [
+  {
+    num: 1,
+    title: 'Tentukan Gaya Video & Kunci gaya.md',
+    shortDesc: 'Pilih salah satu dari 6 Style BEACODE atau bongkar pola video referensi jadi angka terukur.',
+    summary:
+      'Gaya visual menentukan bentuk karakter, palet warna, gerak kamera, kecepatan narasi, sampai lama render. Patokan penting: jika ingin upload rutin tiap hari, pilih gaya yang ringan dirender (2D atau low-poly 3D), dan satu akun sebaiknya konsisten memakai satu gaya utama.',
+    tip: 'Jangan langsung menyuruh AI "bikinkan video seperti ini". Minta AI membongkar durasi, rasio 9:16, fps, kecepatan kata per menit, dan rata-rata detik per shot terlebih dahulu, lalu simpan sebagai gaya.md agar dibaca ulang di setiap video.',
+    mistake: 'Langsung meminta render tanpa menyimpan gaya.md membuat setiap episode berubah warna, tempo, dan ukuran subtitle.',
+    prompts: [
+      {
+        label: 'Opsi A · Bongkar Video Referensi',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `Ini video referensi gaya yang ingin saya pelajari polanya (file saya taruh di referensi/).
+Bongkar dulu sebelum membuat apa pun:
+- durasi, rasio, fps, dan kecepatan narasi (kata per menit)
+- rata-rata detik per shot dan pola pergantian kamera
+- gaya visual, warna dominan, gaya subtitle, dan pola naskah awal-akhir
+Tampilkan contact sheet frame-nya agar terlihat jelas, lalu simpan ringkasannya ke gaya.md.`,
+      },
+      {
+        label: 'Opsi B · Pakai Salah Satu Style BEACODE',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `Baca skill [NAMA_SKILL_AKUN, misal: nalarlab-cerita-nalar-sehari-hari] dan skill global yang relevan di folder .agents/skills/.
+Saya ingin membuat video animasi vertikal 9:16 durasi 45-60 detik tentang [TOPIKMU].
+Rangkum aturan gaya, palet warna, tempo shot, dan pola naskah ke file gaya.md di folder proyek. Tampilkan dulu sebelum lanjut.`,
+      },
+    ],
+    checklist: [
+      'Sudah menentukan 1 gaya utama (dari 6 Style BEACODE atau hasil bongkar referensi).',
+      'Angka teknis jelas: rasio 9:16, fps (24/30fps), dan tempo shot.',
+      'Ringkasan sudah tersimpan di file gaya.md pada folder proyek.',
+    ],
+  },
+  {
+    num: 2,
+    title: 'Bikin Karakter & Kunci Warna HEX',
+    shortDesc: 'Desain karakter cukup sekali di ChatGPT / Gemini, lalu dipakai berulang di semua episode.',
+    summary:
+      'Karakter yang mudah diingat punya 5 syarat: peran & sifat jelas (menentukan ekspresi), siluet berbeda jauh satu sama lain, satu ciri khas yang terlihat walau kecil di layar HP, turnaround sheet bersih (4 pose + 4 ekspresi, tanpa teks/logo), dan daftar kode warna HEX per bagian badan.',
+    tip: 'Kerjakan karakter ke-1 dan ke-2 di satu chat yang sama agar pencahayaan, proporsi, dan gaya gambarnya benar-benar satu dunia.',
+    mistake: 'Membiarkan ada teks atau watermark di sheet, atau kode warna HEX bentrok antar bagian badan.',
+    prompts: [
+      {
+        label: '2.1 · Konsep 2 Karakter Original',
+        targetTool: 'ChatGPT / Gemini',
+        text: `Saya mau bikin seri video animasi pendek tentang [TOPIKMU].
+Butuh 2 karakter maskot original yang mudah dikenali:
+1) [PERAN KARAKTER 1], sifatnya [SIFAT]
+2) [PERAN KARAKTER 2], sifatnya [SIFAT]
+Untuk masing-masing berikan:
+- nama panggilan singkat
+- bentuk badan dengan siluet berbeda jauh satu sama lain
+- 3 warna utama dalam kode HEX
+- 1 ciri khas visual yang tetap terlihat walau kecil di layar HP
+- 4 ekspresi wajah yang paling sering dipakai
+Gaya: [3D low-poly mulus chibi / 2D datar garis tegas].`,
+      },
+      {
+        label: '2.2 · Turnaround Sheet Bersih (Simpan ke assets/)',
+        targetTool: 'ChatGPT / Gemini',
+        text: `Buat CHARACTER TURNAROUND SHEET untuk karakter "[NAMA]":
+[deskripsi bentuk badan, kepala, wajah, aksesori, tangan, kaki].
+Warna: [daftar warna + kode HEX].
+Layout: baris atas 4 pose (depan, 3/4, samping, belakang), baris bawah 4 ekspresi ([EKSPRESI 1], [EKSPRESI 2], [EKSPRESI 3], [EKSPRESI 4]).
+Background polos. Tanpa teks, tanpa angka, tanpa logo.`,
+      },
+    ],
+    checklist: [
+      'Turnaround sheet bersih (4 pose + 4 ekspresi, bebas teks & logo) tersimpan di assets/.',
+      'Daftar warna final dalam kode HEX sudah dicek dan tidak ada kode bertentangan.',
+    ],
+  },
+  {
+    num: 3,
+    title: 'Ubah Karakter Jadi 3D / 2D Lewat Kode (karakter.md)',
+    shortDesc: 'Bangun 1 file karakter terpusat agar wajah dan warna tidak pernah berubah-ubah antar adegan.',
+    summary:
+      'Rahasia animasi AI yang konsisten adalah mendefinisikan karakter sekali di file khusus (misal karakter/karakter.js untuk Three.js 3D atau SVG/Canvas untuk 2D), lengkap dengan fungsi ganti ekspresi dan pose. Semua adegan memanggil file yang sama, tidak menggambar ulang dari nol.',
+    tip: 'Selalu akhiri prompt dengan kalimat "Kalau ada yang kurang jelas dari gambar, tanya dulu" agar AI tidak menebak proporsi atau warna.',
+    mistake: 'Membuat ulang bentuk karakter langsung di dalam tiap file adegan — akibatnya wajah dan warna berubah di setiap shot.',
+    prompts: [
+      {
+        label: 'Bangun Karakter 3D (Three.js) + Viewer',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `Saya lampirkan turnaround sheet di assets/[nama_sheet.png].
+Bangun ulang menjadi karakter 3D low-poly mulus (Three.js) di folder karakter/ dengan proporsi dan warna HEX persis:
+[TEMPEL DAFTAR HEX]
+- ekspresi bisa diganti lewat fungsi setExpression(...)
+- ada gerak idle halus dan kedip mata acak
+Tampilkan di viewer HTML bersebelahan dengan sheet asli agar bisa saya putar dan cek.
+Setelah oke, simpan aturannya ke karakter.md. Kalau ada yang kurang jelas, tanya dulu.`,
+      },
+      {
+        label: 'Revisi Karakter dengan Bahasa Sehari-hari',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `[NAMA] matanya kurang besar dan badannya terlalu kaku.
+Buat sedikit lebih bulat dan ekspresif, lalu tampilkan gambar before dan after-nya.`,
+      },
+    ],
+    checklist: [
+      'File karakter terpusat sudah jadi di folder karakter/ dan dicek lewat contact sheet pose/ekspresi.',
+      'Aturan nama fungsi ekspresi & warna HEX sudah tercatat di karakter.md.',
+    ],
+  },
+  {
+    num: 4,
+    title: 'Tulis Naskah 40-60 Detik, Hook & Cek Fakta',
+    shortDesc: 'Visual menahan scroll; naskah yang rapat dan akurat menahan penonton sampai detik terakhir.',
+    summary:
+      'Gunakan pola yang terbukti menahan retensi: Hook 5 detik pertama (situasi nyata + pemicu rasa penasaran) -> kalimat jembatan singkat -> 3-4 langkah penjelasan dengan analogi sehari-hari -> penutup yang membalik anggapan. Pilih 1 dari 6 format cerita: Bahasa Bayi, Kita Bongkar, Eskalasi Absurd, Waspada Modus, Mitos vs Fakta, atau Sejarah Singkat.',
+    tip: 'Kunci naskah dan cek ulang seluruh angka/fakta SEBELUM membuat suara. Satu angka salah berarti harus generate ulang audio dan membuang kuota kredit.',
+    mistake: 'Langsung bikin audio dari draf pertama tanpa verifikasi klaim fakta dan tanpa menghitung durasi kata (target ~100-110 kata untuk 40 detik, atau ~150-170 kata untuk 60 detik).',
+    prompts: [
+      {
+        label: 'Tulis Naskah + 5 Alternatif Hook',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `Baca gaya.md dan skill akun yang aktif.
+Tulis naskah narasi [40 / 60] detik tentang [TOPIKMU] dengan format [Kita Bongkar / Mitos vs Fakta / Eskalasi Absurd / Sejarah Singkat].
+Sertakan 5 alternatif hook pembuka (maksimal 12 kata per hook, tanpa salam pembuka).
+Sertakan cek fakta untuk setiap klaim angka atau mekanisme.
+Tampilkan naskahnya dulu, jangan lanjut sebelum saya setujui.`,
+      },
+    ],
+    checklist: [
+      'Hook langsung masuk di 2-3 detik pertama tanpa basa-basi salam pembuka.',
+      'Seluruh klaim angka dan fakta sudah diperiksa ulang dan disetujui.',
+      'Naskah final tersimpan rapi di folder naskah/.',
+    ],
+  },
+  {
+    num: 5,
+    title: 'Bikin Suara Narasi & Timing Kata',
+    shortDesc: 'Gunakan ElevenLabs untuk monetisasi komersial, atau edge-tts / suara sendiri untuk latihan gratis.',
+    summary:
+      'Suara menentukan setengah kualitas video. Untuk latihan gratis, pakai edge-tts + Whisper lokal (0 kredit). Untuk konten monetisasi komersial, gunakan ElevenLabs minimal paket Starter atau rekaman suara sendiri. Setelah audio jadi, ekstrak timestamp per kata agar pergantian adegan terkunci presisi ke kalimat.',
+    tip: 'Simpan API key ElevenLabs HANYA di file .env (dan masukkan .env ke .gitignore). Jangan pernah menempel API key di kotak chat AI.',
+    mistake: 'Kena Error 402 pada ElevenLabs gratis saat memanggil Voice Library via API. Solusinya: generate langsung di web ElevenLabs, unduh MP3 ke audio/vo.mp3, lalu suruh AI membaca file MP3 tersebut.',
+    prompts: [
+      {
+        label: 'Opsi Gratis (edge-tts + Whisper Timing)',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `Baca naskah final di naskah/naskah.md.
+Buat audio narasi pakai edge-tts suara Indonesia yang natural, simpan ke audio/vo.mp3.
+Sesuaikan tempo bicara dengan gaya.md, lalu ekstrak timing per kata memakai faster-whisper agar siap dikunci ke storyboard.`,
+      },
+      {
+        label: 'Pakai File MP3 Sendiri / Unduhan ElevenLabs',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `File narasi final sudah saya simpan di audio/vo.mp3.
+Ekstrak timing tiap kata dan kalimatnya, lalu cek apakah total durasinya sesuai target [40 / 60] detik.`,
+      },
+    ],
+    checklist: [
+      'File audio/vo.mp3 jelas, durasi sesuai target, dan tidak ada kata salah ucap.',
+      'Timing per kalimat/kata sudah terekstrak untuk mengunci durasi tiap shot.',
+      'API key aman di .env (tidak pernah ditempel di chat).',
+    ],
+  },
+  {
+    num: 6,
+    title: 'Storyboard 1 Frame per Shot (Cek Sebelum Render)',
+    shortDesc: 'Kunci setiap shot ke satu kalimat narasi dan periksa tampilan contact sheet sebelum full render.',
+    summary:
+      'Satu gambar storyboard dirender dalam hitungan detik, sedangkan render video penuh bisa memakan beberapa menit. Jadi seluruh koreksi posisi kamera, ukuran label, ekspresi karakter, dan ruang aman subtitle WAJIB dibereskan di tahap ini.',
+    tip: 'Pastikan bagian bawah 20% layar (zona tombol TikTok/Reels/Shorts) bersih dari teks penting dan objek utama.',
+    mistake: 'Langsung render 1.200+ frame tanpa melihat contact sheet storyboard terlebih dahulu.',
+    prompts: [
+      {
+        label: 'Bangun Storyboard & Contact Sheet QA',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `Baca gaya.md, karakter.md, naskah/naskah.md, dan timing audio/vo.mp3.
+Bangun seluruh adegan mengikuti aturan skill yang aktif. Kunci setiap shot tepat ke kalimat narasi.
+Sebelum render penuh, tampilkan contact sheet 1 frame per shot dan cek 4 hal:
+1. Ada objek menutupi area subtitle?
+2. Kamera terlalu dekat/jauh atau menembus dinding?
+3. Label teks terbaca jelas di layar HP?
+4. Ekspresi karakter sesuai emosi kalimat?`,
+      },
+    ],
+    checklist: [
+      'Contact sheet seluruh shot sudah diperiksa secara visual.',
+      'Tidak ada teks terpotong, karakter melayang, atau kamera menembus objek.',
+    ],
+  },
+  {
+    num: 7,
+    title: 'Render Full 2 Versi (Dengan Musik & Tanpa Musik)',
+    shortDesc: 'Gabungkan visual 30fps, VO, subtitle, SFX per objek, dan BGM yang otomatis mengecil saat narasi.',
+    summary:
+      'Setelah storyboard disetujui, jalankan render paralel ke MP4 1080x1920 (9:16). Biasakan mengekspor 2 versi sekaligus: versi lengkap dengan musik latar yang lembut (ducking saat narasi bicara) dan versi _tanpa_musik (VO + SFX saja) agar fleksibel dipasang trending sound di TikTok/Reels atau aman klaim musik di YouTube.',
+    tip: 'Minta AI mengambil 6 frame acak dari video MP4 final (awal, tengah, akhir, 3 momen kunci) untuk validasi akhir sebelum Anda tonton penuh.',
+    prompts: [
+      {
+        label: 'Render Final 2 Versi + QA 6 Frame',
+        targetTool: 'Claude Code / Antigravity / Codex',
+        text: `Storyboard sudah disetujui. Render penuh 1080x1920 mengikuti skill global-3d-qa-render dan global-finishing-bayangan-dof-cta.
+Gabungkan dengan audio/vo.mp3, subtitle rapi dengan kata kunci ditebalkan, SFX per aksi objek, dan musik pelan yang mengecil saat narasi.
+Ekspor 2 file di folder hasil/:
+1) video_final.mp4 (lengkap dengan musik)
+2) video_final_tanpa_musik.mp4 (VO + SFX saja)
+Ambil 6 frame pemeriksaan akhir dan laporkan jika ada yang janggal.`,
+      },
+    ],
+    checklist: [
+      'Dua versi file (video_final.mp4 & video_final_tanpa_musik.mp4) tersimpan di hasil/.',
+      'Sudah ditonton dari detik 0 sampai akhir: suara jelas, subtitle terbaca, dan karakter konsisten.',
+    ],
+  },
+];
+
+export const ACCOUNT_STYLE_GUIDES: AccountStyleGuideMeta[] = [
+  {
+    slug: 'nalar-lab',
+    name: 'Nalar Lab 3D Cinema',
+    handle: '@nalar.lab_',
+    engine: 'Three.js 3D + Comic-Ink Stroke',
+    renderLoad: 'Sedang',
+    bestFor: 'Drama 3D bersambung, cerita logika sehari-hari, edukasi teknologi & fenomena sains',
+    cover: '/images/studio/pack_nalar_lab.jpg',
+    accent: '#E65B1B',
+    accountSkillSlugs: [
+      'nalarlab-drama-3d-standar-minimal',
+      'nalarlab-cerita-nalar-sehari-hari',
+      'nalarlab-technical-guardrails',
+    ],
+    lintasSkillSlugs: ['lintas-multiscene-sfx-hook', 'lintas-absurd-micro-shorts'],
+    globalScope: 'all6',
+    starterPrompt: `Aktifkan skill nalarlab-cerita-nalar-sehari-hari (atau nalarlab-drama-3d-standar-minimal), lintas-multiscene-sfx-hook, dan 6 skill global-3d di .agents/skills/.
+Buat konsep & naskah 60 detik bergaya Nalar Lab 3D Comic-Stroke tentang [TOPIKMU].
+Tampilkan hook + naskah + rencana shot dulu sebelum masuk tahap audio dan storyboard.`,
+  },
+  {
+    slug: 'nalar-rasa',
+    name: 'Nalar Rasa 2D Emosi',
+    handle: '@nalar.rasa_',
+    engine: 'HTML5 Canvas 2D Letterbox (Tanpa Three.js)',
+    renderLoad: 'Ringan',
+    bestFor: 'Slice-of-life keluarga, refleksi diri, mindset tenang, & micro-metaphor hemat render',
+    cover: '/images/studio/pack_nalar_rasa.jpg',
+    accent: '#2563EB',
+    accountSkillSlugs: ['nalarrasa-produksi-stickman-2d'],
+    lintasSkillSlugs: ['lintas-multiscene-sfx-hook', 'lintas-mode-taktil-kaca-chibi'],
+    globalScope: 'finishingOnly',
+    starterPrompt: `Aktifkan skill nalarrasa-produksi-stickman-2d, lintas-mode-taktil-kaca-chibi, dan global-finishing-bayangan-dof-cta di .agents/skills/.
+Buat konsep & naskah 45 detik bergaya Nalar Rasa 2D hangat (suasana ruangan malam + metafora visual) tentang [TOPIKMU].
+Tampilkan naskah dan rencana 3-4 adegan dulu sebelum lanjut.`,
+  },
+  {
+    slug: 'ruang-tadabbur',
+    name: 'Ruang Tadabbur Cinema',
+    handle: '@ruang.tadabbur_',
+    engine: 'Three.js 3D + 3 Mode Variasi (Taktil/Kaca/Chibi)',
+    renderLoad: 'Sedang',
+    bestFor: 'Kisah hikmah, kontemplasi visual tenang tanpa teks berlebihan, dan variasi 3 mode kreatif',
+    cover: '/images/studio/pack_ruang_tadabbur.jpg',
+    accent: '#10B981',
+    accountSkillSlugs: ['ruangtadabbur-produksi-kisah'],
+    lintasSkillSlugs: [
+      'lintas-multiscene-sfx-hook',
+      'lintas-absurd-micro-shorts',
+      'lintas-mode-taktil-kaca-chibi',
+    ],
+    globalScope: 'all6',
+    starterPrompt: `Aktifkan skill ruangtadabbur-produksi-kisah, lintas-mode-taktil-kaca-chibi, dan 6 skill global-3d di .agents/skills/.
+Buat konsep kisah hikmah 50 detik bergaya Pure Visual Storyteller (minim teks di layar) tentang [TOPIKMU].
+Tampilkan naskah dan pilihan mode visualnya dulu sebelum lanjut.`,
+  },
+  {
+    slug: 'nalar-berita',
+    name: 'Nalar Berita Editorial 3D',
+    handle: '@nalar.berita_',
+    engine: 'Three.js 3D Editorial Semi-Meme',
+    renderLoad: 'Sedang',
+    bestFor: 'Berita viral, kebijakan ekonomi/dompet warga, dan geopolitik tech yang dicerna santai',
+    cover: '/images/studio/pack_nalar_berita.jpg',
+    accent: '#7C3AED',
+    accountSkillSlugs: ['nalarberita-editorial-3d'],
+    lintasSkillSlugs: ['lintas-multiscene-sfx-hook', 'lintas-absurd-micro-shorts'],
+    globalScope: 'all6',
+    starterPrompt: `Aktifkan skill nalarberita-editorial-3d, lintas-multiscene-sfx-hook, dan 6 skill global-3d di .agents/skills/.
+Bongkar isu/berita berikut menjadi naskah 60 detik bergaya Nalar Berita 3D yang santai, tajam, dan terverifikasi lintas sumber: [TOPIK BERITA].
+Tampilkan cek fakta dan draf naskah dulu sebelum lanjut.`,
+  },
+  {
+    slug: 'coba-bikin',
+    name: 'Coba Bikin 3D X-Ray',
+    handle: '@cobabikin.id',
+    engine: 'Three.js 3D X-Ray Cutaway & Chibi',
+    renderLoad: 'Padat',
+    bestFor: 'Eksperimen "Bagaimana Jika (What-If)" absurd, bedah cara kerja mesin/benda, & sains ringan',
+    cover: '/images/studio/pack_coba_bikin.jpg',
+    accent: '#0891B2',
+    accountSkillSlugs: ['cobabikin-absurd-what-if-3d'],
+    lintasSkillSlugs: ['lintas-absurd-micro-shorts'],
+    globalScope: 'all6',
+    starterPrompt: `Aktifkan skill cobabikin-absurd-what-if-3d dan 6 skill global-3d di .agents/skills/.
+Buat konsep & naskah 50 detik bergaya Coba Bikin (Hook What-If + 5 tangga sebab-akibat + visual belahan 3D X-Ray Cutaway) tentang [TOPIK BENDA/SAINS].
+Tampilkan naskah dan rencana visual cutaway dulu sebelum lanjut.`,
+  },
+  {
+    slug: 'gang-senja',
+    name: 'Gang Senja 2.5D Mistis',
+    handle: '@gangsenja.id',
+    engine: 'Canvas 2.5D Atmosfer Malam & Double-Exposure',
+    renderLoad: 'Ringan',
+    bestFor: 'Cerita mistis kampung yang hangat, horor-komedi deadpan, & serial karakter tetap',
+    cover: '/images/studio/pack_gang_senja.jpg',
+    accent: '#DC2626',
+    accountSkillSlugs: ['gangsenja-cerita-mistis'],
+    lintasSkillSlugs: ['lintas-absurd-micro-shorts'],
+    globalScope: 'finishingOnly',
+    starterPrompt: `Aktifkan skill gangsenja-cerita-mistis, lintas-absurd-micro-shorts, dan global-finishing-bayangan-dof-cta di .agents/skills/.
+Buat konsep & naskah 55 detik bergaya Gang Senja 2.5D (pilih 1 arketipe: mistis-haru / horor koplak deadpan / tongkrongan warung) tentang [TOPIK CERITA].
+Tampilkan draf naskah dan rencana efek atmosfer malam dulu sebelum lanjut.`,
+  },
+];
+
+export const COMMON_ERRORS = [
+  {
+    error: 'Akses internet / API ditolak di agent cloud',
+    cause: 'Mode cloud membatasi domain eksternal yang boleh dihubungi.',
+    fix: 'Tambahkan domain tujuan (mis. api.elevenlabs.io) di pengaturan Network Access atau jalankan langsung di terminal lokal.',
+  },
+  {
+    error: 'Error 402 saat memanggil ElevenLabs API',
+    cause: 'Paket gratis ElevenLabs tidak mengizinkan akses Voice Library lewat API.',
+    fix: 'Generate suara langsung di website ElevenLabs, unduh file MP3 ke folder audio/vo.mp3, lalu arahkan AI memakai file lokal tersebut.',
+  },
+  {
+    error: 'Render macet atau berhenti di tengah jalan',
+    cause: 'Terlalu banyak frame/efek berat dirender dalam satu proses sekaligus.',
+    fix: 'Minta AI merender per bagian (chunk) atau uji dulu pada durasi 5 detik sebelum merender video utuh.',
+  },
+  {
+    error: 'Wajah / warna karakter berubah antar adegan',
+    cause: 'AI menggambar ulang bentuk karakter di file adegan terpisah.',
+    fix: 'Pastikan seluruh adegan mengimpor 1 file karakter yang sama dari folder karakter/ dan merujuk kode HEX di karakter.md.',
+  },
+  {
+    error: 'Gambar tidak sinkron dengan suara narasi',
+    cause: 'Durasi shot ditebak manual, tidak dikunci ke timestamp kalimat.',
+    fix: 'Jalankan ekstraksi timestamp per kata (Whisper), lalu ikat start/end tiap shot ke detik kalimat yang sesuai.',
+  },
+  {
+    error: 'AI mulai lupa aturan gaya di tengah jalan',
+    cause: 'Riwayat chat dalam 1 sesi sudah terlalu panjang.',
+    fix: 'Buka sesi baru, lalu suruh AI membaca ulang gaya.md, karakter.md, dan file SKILL.md di folder proyek.',
+  },
+];
