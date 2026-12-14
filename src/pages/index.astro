@@ -26,7 +26,7 @@ const topLegacy = legacyProducts.slice(0, 5);
 const waNumber = getContactWhatsApp();
 const lifetimePriceText = lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 39.000';
 const lifetimeOrigText = lifetimePack?.original_price_idr ? formatRupiah(lifetimePack.original_price_idr) : 'Rp 199.000';
-const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide').length;
+const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide' && !s.slug.includes('guardrails')).length;
 ---
 
 <Layout
@@ -156,11 +156,11 @@ const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide').length
             )}
 
             <!-- Right 6 Account Style Portrait Cards (All Included Inside Lifetime) -->
-            <div class="flex-1 flex gap-3 overflow-x-auto no-scrollbar pb-2 xl:grid xl:grid-cols-6">
+            <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
               {accountPacks.map((pack, idx) => (
                 <a
                   href={`/studio/${pack.slug}`}
-                  class="studio-portrait-card relative w-[152px] sm:w-[168px] xl:w-auto shrink-0 aspect-[2/3] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 hover:border-ember/60 group flex flex-col justify-end bg-[#0F1117]"
+                  class="studio-portrait-card relative w-full aspect-[2/3] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 hover:border-ember/60 group flex flex-col justify-end bg-[#0F1117]"
                 >
                   <img
                     src={pack.cover_image}
@@ -373,10 +373,10 @@ const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide').length
                 </span>
               </div>
               <div class="flex items-baseline gap-3 flex-wrap">
-                <span class="font-display text-4xl sm:text-5xl font-extrabold text-white">
+                <span class="font-display text-4xl sm:text-5xl font-extrabold text-white whitespace-nowrap">
                   {lifetimePriceText}
                 </span>
-                <span class="text-sm text-slate-400 line-through font-semibold">
+                <span class="text-sm text-slate-400 line-through font-semibold whitespace-nowrap">
                   {lifetimeOrigText}
                 </span>
                 <span class="text-xs font-semibold text-orange-200">sekali bayar, tanpa langganan</span>

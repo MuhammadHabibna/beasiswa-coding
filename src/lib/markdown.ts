@@ -152,6 +152,20 @@ export function sanitizeHtmlStrict(dirtyHtml: string): string {
 }
 
 export async function renderSafeMarkdown(markdown: string): Promise<string> {
-  const rawHtml = await marked.parse(markdown || '');
+  // Normalize GitHub-style alert tags ([!IMPORTANT], [!NOTE], [!TIP], [!WARNING])
+  // and single newlines inside blockquotes into readable bold callout headers before parsing.
+  const normalized = (markdown || '')
+    .replace(/^>\s*\[!(IMPORTANT|WARNING|CAUTION|NOTE|TIP)\]\s*$/gim, (_, kind: string) => {
+      const labelMap: Record<string, string> = {
+        IMPORTANT: 'PENTING',
+        WARNING: 'PERHATIAN',
+        CAUTION: 'PERINGATAN',
+        NOTE: 'CATATAN',
+        TIP: 'TIPS',
+      };
+      return `> **${labelMap[kind.toUpperCase()] || kind.toUpperCase()}**  `;
+    })
+    .replace(/(^>\s*\*\*Format:\*\*[^\n]+)\n(>\s*\*\*Cara pakai)/gm, '$1  \n$2');
+  const rawHtml = await marked.parse(normalized);
   return sanitizeHtmlStrict(rawHtml);
 }

@@ -131,7 +131,7 @@ const includedSkills = isLifetime
                 {pack.badge_text}
               </span>
               <div class="absolute bottom-3 inset-x-3 p-2.5 rounded-xl bg-black/70 backdrop-blur-sm border border-white/10 text-[10px] text-slate-200 text-center">
-                Contoh video YouTube Shorts dapat ditautkan langsung dari panel Admin CMS.
+                Style, prompt starter, dan file SKILL.md siap dipakai di Portal Guide /akses.
               </div>
             </div>
           )}
@@ -165,12 +165,12 @@ const includedSkills = isLifetime
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {isLifetime ? 'Harga Lifetime All-Access (Checkout Lynk.id)' : 'Buka Style Ini + 5 Style Lainnya Sekaligus'}
               </div>
-              <div class="flex items-baseline gap-2.5 mt-0.5">
-                <span class="font-display text-3xl sm:text-4xl font-extrabold text-ember dark:text-orange-400">
+              <div class="flex items-baseline gap-2.5 mt-0.5 flex-wrap">
+                <span class="font-display text-3xl sm:text-4xl font-extrabold text-ember dark:text-orange-400 whitespace-nowrap">
                   {formatRupiah(checkoutPrice)}
                 </span>
                 {checkoutOrigPrice && (
-                  <span class="text-sm text-slate-400 dark:text-slate-500 line-through font-semibold">
+                  <span class="text-sm text-slate-400 dark:text-slate-500 line-through font-semibold whitespace-nowrap">
                     {formatRupiah(checkoutOrigPrice)}
                   </span>
                 )}
