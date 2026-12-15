@@ -103,18 +103,37 @@ const copyBtnLabel = isSetupGuide ? 'Salin Markdown' : isGuardrails ? 'Salin Raw
     {!isSetupGuide && (
       <div class="p-4 sm:p-5 rounded-2xl bc-card-muted flex flex-col sm:flex-row gap-4 items-start text-xs">
         {previewImg && (
-          <div class="w-28 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0 relative shadow-sm">
+          <div class="w-32 sm:w-36 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0 relative shadow-sm group" id="doc-demo-player">
             {previewImg.videoSrc ? (
-              <video
-                controls
-                muted
-                loop
-                preload="none"
-                playsinline
-                poster={previewImg.src}
-                src={previewImg.videoSrc}
-                class="w-full h-full object-cover"
-              />
+              <>
+                <video
+                  id="doc-demo-video"
+                  muted
+                  loop
+                  preload="none"
+                  playsinline
+                  poster={previewImg.src}
+                  src={previewImg.videoSrc}
+                  class="w-full h-full object-cover"
+                />
+                <div id="doc-demo-overlay" class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none transition-opacity duration-200"></div>
+                <button
+                  type="button"
+                  id="doc-demo-toggle"
+                  aria-label={`Putar demo ${doc.title}`}
+                  class="absolute inset-0 z-10 flex items-center justify-center cursor-pointer"
+                >
+                  <span id="doc-demo-pill" class="w-10 h-10 rounded-full bg-black/65 group-hover:bg-ember text-white border border-white/30 flex items-center justify-center shadow-lg transition-all group-hover:scale-105">
+                    <svg id="doc-demo-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg id="doc-demo-pause" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                  </span>
+                </button>
+                <div class="absolute inset-x-1.5 bottom-1.5 z-10 pointer-events-none flex justify-center">
+                  <span id="doc-demo-label" class="px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[9px] font-bold text-white border border-white/15">
+                    Ketuk untuk putar
+                  </span>
+                </div>
+              </>
             ) : (
               <img src={previewImg.src} alt={previewImg.caption} class="w-full h-full object-cover" />
             )}
@@ -208,5 +227,42 @@ const copyBtnLabel = isSetupGuide ? 'Salin Markdown' : isGuardrails ? 'Salin Raw
         alert('Gagal menyalin otomatis. Silakan gunakan tombol Unduh .md.');
       }
     });
+
+    // 1-Click Play/Pause Demo Video beside SKILL.md Metadata
+    const docVideo = document.getElementById('doc-demo-video') as HTMLVideoElement | null;
+    const docToggle = document.getElementById('doc-demo-toggle');
+    const docPlayIcon = document.getElementById('doc-demo-play');
+    const docPauseIcon = document.getElementById('doc-demo-pause');
+    const docOverlay = document.getElementById('doc-demo-overlay');
+    const docLabel = document.getElementById('doc-demo-label');
+    const docPill = document.getElementById('doc-demo-pill');
+
+    function syncDocVideo() {
+      if (!docVideo) return;
+      const playing = !docVideo.paused;
+      docPlayIcon?.classList.toggle('hidden', playing);
+      docPauseIcon?.classList.toggle('hidden', !playing);
+      docOverlay?.classList.toggle('opacity-0', playing);
+      if (docLabel) docLabel.textContent = playing ? 'Sedang diputar' : 'Ketuk untuk putar';
+      if (docPill) {
+        docPill.classList.toggle('bg-ember', playing);
+        docPill.classList.toggle('bg-black/65', !playing);
+        docPill.classList.toggle('opacity-0', playing);
+        docPill.classList.toggle('group-hover:opacity-100', playing);
+      }
+    }
+
+    docToggle?.addEventListener('click', () => {
+      if (!docVideo) return;
+      if (docVideo.paused) {
+        docVideo.muted = true;
+        docVideo.play().catch(() => {});
+      } else {
+        docVideo.pause();
+      }
+    });
+    docVideo?.addEventListener('play', syncDocVideo);
+    docVideo?.addEventListener('pause', syncDocVideo);
+    docVideo?.addEventListener('ended', syncDocVideo);
   </script>
 </Layout>
