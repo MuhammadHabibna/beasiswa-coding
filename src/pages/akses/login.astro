@@ -6,10 +6,15 @@ import { getContactWhatsApp } from '../../lib/supabase';
 
 const nextUrl = Astro.url.searchParams.get('next') || '/akses';
 const errorParam = Astro.url.searchParams.get('error') || '';
+const modeParam = Astro.url.searchParams.get('mode') || 'password';
+const initialMode = modeParam === 'activate' ? 'activate' : 'password';
 const waNumber = getContactWhatsApp();
 ---
 
-<Layout title="Login Portal Guide Studio AI | BEACODE.HUB" description="Masuk ke Portal Guide Member BEACODE Studio AI untuk mengakses panduan 7 langkah end-to-end, 6 style akun, dan 16 SKILL.md Lifetime.">
+<Layout
+  title="Login & Aktivasi Portal Guide Studio AI | BEACODE.HUB"
+  description="Masuk atau aktivasi otomatis akun Portal Guide Member BEACODE Studio AI untuk mengakses panduan 7 langkah, 6 style akun, 25 gaya animasi 3D, dan 41 SKILL.md Lifetime."
+>
   <Navbar />
 
   <main class="pt-28 pb-20 px-4 max-w-md mx-auto">
@@ -18,29 +23,41 @@ const waNumber = getContactWhatsApp();
 
       <div class="relative z-10 space-y-2 text-center">
         <span class="inline-block px-3 py-1 rounded-full bg-orange-50 dark:bg-white/[0.06] border border-orange-200 dark:border-white/10 text-[10px] font-extrabold uppercase tracking-widest text-ember dark:text-orange-300">
-          Portal Guide Member
+          Portal Guide Member · 1 Akun Maks 2 Perangkat
         </span>
-        <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Masuk ke Studio AI</h1>
-        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-          Gunakan email yang Anda daftarkan saat checkout <strong class="text-slate-900 dark:text-slate-200">Lifetime All-Access</strong> di Lynk.id.
+        <h1 id="auth-heading" class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">
+          {initialMode === 'activate' ? 'Aktivasi Pembeli Baru' : 'Masuk ke Studio AI'}
+        </h1>
+        <p id="auth-sub" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          {initialMode === 'activate'
+            ? 'Baru selesai checkout Lifetime di Lynk.id? Masukkan email dan nomor WhatsApp checkout Anda untuk langsung membuat password pribadi.'
+            : 'Masuk memakai email dan password Anda. Baru selesai bayar di Lynk.id? Pilih tab Aktivasi Pembeli Baru di bawah.'}
         </p>
       </div>
 
-      <!-- Mode Tabs -->
+      <!-- Mode Tabs: Login vs Instant Auto-Pilot Activation -->
       <div class="relative z-10 grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#07080C] border border-slate-200 dark:border-white/10">
         <button
           type="button"
           data-login-tab="password"
-          class="login-tab-btn py-2 rounded-lg text-xs font-bold bg-slate-900 dark:bg-electric text-white transition-all cursor-pointer"
+          class={`login-tab-btn py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            initialMode === 'password'
+              ? 'bg-slate-900 dark:bg-electric text-white'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
         >
-          Email &amp; Password
+          Masuk (Sudah Aktif)
         </button>
         <button
           type="button"
-          data-login-tab="magic"
-          class="login-tab-btn py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
+          data-login-tab="activate"
+          class={`login-tab-btn py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            initialMode === 'activate'
+              ? 'bg-ember text-white'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`}
         >
-          Kirim Magic Link
+          Aktivasi Pembeli Baru
         </button>
       </div>
 
@@ -51,11 +68,14 @@ const waNumber = getContactWhatsApp();
       )}
 
       <form id="member-login-form" class="relative z-10 space-y-4">
-        <input type="hidden" name="mode" id="login-mode" value="password" />
+        <input type="hidden" name="mode" id="login-mode" value={initialMode} />
         <input type="hidden" name="next" value={nextUrl} />
 
+        <!-- Shared Email Field -->
         <div class="space-y-1.5">
-          <label for="login-email" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">Alamat Email Pembeli</label>
+          <label for="login-email" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+            Alamat Email Pembeli (Sama dengan Checkout Lynk.id)
+          </label>
           <input
             type="email"
             id="login-email"
@@ -67,13 +87,15 @@ const waNumber = getContactWhatsApp();
           />
         </div>
 
-        <div id="password-group" class="space-y-1.5">
+        <!-- TAB 1: EXISTING PASSWORD LOGIN -->
+        <div id="password-group" class={`space-y-1.5 ${initialMode === 'password' ? '' : 'hidden'}`}>
           <label for="login-password" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">Password Akun</label>
           <div class="relative" data-pw-wrap>
             <input
               type="password"
               id="login-password"
               name="password"
+              required={initialMode === 'password'}
               autocomplete="current-password"
               placeholder="Masukkan password Anda"
               class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-electric text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
@@ -95,19 +117,122 @@ const waNumber = getContactWhatsApp();
             </button>
           </div>
           <p class="text-[11px] text-slate-500">
-            Baru pertama kali login? Pilih tab <strong class="text-slate-700 dark:text-slate-300">Kirim Magic Link</strong> di atas agar tautan masuk dikirim ke email Anda.
+            Baru pertama kali setelah bayar di Lynk.id? Klik tab <button type="button" data-switch-activate class="font-bold text-ember hover:underline cursor-pointer">Aktivasi Pembeli Baru</button> di atas.
           </p>
         </div>
 
-        <div id="magic-hint" class="hidden p-3 rounded-xl bg-blue-50 dark:bg-sky-500/10 border border-blue-200 dark:border-sky-500/25 text-[11px] text-slate-700 dark:text-sky-200 leading-relaxed">
-          Kami akan mengirim link masuk 1-klik ke email Anda. Setelah masuk, Anda dapat mengatur password sendiri di portal guide.
+        <!-- TAB 2: INSTANT SELF-ACTIVATION (AUTO-PILOT, ZERO EMAIL/SMTP LIMIT) -->
+        <div id="activate-group" class={`space-y-3.5 ${initialMode === 'activate' ? '' : 'hidden'}`}>
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-[11px] text-emerald-900 dark:text-emerald-200 leading-relaxed">
+            <strong>Aktivasi Instan 1x:</strong> Tanpa tunggu email. Verifikasi memakai Nomor WhatsApp checkout (atau ID Transaksi Lynk.id), lalu buat password pribadi Anda untuk langsung masuk.
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="activate-verification" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+              Nomor WhatsApp Checkout atau ID Transaksi Lynk.id
+            </label>
+            <input
+              type="text"
+              id="activate-verification"
+              name="verification"
+              required={initialMode === 'activate'}
+              autocomplete="tel"
+              placeholder="Contoh: 085712345678 atau Ref ID Lynk.id"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-ember text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="activate-password" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+              Buat Password Baru (Minimal 8 Karakter)
+            </label>
+            <div class="relative" data-pw-wrap>
+              <input
+                type="password"
+                id="activate-password"
+                name="new_password"
+                minlength="8"
+                required={initialMode === 'activate'}
+                autocomplete="new-password"
+                placeholder="Minimal 8 karakter"
+                class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-ember text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
+              />
+              <button
+                type="button"
+                data-pw-toggle
+                aria-label="Lihat password baru"
+                aria-pressed="false"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <svg class="pw-eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg class="pw-eye-closed hidden w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="activate-confirm" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+              Ulangi Password Baru
+            </label>
+            <div class="relative" data-pw-wrap>
+              <input
+                type="password"
+                id="activate-confirm"
+                name="confirm_password"
+                minlength="8"
+                required={initialMode === 'activate'}
+                autocomplete="new-password"
+                placeholder="Ketik ulang password baru Anda"
+                class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-ember text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
+              />
+              <button
+                type="button"
+                data-pw-toggle
+                aria-label="Lihat konfirmasi password"
+                aria-pressed="false"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <svg class="pw-eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg class="pw-eye-closed hidden w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div id="login-msg" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+        <!-- FALLBACK: MAGIC LINK FOR FORGOT PASSWORD -->
+        <div id="magic-hint" class="hidden p-3 rounded-xl bg-blue-50 dark:bg-sky-500/10 border border-blue-200 dark:border-sky-500/25 text-[11px] text-slate-700 dark:text-sky-200 leading-relaxed">
+          Masukkan email akun Anda lalu klik tombol di bawah untuk menerima tautan login 1-klik (Magic Link). Setelah masuk, Anda bisa mengganti password di Tahap 09.
+        </div>
 
-        <button type="submit" id="login-submit" class="btn-ink w-full py-3 text-sm font-extrabold">
-          Masuk ke Portal Guide
+        <div id="login-msg" class="hidden p-3 rounded-xl text-xs font-semibold leading-relaxed"></div>
+
+        <button
+          type="submit"
+          id="login-submit"
+          class={`w-full py-3 text-sm font-extrabold ${initialMode === 'activate' ? 'btn-ember' : 'btn-ink'}`}
+        >
+          {initialMode === 'activate' ? 'Aktivasi & Masuk Sekarang' : 'Masuk ke Portal Guide'}
         </button>
+
+        <div class="text-center">
+          <button
+            type="button"
+            id="toggle-magic-btn"
+            class="text-[11px] font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white underline cursor-pointer"
+          >
+            Lupa password? Kirim Magic Link ke Email
+          </button>
+        </div>
       </form>
 
       <div class="relative z-10 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] space-y-2.5 text-center text-xs text-slate-600 dark:text-slate-400">
@@ -115,7 +240,7 @@ const waNumber = getContactWhatsApp();
           Belum punya akses? <a href="/studio/lifetime-all-access" class="text-ember font-bold hover:underline">Buka Lifetime All-Access Rp 39.000</a>
         </p>
         <p>
-          Sudah bayar di Lynk.id tapi akses belum masuk?{' '}
+          Sudah bayar di Lynk.id tapi kendala aktivasi?{' '}
           <a
             href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin BEACODE, saya sudah bayar Lifetime Studio AI di Lynk.id. Mohon bantu aktivasi akses portal /akses untuk email saya:')}`}
             target="_blank"
@@ -134,36 +259,96 @@ const waNumber = getContactWhatsApp();
   <script>
     const tabBtns = document.querySelectorAll('.login-tab-btn');
     const modeInput = document.getElementById('login-mode') as HTMLInputElement | null;
+    const authHeading = document.getElementById('auth-heading');
+    const authSub = document.getElementById('auth-sub');
     const pwGroup = document.getElementById('password-group');
     const pwInput = document.getElementById('login-password') as HTMLInputElement | null;
+    const actGroup = document.getElementById('activate-group');
+    const actVerif = document.getElementById('activate-verification') as HTMLInputElement | null;
+    const actPw = document.getElementById('activate-password') as HTMLInputElement | null;
+    const actConfirm = document.getElementById('activate-confirm') as HTMLInputElement | null;
     const magicHint = document.getElementById('magic-hint');
+    const toggleMagicBtn = document.getElementById('toggle-magic-btn');
     const submitBtn = document.getElementById('login-submit') as HTMLButtonElement | null;
     const msgBox = document.getElementById('login-msg');
     const form = document.getElementById('member-login-form') as HTMLFormElement | null;
 
-    tabBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = btn.getAttribute('data-login-tab') || 'password';
-        if (modeInput) modeInput.value = mode;
-        tabBtns.forEach((b) => {
-          b.classList.remove('bg-slate-900', 'dark:bg-electric', 'text-white');
-          b.classList.add('text-slate-600', 'dark:text-slate-400');
-        });
-        btn.classList.add('bg-slate-900', 'dark:bg-electric', 'text-white');
-        btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+    function setMode(mode: 'password' | 'activate' | 'magic') {
+      if (modeInput) modeInput.value = mode;
+      msgBox?.classList.add('hidden');
 
-        if (mode === 'magic') {
-          pwGroup?.classList.add('hidden');
-          magicHint?.classList.remove('hidden');
-          if (pwInput) pwInput.required = false;
-          if (submitBtn) submitBtn.textContent = 'Kirim Magic Link ke Email';
-        } else {
-          pwGroup?.classList.remove('hidden');
-          magicHint?.classList.add('hidden');
-          if (pwInput) pwInput.required = true;
-          if (submitBtn) submitBtn.textContent = 'Masuk ke Portal Guide';
+      tabBtns.forEach((b) => {
+        const key = b.getAttribute('data-login-tab');
+        b.classList.remove('bg-slate-900', 'dark:bg-electric', 'bg-ember', 'text-white');
+        b.classList.add('text-slate-600', 'dark:text-slate-400');
+        if (key === mode) {
+          b.classList.remove('text-slate-600', 'dark:text-slate-400');
+          b.classList.add(mode === 'activate' ? 'bg-ember' : 'bg-slate-900', 'text-white');
+          if (mode === 'password') b.classList.add('dark:bg-electric');
         }
       });
+
+      pwGroup?.classList.toggle('hidden', mode !== 'password');
+      actGroup?.classList.toggle('hidden', mode !== 'activate');
+      magicHint?.classList.toggle('hidden', mode !== 'magic');
+
+      if (pwInput) pwInput.required = mode === 'password';
+      if (actVerif) actVerif.required = mode === 'activate';
+      if (actPw) actPw.required = mode === 'activate';
+      if (actConfirm) actConfirm.required = mode === 'activate';
+
+      if (submitBtn) {
+        submitBtn.classList.remove('btn-ink', 'btn-ember');
+        if (mode === 'activate') {
+          submitBtn.classList.add('btn-ember');
+          submitBtn.textContent = 'Aktivasi & Masuk Sekarang';
+        } else if (mode === 'magic') {
+          submitBtn.classList.add('btn-ink');
+          submitBtn.textContent = 'Kirim Magic Link ke Email';
+        } else {
+          submitBtn.classList.add('btn-ink');
+          submitBtn.textContent = 'Masuk ke Portal Guide';
+        }
+      }
+
+      if (authHeading && authSub) {
+        if (mode === 'activate') {
+          authHeading.textContent = 'Aktivasi Pembeli Baru';
+          authSub.textContent =
+            'Baru selesai checkout Lifetime di Lynk.id? Masukkan email dan nomor WhatsApp checkout Anda untuk langsung membuat password pribadi.';
+        } else if (mode === 'magic') {
+          authHeading.textContent = 'Kirim Tautan Login (Magic Link)';
+          authSub.textContent =
+            'Gunakan opsi ini jika Anda lupa password akun yang sudah pernah diaktivasi sebelumnya.';
+        } else {
+          authHeading.textContent = 'Masuk ke Studio AI';
+          authSub.textContent =
+            'Masuk memakai email dan password Anda. Baru selesai bayar di Lynk.id? Pilih tab Aktivasi Pembeli Baru di atas.';
+        }
+      }
+
+      if (toggleMagicBtn) {
+        toggleMagicBtn.textContent =
+          mode === 'magic'
+            ? 'Kembali ke Masuk (Email & Password)'
+            : 'Lupa password? Kirim Magic Link ke Email';
+      }
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const m = btn.getAttribute('data-login-tab') === 'activate' ? 'activate' : 'password';
+        setMode(m);
+      });
+    });
+
+    document.querySelector('[data-switch-activate]')?.addEventListener('click', () => {
+      setMode('activate');
+    });
+
+    toggleMagicBtn?.addEventListener('click', () => {
+      const current = modeInput?.value || 'password';
+      setMode(current === 'magic' ? 'password' : 'magic');
     });
 
     form?.addEventListener('submit', async (e) => {
@@ -172,41 +357,87 @@ const waNumber = getContactWhatsApp();
 
       const fd = new FormData(form);
       const mode = String(fd.get('mode') || 'password');
+      const email = String(fd.get('email') || '').trim();
+      const next = String(fd.get('next') || '/akses');
+
+      if (mode === 'activate') {
+        const p1 = String(fd.get('new_password') || '');
+        const p2 = String(fd.get('confirm_password') || '');
+        if (p1.length < 8) {
+          msgBox.className =
+            'p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200';
+          msgBox.textContent = 'Password baru minimal 8 karakter.';
+          msgBox.classList.remove('hidden');
+          return;
+        }
+        if (p1 !== p2) {
+          msgBox.className =
+            'p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200';
+          msgBox.textContent = 'Ulangi password baru tidak cocok. Periksa kembali ketikan Anda.';
+          msgBox.classList.remove('hidden');
+          return;
+        }
+      }
+
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Memproses...';
+      submitBtn.textContent = mode === 'activate' ? 'Memverifikasi pesanan...' : 'Memproses...';
       msgBox.classList.add('hidden');
       (window as any).__bcLoadingStart?.();
 
       try {
-        const res = await fetch('/api/auth/login', {
+        const endpoint = mode === 'activate' ? '/api/auth/activate' : '/api/auth/login';
+        const payload =
+          mode === 'activate'
+            ? {
+                email,
+                verification: fd.get('verification'),
+                password: fd.get('new_password'),
+                confirm_password: fd.get('confirm_password'),
+                next,
+              }
+            : {
+                email,
+                password: fd.get('password'),
+                mode,
+                next,
+              };
+
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: fd.get('email'),
-            password: fd.get('password'),
-            mode,
-            next: fd.get('next'),
-          }),
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal login.');
+        if (!res.ok) throw new Error(data.error || 'Proses gagal. Silakan periksa data Anda.');
 
         if (data.redirect) {
+          msgBox.className =
+            'p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200';
+          msgBox.textContent = data.message || 'Berhasil! Mengalihkan ke Portal Guide...';
+          msgBox.classList.remove('hidden');
           window.location.href = data.redirect;
           return;
         }
         (window as any).__bcLoadingDone?.();
-        msgBox.className = 'p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200';
-        msgBox.textContent = data.message || 'Cek email Anda untuk tautan login.';
+        msgBox.className =
+          'p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200';
+        msgBox.textContent = data.message || 'Berhasil. Silakan lanjutkan.';
         msgBox.classList.remove('hidden');
       } catch (err: any) {
         (window as any).__bcLoadingDone?.();
-        msgBox.className = 'p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200';
-        msgBox.textContent = err.message || 'Terjadi kesalahan.';
+        msgBox.className =
+          'p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200';
+        msgBox.textContent = err.message;
         msgBox.classList.remove('hidden');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = mode === 'magic' ? 'Kirim Magic Link ke Email' : 'Masuk ke Portal Guide';
+        const m = modeInput?.value || 'password';
+        submitBtn.textContent =
+          m === 'activate'
+            ? 'Aktivasi & Masuk Sekarang'
+            : m === 'magic'
+            ? 'Kirim Magic Link ke Email'
+            : 'Masuk ke Portal Guide';
       }
     });
   </script>

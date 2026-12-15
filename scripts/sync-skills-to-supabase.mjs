@@ -295,15 +295,15 @@ const CORE_SETUP_GUIDES = [
     slug: '01-roadmap-end-to-end-video-ai',
     pack_slug: 'core-setup',
     title: '01. Roadmap End-to-End: Dari Nol Sampai Video Animasi AI Siap Upload',
-    summary: 'Peta kerja ringkas bagaimana 16 file SKILL.md mengarahkan AI menulis naskah, membangun adegan 3D/2D berbasis kode, menyinkronkan audio, hingga render MP4.',
+    summary: 'Peta kerja ringkas bagaimana 41 file SKILL.md (16 skill inti + 25 gaya animasi 3D) mengarahkan AI menulis naskah, membangun adegan 3D/2D berbasis kode, menyinkronkan audio, hingga render MP4.',
     doc_type: 'setup_guide',
     version: VERSION_TAG,
-    changelog_note: 'Panduan pemula terverifikasi paket _Publik',
+    changelog_note: 'Panduan pemula terverifikasi paket _Publik (41 SKILL.md + 25 Gaya 3D)',
     is_free_preview: true,
     sort_order: 1,
     markdown_content: `# Roadmap End-to-End: Produksi Video Animasi AI 9:16 dengan Agent Skills
 
-Panduan ini menjelaskan alur produksi video animasi pendek vertikal (9:16) berbasis 3D (Three.js) dan 2D/2.5D (HTML5 Canvas) menggunakan AI Coding Agent serta **16 file SKILL.md** siap pasang, tanpa perlu menguasai Blender atau After Effects secara manual.
+Panduan ini menjelaskan alur produksi video animasi pendek vertikal (9:16) berbasis 3D (Three.js) dan 2D/2.5D (HTML5 Canvas) menggunakan AI Coding Agent serta **41 file SKILL.md** siap pasang (16 skill inti + 25 gaya animasi 3D), tanpa perlu menguasai Blender atau After Effects secara manual.
 
 ## Mengapa Menggunakan SKILL.md?
 
@@ -312,6 +312,7 @@ Jika Anda meminta AI biasa membuat animasi, hasilnya sering kaku, prop melayang,
 - **6 Skill \`global-\`**: fondasi teknis yang berlaku lintas proyek (bayangan & cahaya Three.js, gerak kamera film, gerak karakter, fisika objek, QA render, dan finishing akhir).
 - **3 Skill \`lintas-\`**: penguat retensi untuk beberapa seri (tempo padat multi-scene + SFX per objek, format micro-shorts absurd 7-25 detik, dan 3 mode visual alternatif).
 - **7 Skill Khusus Seri (+ 1 Technical Guardrails)**: identitas visual dan pola cerita untuk 6 seri (Nalar Lab memiliki 2 skill + 1 referensi teknis; 5 seri lainnya masing-masing 1 skill).
+- **25 Skill \`gaya-\` (Animasi 3D Three.js)**: 25 gaya visual lengkap dengan video contoh 9:16 (dari Kartun 3D Sinematik, Clay Stop Motion, Wayang Kulit, hingga Terminal ASCII).
 
 ## Alur Produksi 7 Langkah
 
@@ -334,7 +335,7 @@ Jika Anda meminta AI biasa membuat animasi, hasilnya sering kaku, prop melayang,
     slug: '02-instalasi-terminal-claude-codex-antigravity',
     pack_slug: 'core-setup',
     title: '02. Instalasi Lengkap Pemula: Runtime, Folder Skill & Cara Pasang di Semua Platform AI',
-    summary: 'Panduan langkah demi langkah memasang Node.js, Python, dan 16 SKILL.md di Claude Code, Antigravity, Codex CLI, Gemini CLI, hingga claude.ai dan ChatGPT web.',
+    summary: 'Panduan langkah demi langkah memasang Node.js, Python, dan 41 SKILL.md (16 skill inti + 25 gaya 3D) di Claude Code, Antigravity, Codex CLI, Gemini CLI, hingga claude.ai dan ChatGPT web.',
     doc_type: 'setup_guide',
     version: VERSION_TAG,
     changelog_note: 'Diperbarui dengan struktur folder _Publik dan panduan unggah web',
@@ -372,7 +373,7 @@ pip install faster-whisper edge-tts imageio-ffmpeg pillow requests
 
 ---
 
-## Bagian B: Cara Memasang 16 File SKILL.md
+## Bagian B: Cara Memasang 41 File SKILL.md (16 Inti + 25 Gaya 3D)
 
 Setiap file \`SKILL.md\` di BEACODE sudah berformat **Agent Skills** (memiliki YAML frontmatter \`name\` dan \`description\` kurang dari 200 karakter, satu baris, tanpa tanda \`<\` atau \`>\`) sehingga kompatibel di seluruh platform berikut:
 

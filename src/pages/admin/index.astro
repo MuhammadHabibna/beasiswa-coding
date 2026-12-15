@@ -451,7 +451,7 @@ const inputCls = 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#07080C] bord
     <!-- ================================================================ -->
     <section id="tab-skills" class="admin-panel hidden space-y-4">
       <div class="p-4 rounded-xl bc-card-muted text-xs text-slate-700 dark:text-slate-300 space-y-1">
-        <div><strong>Alur Update Lokal (Direkomendasikan):</strong> Perbarui file di folder lokal <code class="text-ember dark:text-orange-300">Konten claude/_Publik/</code> lalu jalankan <code class="font-mono bg-slate-200 dark:bg-black/50 px-1.5 py-0.5 rounded">$env:SKILL_VERSION='v2.2'; npm run sync:skills</code>. Seluruh 16 SKILL.md (termasuk YAML frontmatter resmi) otomatis disanitasi dan langsung live untuk semua member Lifetime.</div>
+        <div><strong>Alur Update Lokal (Direkomendasikan):</strong> Perbarui file di folder lokal <code class="text-ember dark:text-orange-300">Konten claude/_Publik/</code> lalu jalankan <code class="font-mono bg-slate-200 dark:bg-black/50 px-1.5 py-0.5 rounded">$env:SKILL_VERSION='v2.2'; npm run sync:skills</code>. Seluruh 41 SKILL.md (16 skill inti + 25 gaya animasi 3D dengan YAML frontmatter resmi) otomatis disanitasi dan langsung live untuk semua member Lifetime.</div>
         <div><strong>Quick Web Editor:</strong> Anda juga bisa mengedit langsung dokumen di bawah ini jika butuh revisi cepat dari browser.</div>
       </div>
       <div class="grid lg:grid-cols-12 gap-5">
@@ -531,6 +531,32 @@ const inputCls = 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#07080C] bord
         </p>
         <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-lime-pill border border-slate-800 font-mono text-xs select-all">
           {webhookUrl}
+        </div>
+        <div class="pt-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+              Template Instruksi Auto-Pilot untuk Produk Digital / Follow-up Lynk.id:
+            </span>
+            <button
+              type="button"
+              id="copy-lynk-guide-btn"
+              class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-bold cursor-pointer hover:opacity-90"
+            >
+              Salin Teks Instruksi
+            </button>
+          </div>
+          <pre id="lynk-autopilot-tpl" class="p-3 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-200 dark:border-white/10 text-[11px] font-mono text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">Terima kasih telah membeli Lifetime All-Access BEACODE Studio AI!
+
+Cara aktivasi akun Anda (instan 10 detik, 100% otomatis):
+1. Buka link: {siteUrl}/akses/login?mode=activate
+2. Masukkan Email yang sama dengan saat checkout di Lynk.id.
+3. Masukkan Nomor WhatsApp saat checkout (atau ID Transaksi Lynk.id) untuk verifikasi.
+4. Buat password pribadi Anda (min. 8 karakter) lalu klik "Aktivasi &amp; Masuk Sekarang".
+
+Catatan:
+- Akses berlaku seumur hidup (6 Style Akun + 25 Gaya 3D + 41 SKILL.md + semua update baru).
+- 1 akun berlaku untuk maksimal 2 perangkat pribadi (misal 1 Laptop + 1 HP).
+- Kendala akses? Hubungi WhatsApp resmi: 0857-3047-0740.</pre>
         </div>
       </div>
 
@@ -1081,6 +1107,20 @@ const inputCls = 'w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#07080C] bord
           alert(err.message);
         }
       });
+    });
+
+    const copyLynkBtn = document.getElementById('copy-lynk-guide-btn');
+    const lynkTpl = document.getElementById('lynk-autopilot-tpl');
+    copyLynkBtn?.addEventListener('click', async () => {
+      if (!lynkTpl) return;
+      try {
+        await navigator.clipboard.writeText(lynkTpl.textContent || '');
+        const orig = copyLynkBtn.textContent;
+        copyLynkBtn.textContent = 'Tersalin!';
+        setTimeout(() => {
+          copyLynkBtn.textContent = orig || 'Salin Teks Instruksi';
+        }, 1600);
+      } catch {}
     });
   </script>
 </Layout>

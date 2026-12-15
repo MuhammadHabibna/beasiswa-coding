@@ -287,12 +287,20 @@ const accountGridClass =
                 </a>
               )}
               {!hasAccess && (
-                <a href="/akses/login" class="btn-ghost-dark px-4 py-3 text-xs">
-                  Login Member
+                <a href="/akses/login?mode=activate" class="btn-ghost-dark px-4 py-3 text-xs">
+                  Aktivasi / Login
                 </a>
               )}
             </div>
           </div>
+
+          {!hasAccess && (
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              <strong class="text-slate-800 dark:text-slate-200">Aktivasi otomatis 24/7:</strong> Setelah bayar di Lynk.id, langsung buka{' '}
+              <a href="/akses/login?mode=activate" class="text-ember font-bold hover:underline">Aktivasi Pembeli Baru</a>{' '}
+              memakai email &amp; nomor WA checkout untuk membuat password pribadi (1 akun berlaku maks 2 perangkat).
+            </p>
+          )}
 
           <!-- Compact Highlights -->
           <ul class="grid sm:grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-200">

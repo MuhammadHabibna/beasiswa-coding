@@ -219,15 +219,28 @@ export const POST: APIRoute = async ({ request }) => {
       provisionedUserId = created.user.id;
       await admin
         .from('profiles')
-        .update({ must_change_password: true, whatsapp: customerPhone || null })
+        .update({
+          must_change_password: true,
+          whatsapp: customerPhone || null,
+          max_devices: 2,
+          updated_at: new Date().toISOString(),
+        })
         .eq('id', provisionedUserId);
     } else {
       const { data: existingProf } = await admin
         .from('profiles')
-        .select('id')
+        .select('id, whatsapp')
         .ilike('email', customerEmail)
         .maybeSingle();
-      if (existingProf?.id) provisionedUserId = existingProf.id;
+      if (existingProf?.id) {
+        provisionedUserId = existingProf.id;
+        if (!existingProf.whatsapp && customerPhone) {
+          await admin
+            .from('profiles')
+            .update({ whatsapp: customerPhone, updated_at: new Date().toISOString() })
+            .eq('id', provisionedUserId);
+        }
+      }
     }
 
     for (const scope of matchedScopes) {
