@@ -260,12 +260,12 @@ export const ACCOUNT_STYLE_GUIDES: AccountStyleGuideMeta[] = [
     engine: 'Three.js 3D + Comic-Ink Stroke',
     renderLoad: 'Sedang',
     bestFor: 'Drama 3D bersambung, cerita logika sehari-hari, edukasi teknologi & fenomena sains',
-    cover: '/images/studio/real/nalar_lab_drama.jpg',
-    videoSrc: '/videos/studio/nalar_lab_drama.mp4',
+    cover: '/media/demos/nalarlab-drama-3d-standar-minimal.jpg',
+    videoSrc: '/media/demos/nalarlab-drama-3d-standar-minimal.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/nalar_lab_drama.jpg', videoSrc: '/videos/studio/nalar_lab_drama.mp4', label: 'Drama 3D Bersambung', skillSlug: 'nalarlab-drama-3d-standar-minimal' },
-      { src: '/images/studio/real/nalar_lab_cerita.jpg', videoSrc: '/videos/studio/nalar_lab_cerita.mp4', label: 'Cerita Nalar Sehari-Hari', skillSlug: 'nalarlab-cerita-nalar-sehari-hari' },
-      { src: '/images/studio/real/nalar_lab_absurd.jpg', videoSrc: '/videos/studio/nalar_lab_absurd.mp4', label: 'Micro-Shorts Absurd', skillSlug: 'lintas-absurd-micro-shorts' },
+      { src: '/media/demos/nalarlab-drama-3d-standar-minimal.jpg', videoSrc: '/media/demos/nalarlab-drama-3d-standar-minimal.mp4', label: 'Drama 3D Bersambung', skillSlug: 'nalarlab-drama-3d-standar-minimal' },
+      { src: '/media/demos/nalarlab-cerita-nalar-sehari-hari.jpg', videoSrc: '/media/demos/nalarlab-cerita-nalar-sehari-hari.mp4', label: 'Cerita Nalar Sehari-Hari', skillSlug: 'nalarlab-cerita-nalar-sehari-hari' },
+      { src: '/media/demos/lintas-absurd-micro-shorts.jpg', videoSrc: '/media/demos/lintas-absurd-micro-shorts.mp4', label: 'Micro-Shorts Absurd', skillSlug: 'lintas-absurd-micro-shorts' },
     ],
     accent: '#E65B1B',
     accountSkillSlugs: [
@@ -287,11 +287,11 @@ Tampilkan hook, naskah, dan rencana shot dulu sebelum masuk tahap audio dan stor
     engine: 'HTML5 Canvas 2D Letterbox (Tanpa Three.js)',
     renderLoad: 'Ringan',
     bestFor: 'Slice-of-life keluarga, refleksi diri, mindset tenang, & micro-metaphor hemat render',
-    cover: '/images/studio/real/nalar_rasa_main.jpg',
-    videoSrc: '/videos/studio/nalar_rasa_main.mp4',
+    cover: '/media/demos/nalarrasa-produksi-stickman-2d.jpg',
+    videoSrc: '/media/demos/nalarrasa-produksi-stickman-2d.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/nalar_rasa_main.jpg', videoSrc: '/videos/studio/nalar_rasa_main.mp4', label: 'Metafora 2D Hangat', skillSlug: 'nalarrasa-produksi-stickman-2d' },
-      { src: '/images/studio/real/nalar_rasa_scene.jpg', videoSrc: '/videos/studio/nalar_rasa_main.mp4', label: 'Storytelling Letterbox', skillSlug: 'nalarrasa-produksi-stickman-2d' },
+      { src: '/media/demos/nalarrasa-produksi-stickman-2d.jpg', videoSrc: '/media/demos/nalarrasa-produksi-stickman-2d.mp4', label: 'Stickman 2D Sinematik', skillSlug: 'nalarrasa-produksi-stickman-2d' },
+      { src: '/images/studio/real/nalar_rasa_main.jpg', videoSrc: '/videos/studio/nalar_rasa_main.mp4', label: 'Metafora Visual Hangat', skillSlug: 'nalarrasa-produksi-stickman-2d' },
     ],
     accent: '#2563EB',
     accountSkillSlugs: ['nalarrasa-produksi-stickman-2d'],
@@ -309,11 +309,11 @@ Tampilkan naskah dan rencana 3-4 adegan dulu sebelum lanjut.`,
     engine: 'Three.js 3D + 3 Mode Variasi (Taktil/Kaca/Chibi)',
     renderLoad: 'Sedang',
     bestFor: 'Kisah hikmah, kontemplasi visual tenang tanpa teks berlebihan, dan variasi 3 mode kreatif',
-    cover: '/images/studio/real/ruang_tadabbur_main.jpg',
-    videoSrc: '/videos/studio/ruang_tadabbur_main.mp4',
+    cover: '/media/demos/ruangtadabbur-produksi-kisah.jpg',
+    videoSrc: '/media/demos/ruangtadabbur-produksi-kisah.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/ruang_tadabbur_main.jpg', videoSrc: '/videos/studio/ruang_tadabbur_main.mp4', label: 'Kisah Visual Hangat', skillSlug: 'ruangtadabbur-produksi-kisah' },
-      { src: '/images/studio/real/ruang_tadabbur_xray.jpg', videoSrc: '/videos/studio/ruang_tadabbur_xray.mp4', label: 'Metafora Akar X-Ray', skillSlug: 'lintas-mode-taktil-kaca-chibi' },
+      { src: '/media/demos/ruangtadabbur-produksi-kisah.jpg', videoSrc: '/media/demos/ruangtadabbur-produksi-kisah.mp4', label: 'Kisah Iman Visual V5', skillSlug: 'ruangtadabbur-produksi-kisah' },
+      { src: '/media/demos/lintas-mode-taktil-kaca-chibi.jpg', videoSrc: '/media/demos/lintas-mode-taktil-kaca-chibi.mp4', label: '3 Mode Visual (D/E/F)', skillSlug: 'lintas-mode-taktil-kaca-chibi' },
     ],
     accent: '#10B981',
     accountSkillSlugs: ['ruangtadabbur-produksi-kisah'],
@@ -335,10 +335,10 @@ Tampilkan naskah dan pilihan mode visualnya dulu sebelum lanjut.`,
     engine: 'Three.js 3D Editorial Semi-Meme',
     renderLoad: 'Sedang',
     bestFor: 'Berita viral, kebijakan ekonomi/dompet warga, dan geopolitik tech yang dicerna santai',
-    cover: '/images/studio/real/nalar_berita_main.jpg',
-    videoSrc: '/videos/studio/nalar_berita_main.mp4',
+    cover: '/media/demos/nalarberita-editorial-3d.jpg',
+    videoSrc: '/media/demos/nalarberita-editorial-3d.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/nalar_berita_main.jpg', videoSrc: '/videos/studio/nalar_berita_main.mp4', label: 'Editorial 3D Isu RI', skillSlug: 'nalarberita-editorial-3d' },
+      { src: '/media/demos/nalarberita-editorial-3d.jpg', videoSrc: '/media/demos/nalarberita-editorial-3d.mp4', label: 'Editorial 3D Isu RI', skillSlug: 'nalarberita-editorial-3d' },
       { src: '/images/studio/real/nalar_berita_fire.jpg', videoSrc: '/videos/studio/nalar_berita_fire.mp4', label: 'Simulasi Fenomena Viral', skillSlug: 'nalarberita-editorial-3d' },
     ],
     accent: '#7C3AED',
@@ -357,11 +357,11 @@ Tampilkan cek fakta dan draf naskah dulu sebelum lanjut.`,
     engine: 'Three.js 3D X-Ray Cutaway & Chibi',
     renderLoad: 'Padat',
     bestFor: 'Eksperimen "Bagaimana Jika (What-If)" absurd, bedah cara kerja mesin/benda, & sains ringan',
-    cover: '/images/studio/real/coba_bikin_main.jpg',
-    videoSrc: '/videos/studio/coba_bikin_main.mp4',
+    cover: '/media/demos/cobabikin-absurd-what-if-3d.jpg',
+    videoSrc: '/media/demos/cobabikin-absurd-what-if-3d.mp4',
     galleryFrames: [
-      { src: '/images/studio/real/coba_bikin_main.jpg', videoSrc: '/videos/studio/coba_bikin_main.mp4', label: 'Eskalasi What-If Absurd', skillSlug: 'cobabikin-absurd-what-if-3d' },
-      { src: '/images/studio/real/coba_bikin_hero.jpg', videoSrc: '/videos/studio/coba_bikin_main.mp4', label: 'Aksi Karakter Anime 3D', skillSlug: 'cobabikin-absurd-what-if-3d' },
+      { src: '/media/demos/cobabikin-absurd-what-if-3d.jpg', videoSrc: '/media/demos/cobabikin-absurd-what-if-3d.mp4', label: 'What-If & Cara Kerja 3D', skillSlug: 'cobabikin-absurd-what-if-3d' },
+      { src: '/images/studio/real/coba_bikin_main.jpg', videoSrc: '/videos/studio/coba_bikin_main.mp4', label: 'Eskalasi Komedi Absurd', skillSlug: 'cobabikin-absurd-what-if-3d' },
     ],
     accent: '#0891B2',
     accountSkillSlugs: ['cobabikin-absurd-what-if-3d'],
@@ -379,11 +379,11 @@ Tampilkan naskah dan rencana visual cutaway dulu sebelum lanjut.`,
     engine: 'Canvas 2.5D Atmosfer Malam & Double-Exposure',
     renderLoad: 'Ringan',
     bestFor: 'Cerita mistis kampung yang hangat, horor-komedi deadpan, & serial karakter tetap',
-    cover: '/images/studio/real/gang_senja_main.jpg',
-    videoSrc: '/videos/studio/gang_senja_main.mp4',
+    cover: '/media/demos/gangsenja-cerita-mistis.jpg',
+    videoSrc: '/media/demos/gangsenja-cerita-mistis.mp4',
     galleryFrames: [
+      { src: '/media/demos/gangsenja-cerita-mistis.jpg', videoSrc: '/media/demos/gangsenja-cerita-mistis.mp4', label: 'Horor-Mistis Kampung', skillSlug: 'gangsenja-cerita-mistis' },
       { src: '/images/studio/real/gang_senja_main.jpg', videoSrc: '/videos/studio/gang_senja_main.mp4', label: 'Atmosfer Bokeh 2.5D', skillSlug: 'gangsenja-cerita-mistis' },
-      { src: '/images/studio/real/gang_senja_night.jpg', videoSrc: '/videos/studio/gang_senja_main.mp4', label: 'Adegan Malam Kampung', skillSlug: 'gangsenja-cerita-mistis' },
     ],
     accent: '#DC2626',
     accountSkillSlugs: ['gangsenja-cerita-mistis'],
@@ -399,76 +399,191 @@ export const ACCOUNT_HANDLE_MAP: Record<string, string> = Object.fromEntries(
   ACCOUNT_STYLE_GUIDES.map((st) => [st.slug, st.handle])
 );
 
+export type Style25Category =
+  | 'Komedi & Drama'
+  | 'Dongeng & Keluarga'
+  | 'Teknologi & Edukasi'
+  | 'Budaya & Sejarah'
+  | 'Cerita Malam & Potret';
+
+export interface Style25Item {
+  num: string;
+  slug: string;
+  name: string;
+  category: Style25Category;
+  bestFor: string;
+  poster: string;
+  videoSrc: string;
+  status: 'ready' | 'ongoing';
+}
+
+export const ANIMATION_25_STYLES: Style25Item[] = [
+  { num: '01', slug: 'gaya-anime-cel', name: 'Anime Cel', category: 'Komedi & Drama', bestFor: 'Garis tegas, bayangan 2-3 tingkat, mata ekspresif, efek kecepatan', poster: '/media/demos/gaya-anime-cel.jpg', videoSrc: '/media/demos/gaya-anime-cel.mp4', status: 'ready' },
+  { num: '02', slug: 'gaya-kartun-3d-sinematik', name: 'Kartun 3D Sinematik', category: 'Komedi & Drama', bestFor: 'Proporsi chibi, material lembut, cahaya hangat 3 titik, DOF halus', poster: '/media/demos/gaya-kartun-3d-sinematik.jpg', videoSrc: '/media/demos/gaya-kartun-3d-sinematik.mp4', status: 'ready' },
+  { num: '03', slug: 'gaya-sketsa-pensil', name: 'Sketsa Pensil', category: 'Komedi & Drama', bestFor: 'Garis pensil goyang, arsiran tangan, dan penghapus di atas kertas', poster: '/media/demos/gaya-sketsa-pensil.jpg', videoSrc: '/media/demos/gaya-sketsa-pensil.mp4', status: 'ready' },
+  { num: '04', slug: 'gaya-kartun-jadul', name: 'Kartun Jadul 1930-an', category: 'Komedi & Drama', bestFor: 'Karet-selang klasik, mata piringan, grain film, komedi slapstick', poster: '/media/demos/gaya-kartun-jadul.jpg', videoSrc: '/media/demos/gaya-kartun-jadul.mp4', status: 'ready' },
+  { num: '05', slug: 'gaya-flipbook', name: 'Flipbook Kertas', category: 'Komedi & Drama', bestFor: 'Halaman dibalik 10 fps oleh ibu jari, sketsa tangan & aksen warna', poster: '/media/demos/gaya-flipbook.jpg', videoSrc: '/media/demos/gaya-flipbook.mp4', status: 'ready' },
+  { num: '06', slug: 'gaya-lukis-pedesaan', name: 'Lukis Pedesaan', category: 'Dongeng & Keluarga', bestFor: 'Cat air pemandangan desa, sawah, rumah panggung, langit hangat', poster: '/media/demos/gaya-lukis-pedesaan.jpg', videoSrc: '/media/demos/gaya-lukis-pedesaan.mp4', status: 'ready' },
+  { num: '07', slug: 'gaya-clay-stop-motion', name: 'Clay Stop Motion', category: 'Dongeng & Keluarga', bestFor: 'Plastisin organik, tekstur tangan, gerak 8-12 fps untuk kuliner & dongeng', poster: '/media/demos/gaya-clay-stop-motion.jpg', videoSrc: '/media/demos/gaya-clay-stop-motion.mp4', status: 'ready' },
+  { num: '08', slug: 'gaya-boneka-rajut', name: 'Boneka Rajut', category: 'Dongeng & Keluarga', bestFor: 'Tekstur benang wol rajut & felt lembut untuk dongeng anak dan keluarga', poster: '/media/demos/gaya-boneka-rajut.jpg', videoSrc: '/media/demos/gaya-boneka-rajut.mp4', status: 'ready' },
+  { num: '09', slug: 'gaya-kertas-guntingan', name: 'Kertas Guntingan', category: 'Dongeng & Keluarga', bestFor: 'Papercraft berlapis dengan bayangan antarlapis ala teater boneka', poster: '/media/demos/gaya-kertas-guntingan.jpg', videoSrc: '/media/demos/gaya-kertas-guntingan.mp4', status: 'ready' },
+  { num: '10', slug: 'gaya-origami', name: 'Origami Lipat', category: 'Dongeng & Keluarga', bestFor: 'Dunia kertas lipat bersudut tajam dengan animasi transformasi bentuk', poster: '/media/demos/gaya-origami.jpg', videoSrc: '/media/demos/gaya-origami.mp4', status: 'ready' },
+  { num: '11', slug: 'gaya-kardus-bekas', name: 'Kardus Bekas DIY', category: 'Dongeng & Keluarga', bestFor: 'Kardus lakban, coretan spidol, dan gerak kikuk bernuansa DIY', poster: '/media/demos/gaya-kardus-bekas.jpg', videoSrc: '/media/demos/gaya-kardus-bekas.mp4', status: 'ready' },
+  { num: '12', slug: 'gaya-kolase-daun-bunga', name: 'Kolase Daun & Bunga', category: 'Dongeng & Keluarga', bestFor: 'Susunan daun & bunga kering untuk dongeng alam dan kuliner lembut', poster: '/media/demos/gaya-kolase-daun-bunga.jpg', videoSrc: '/media/demos/gaya-kolase-daun-bunga.mp4', status: 'ready' },
+  { num: '13', slug: 'gaya-dunia-blok', name: 'Dunia Blok Voxel', category: 'Teknologi & Edukasi', bestFor: 'Dunia kotak voxel untuk menjelaskan sistem dan alur materi padat', poster: '/media/demos/gaya-dunia-blok.jpg', videoSrc: '/media/demos/gaya-dunia-blok.mp4', status: 'ready' },
+  { num: '14', slug: 'gaya-pixel-retro', name: 'Pixel Retro 16-Bit', category: 'Teknologi & Edukasi', bestFor: 'Pixel art ala game 16-bit untuk teknologi, game, dan nostalgia', poster: '/media/demos/gaya-pixel-retro.jpg', videoSrc: '/media/demos/gaya-pixel-retro.mp4', status: 'ready' },
+  { num: '15', slug: 'gaya-low-poly', name: 'Low Poly Modern', category: 'Teknologi & Edukasi', bestFor: 'Faset datar, palet gradien bersih, ringan dirender untuk data & tech', poster: '/media/demos/gaya-low-poly.jpg', videoSrc: '/media/demos/gaya-low-poly.mp4', status: 'ready' },
+  { num: '16', slug: 'gaya-papan-tulis-kapur', name: 'Papan Tulis Kapur', category: 'Teknologi & Edukasi', bestFor: 'Tangan menulis diagram & rumus dengan kapur berwarna plus debu kapur', poster: '/media/demos/gaya-papan-tulis-kapur.jpg', videoSrc: '/media/demos/gaya-papan-tulis-kapur.mp4', status: 'ready' },
+  { num: '17', slug: 'gaya-terminal-ascii', name: 'Terminal ASCII', category: 'Teknologi & Edukasi', bestFor: 'Monitor CRT kaca cembung, scanline, dan konversi 3D ke seni ASCII', poster: '/media/demos/gaya-terminal-ascii.jpg', videoSrc: '/media/demos/gaya-terminal-ascii.mp4', status: 'ready' },
+  { num: '18', slug: 'gaya-buku-pop-up', name: 'Buku Pop-Up', category: 'Budaya & Sejarah', bestFor: 'Halaman terbuka dengan adegan lipatan kertas tegak untuk dongeng & sejarah', poster: '/media/demos/gaya-buku-pop-up.jpg', videoSrc: '/media/demos/gaya-buku-pop-up.mp4', status: 'ready' },
+  { num: '19', slug: 'gaya-batik-hidup', name: 'Batik Hidup', category: 'Budaya & Sejarah', bestFor: 'Motif batik bergerak membentuk tokoh dan latar bernuansa Nusantara', poster: '/media/demos/gaya-batik-hidup.jpg', videoSrc: '/media/demos/gaya-batik-hidup.mp4', status: 'ready' },
+  { num: '20', slug: 'gaya-lukisan-gua-purba', name: 'Lukisan Gua Purba', category: 'Budaya & Sejarah', bestFor: 'Pigmen oker & arang dinding gua dengan cahaya obor untuk kisah prasejarah', poster: '/media/demos/gaya-lukisan-gua-purba.jpg', videoSrc: '/media/demos/gaya-lukisan-gua-purba.mp4', status: 'ready' },
+  { num: '21', slug: 'gaya-wayang-beber', name: 'Wayang Beber', category: 'Budaya & Sejarah', bestFor: 'Gulungan lukisan tradisional dibeber per adegan untuk cerita rakyat', poster: '/media/demos/gaya-wayang-beber.jpg', videoSrc: '/media/demos/gaya-wayang-beber.mp4', status: 'ready' },
+  { num: '22', slug: 'gaya-wayang-golek', name: 'Wayang Golek', category: 'Budaya & Sejarah', bestFor: 'Boneka kayu 3D khas Sunda, kain jarik, dan tongkat penggerak di panggung', poster: '/media/demos/gaya-wayang-golek.jpg', videoSrc: '/media/demos/gaya-wayang-golek.mp4', status: 'ready' },
+  { num: '23', slug: 'gaya-wayang-kulit', name: 'Wayang Kulit', category: 'Budaya & Sejarah', bestFor: 'Siluet wayang berukir di balik kelir dengan cahaya hangat blencong', poster: '/media/demos/gaya-wayang-kulit.jpg', videoSrc: '/media/demos/gaya-wayang-kulit.mp4', status: 'ready' },
+  { num: '24', slug: 'gaya-kotak-cahaya-kertas', name: 'Kotak Cahaya Kertas', category: 'Cerita Malam & Potret', bestFor: 'Shadowbox lapisan kertas disinari dari belakang untuk cerita tenang', poster: '/media/demos/gaya-kotak-cahaya-kertas.jpg', videoSrc: '/media/demos/gaya-kotak-cahaya-kertas.mp4', status: 'ready' },
+  { num: '25', slug: 'gaya-lukisan-minyak-bergerak', name: 'Lukisan Minyak Bergerak', category: 'Cerita Malam & Potret', bestFor: 'Cat minyak impasto hidup dengan sapuan kuas terlihat untuk momen emosional', poster: '/media/demos/gaya-lukisan-minyak-bergerak.jpg', videoSrc: '/media/demos/gaya-lukisan-minyak-bergerak.mp4', status: 'ready' },
+];
+
+export const STYLE_25_CATEGORIES: Style25Category[] = [
+  'Komedi & Drama',
+  'Dongeng & Keluarga',
+  'Teknologi & Edukasi',
+  'Budaya & Sejarah',
+  'Cerita Malam & Potret',
+];
+
 export const SKILL_PREVIEW_IMAGES: Record<
   string,
-  { src: string; videoSrc?: string; caption: string; handle?: string }
+  { src: string; videoSrc?: string; caption: string; handle?: string; demoKind?: string }
 > = {
-  'nalarlab-drama-3d-standar-minimal': {
-    src: '/images/studio/real/nalar_lab_drama.jpg',
-    videoSrc: '/videos/studio/nalar_lab_drama.mp4',
-    caption: 'Cuplikan Drama 3D @nalar.lab_',
-    handle: '@nalar.lab_',
+  // 6 Skill Global (Sebelum vs Sesudah)
+  'global-3d-bayangan-cahaya': {
+    src: '/media/demos/global-3d-bayangan-cahaya.jpg',
+    videoSrc: '/media/demos/global-3d-bayangan-cahaya.mp4',
+    caption: 'Demo Sebelum vs Sesudah: Bayangan & Cahaya 3D',
+    demoKind: 'Sebelum / Sesudah',
   },
-  'nalarlab-cerita-nalar-sehari-hari': {
-    src: '/images/studio/real/nalar_lab_cerita.jpg',
-    videoSrc: '/videos/studio/nalar_lab_cerita.mp4',
-    caption: 'Cuplikan Sains Harian @nalar.lab_',
-    handle: '@nalar.lab_',
+  'global-3d-fisika-objek': {
+    src: '/media/demos/global-3d-fisika-objek.jpg',
+    videoSrc: '/media/demos/global-3d-fisika-objek.mp4',
+    caption: 'Demo Sebelum vs Sesudah: Logika Fisik Objek 3D',
+    demoKind: 'Sebelum / Sesudah',
   },
-  'nalarlab-technical-guardrails': {
-    src: '/images/studio/real/nalar_lab_drama.jpg',
-    videoSrc: '/videos/studio/nalar_lab_drama.mp4',
-    caption: 'Guardrails Anti-Bug @nalar.lab_',
-    handle: '@nalar.lab_',
+  'global-3d-gerak-kamera': {
+    src: '/media/demos/global-3d-gerak-kamera.jpg',
+    videoSrc: '/media/demos/global-3d-gerak-kamera.mp4',
+    caption: 'Demo Sebelum vs Sesudah: Gerak Kamera Film 9:16',
+    demoKind: 'Sebelum / Sesudah',
   },
-  'nalarrasa-produksi-stickman-2d': {
-    src: '/images/studio/real/nalar_rasa_main.jpg',
-    videoSrc: '/videos/studio/nalar_rasa_main.mp4',
-    caption: 'Cuplikan Stickman 2D @nalar.rasa_',
-    handle: '@nalar.rasa_',
+  'global-3d-gerak-karakter': {
+    src: '/media/demos/global-3d-gerak-karakter.jpg',
+    videoSrc: '/media/demos/global-3d-gerak-karakter.mp4',
+    caption: 'Demo Sebelum vs Sesudah: Gerak Karakter 3D Natural',
+    demoKind: 'Sebelum / Sesudah',
   },
-  'ruangtadabbur-produksi-kisah': {
-    src: '/images/studio/real/ruang_tadabbur_main.jpg',
-    videoSrc: '/videos/studio/ruang_tadabbur_main.mp4',
-    caption: 'Cuplikan Kisah Visual @ruang.tadabbur_',
-    handle: '@ruang.tadabbur_',
+  'global-3d-qa-render': {
+    src: '/media/demos/global-3d-qa-render.jpg',
+    videoSrc: '/media/demos/global-3d-qa-render.mp4',
+    caption: 'Demo Sebelum vs Sesudah: Render & Contact Sheet QA',
+    demoKind: 'Sebelum / Sesudah',
   },
-  'nalarberita-editorial-3d': {
-    src: '/images/studio/real/nalar_berita_main.jpg',
-    videoSrc: '/videos/studio/nalar_berita_main.mp4',
-    caption: 'Cuplikan Editorial 3D @nalar.berita_',
-    handle: '@nalar.berita_',
+  'global-finishing-bayangan-dof-cta': {
+    src: '/media/demos/global-finishing-bayangan-dof-cta.jpg',
+    videoSrc: '/media/demos/global-finishing-bayangan-dof-cta.mp4',
+    caption: 'Demo Sebelum vs Sesudah: Finishing Bayangan, DOF & Outro',
+    demoKind: 'Sebelum / Sesudah',
   },
-  'cobabikin-absurd-what-if-3d': {
-    src: '/images/studio/real/coba_bikin_main.jpg',
-    videoSrc: '/videos/studio/coba_bikin_main.mp4',
-    caption: 'Cuplikan What-If 3D @cobabikin.id',
-    handle: '@cobabikin.id',
-  },
-  'gangsenja-cerita-mistis': {
-    src: '/images/studio/real/gang_senja_main.jpg',
-    videoSrc: '/videos/studio/gang_senja_main.mp4',
-    caption: 'Cuplikan Horor-Mistis 2.5D @gangsenja.id',
-    handle: '@gangsenja.id',
+  // 3 Skill Lintas Konten
+  'lintas-multiscene-sfx-hook': {
+    src: '/media/demos/lintas-multiscene-sfx-hook.jpg',
+    videoSrc: '/media/demos/lintas-multiscene-sfx-hook.mp4',
+    caption: 'Demo Sebelum vs Sesudah: Multi-Scene & Hook Pembuka',
+    demoKind: 'Sebelum / Sesudah',
   },
   'lintas-absurd-micro-shorts': {
-    src: '/images/studio/real/nalar_lab_absurd.jpg',
-    videoSrc: '/videos/studio/nalar_lab_absurd.mp4',
-    caption: 'Cuplikan Micro-Shorts Absurd @nalar.lab_',
+    src: '/media/demos/lintas-absurd-micro-shorts.jpg',
+    videoSrc: '/media/demos/lintas-absurd-micro-shorts.mp4',
+    caption: 'Cuplikan Episode: Absurd Micro-Shorts @nalar.lab_',
     handle: '@nalar.lab_',
+    demoKind: 'Cuplikan Episode',
   },
   'lintas-mode-taktil-kaca-chibi': {
-    src: '/images/studio/real/ruang_tadabbur_xray.jpg',
-    videoSrc: '/videos/studio/ruang_tadabbur_xray.mp4',
-    caption: 'Cuplikan Mode Variasi @ruang.tadabbur_',
+    src: '/media/demos/lintas-mode-taktil-kaca-chibi.jpg',
+    videoSrc: '/media/demos/lintas-mode-taktil-kaca-chibi.mp4',
+    caption: 'Ilustrasi 3 Mode Visual (Taktil, Huruf Kaca, Chibi)',
     handle: '@ruang.tadabbur_',
+    demoKind: '3 Mode Visual',
   },
-  'lintas-multiscene-sfx-hook': {
-    src: '/images/studio/real/nalar_berita_fire.jpg',
-    videoSrc: '/videos/studio/nalar_berita_fire.mp4',
-    caption: 'Cuplikan Multi-Scene Cepat @nalar.berita_',
+  // 7 Skill Khusus 6 Akun + Guardrails
+  'nalarlab-drama-3d-standar-minimal': {
+    src: '/media/demos/nalarlab-drama-3d-standar-minimal.jpg',
+    videoSrc: '/media/demos/nalarlab-drama-3d-standar-minimal.mp4',
+    caption: 'Cuplikan Episode: Drama 3D @nalar.lab_',
+    handle: '@nalar.lab_',
+    demoKind: 'Cuplikan Episode',
+  },
+  'nalarlab-cerita-nalar-sehari-hari': {
+    src: '/media/demos/nalarlab-cerita-nalar-sehari-hari.jpg',
+    videoSrc: '/media/demos/nalarlab-cerita-nalar-sehari-hari.mp4',
+    caption: 'Cuplikan Episode: Cerita Nalar Sehari-Hari @nalar.lab_',
+    handle: '@nalar.lab_',
+    demoKind: 'Cuplikan Episode',
+  },
+  'nalarlab-technical-guardrails': {
+    src: '/media/demos/nalarlab-drama-3d-standar-minimal.jpg',
+    videoSrc: '/media/demos/nalarlab-drama-3d-standar-minimal.mp4',
+    caption: 'Referensi Guardrails Anti-Bug @nalar.lab_',
+    handle: '@nalar.lab_',
+    demoKind: 'Guardrails',
+  },
+  'nalarrasa-produksi-stickman-2d': {
+    src: '/media/demos/nalarrasa-produksi-stickman-2d.jpg',
+    videoSrc: '/media/demos/nalarrasa-produksi-stickman-2d.mp4',
+    caption: 'Cuplikan Episode: Stickman 2D @nalar.rasa_',
+    handle: '@nalar.rasa_',
+    demoKind: 'Cuplikan Episode',
+  },
+  'ruangtadabbur-produksi-kisah': {
+    src: '/media/demos/ruangtadabbur-produksi-kisah.jpg',
+    videoSrc: '/media/demos/ruangtadabbur-produksi-kisah.mp4',
+    caption: 'Cuplikan Episode: Kisah Iman Visual V5 @ruang.tadabbur_',
+    handle: '@ruang.tadabbur_',
+    demoKind: 'Cuplikan Episode',
+  },
+  'nalarberita-editorial-3d': {
+    src: '/media/demos/nalarberita-editorial-3d.jpg',
+    videoSrc: '/media/demos/nalarberita-editorial-3d.mp4',
+    caption: 'Cuplikan Episode: Editorial 3D @nalar.berita_',
     handle: '@nalar.berita_',
+    demoKind: 'Cuplikan Episode',
   },
+  'cobabikin-absurd-what-if-3d': {
+    src: '/media/demos/cobabikin-absurd-what-if-3d.jpg',
+    videoSrc: '/media/demos/cobabikin-absurd-what-if-3d.mp4',
+    caption: 'Cuplikan Episode: What-If Absurd 3D @cobabikin.id',
+    handle: '@cobabikin.id',
+    demoKind: 'Cuplikan Episode',
+  },
+  'gangsenja-cerita-mistis': {
+    src: '/media/demos/gangsenja-cerita-mistis.jpg',
+    videoSrc: '/media/demos/gangsenja-cerita-mistis.mp4',
+    caption: 'Cuplikan Episode: Horor-Mistis Kampung @gangsenja.id',
+    handle: '@gangsenja.id',
+    demoKind: 'Cuplikan Episode',
+  },
+  // All 25 3D Animation Style Demos (1-to-1 exact slug match!)
+  ...Object.fromEntries(
+    ANIMATION_25_STYLES.map((st) => [
+      st.slug,
+      {
+        src: st.poster,
+        videoSrc: st.videoSrc,
+        caption: `Demo 3D: ${st.name}`,
+        demoKind: 'Demo 3D',
+      },
+    ])
+  ),
 };
 
 export const COMMON_ERRORS = [
@@ -510,41 +625,4 @@ export const LINTAS_ACCOUNTS_MAP: Record<string, string[]> = {
   'lintas-mode-taktil-kaca-chibi': ['@ruang.tadabbur_', '@nalar.rasa_'],
 };
 
-export interface Style25Item {
-  num: string;
-  name: string;
-  category: '3D & Miniatur' | '2D & Ilustrasi' | 'Retro & Unik' | 'Edukasi & Teknis';
-  bestFor: string;
-  gradient: string;
-  status: 'ongoing' | 'ready';
-  skillSlug?: string;
-  youtubeId?: string;
-}
-
-export const ANIMATION_25_STYLES: Style25Item[] = [
-  { num: '01', name: 'Anime Garis Tegas', category: '2D & Ilustrasi', bestFor: 'Aksi cepat, komedi ekspresif, cerita anak muda', gradient: 'from-amber-500 via-orange-500 to-rose-600', status: 'ongoing' },
-  { num: '02', name: 'Kartun 3D Sinematik', category: '3D & Miniatur', bestFor: 'Serial karakter, drama sehari-hari, edukasi populer', gradient: 'from-orange-500 via-amber-600 to-stone-900', status: 'ongoing' },
-  { num: '03', name: 'Lukis Pedesaan Hangat', category: '2D & Ilustrasi', bestFor: 'Cerita tenang, kisah hikmah, nostalgia kampung', gradient: 'from-sky-400 via-emerald-500 to-lime-700', status: 'ongoing' },
-  { num: '04', name: 'Dunia Blok Voxel', category: '3D & Miniatur', bestFor: 'Eksperimen gaming, simulasi dunia, storytelling unik', gradient: 'from-emerald-500 via-green-600 to-teal-900', status: 'ongoing' },
-  { num: '05', name: 'Stop-Motion Clay', category: '3D & Miniatur', bestFor: 'Fakta unik, tutorial santai, nuansa kerajinan tangan', gradient: 'from-amber-400 via-orange-500 to-amber-900', status: 'ongoing' },
-  { num: '06', name: 'Komik Pop-Art 2D', category: '2D & Ilustrasi', bestFor: 'Berita viral, sindiran ringan, punchline cepat', gradient: 'from-yellow-400 via-red-500 to-pink-700', status: 'ongoing' },
-  { num: '07', name: 'Pixel Art Retro', category: 'Retro & Unik', bestFor: 'Sejarah teknologi, trivia game, konten nostalgia', gradient: 'from-indigo-500 via-blue-600 to-slate-900', status: 'ongoing' },
-  { num: '08', name: 'Diorama Miniatur', category: '3D & Miniatur', bestFor: 'Simulasi ekonomi, kota kecil, penjelasan sistem', gradient: 'from-teal-500 via-cyan-600 to-slate-900', status: 'ongoing' },
-  { num: '09', name: 'Kertas Lipat Origami', category: '2D & Ilustrasi', bestFor: 'Cerita anak, dongeng modern, filosofi sederhana', gradient: 'from-rose-400 via-orange-400 to-amber-700', status: 'ongoing' },
-  { num: '10', name: 'Sketsa Papan Tulis', category: 'Edukasi & Teknis', bestFor: 'Penjelasan materi cepat, ringkasan buku, bisnis', gradient: 'from-slate-600 via-slate-700 to-slate-950', status: 'ongoing' },
-  { num: '11', name: 'Neon Cyberpunk', category: 'Retro & Unik', bestFor: 'Masa depan AI, isu keamanan siber, sci-fi singkat', gradient: 'from-fuchsia-600 via-purple-700 to-slate-950', status: 'ongoing' },
-  { num: '12', name: 'Siluet Wayang Modern', category: '2D & Ilustrasi', bestFor: 'Cerita rakyat, sejarah Nusantara, kisah reflektif', gradient: 'from-amber-600 via-yellow-800 to-stone-950', status: 'ongoing' },
-  { num: '13', name: 'Cat Air Lembut', category: '2D & Ilustrasi', bestFor: 'Refleksi perasaan, puisi visual, cerita keluarga', gradient: 'from-sky-400 via-indigo-400 to-rose-400', status: 'ongoing' },
-  { num: '14', name: 'Low-Poly Minimalis', category: '3D & Miniatur', bestFor: 'Upload rutin harian, render sangat cepat di laptop', gradient: 'from-blue-500 via-indigo-600 to-slate-900', status: 'ongoing' },
-  { num: '15', name: 'Motion Graphic Datar', category: 'Edukasi & Teknis', bestFor: 'Data statistik, tips finansial, perbandingan fakta', gradient: 'from-blue-600 via-sky-500 to-cyan-700', status: 'ongoing' },
-  { num: '16', name: 'Stickman Ekspresif', category: '2D & Ilustrasi', bestFor: 'Curhat harian, mindset tenang, produksi super ringan', gradient: 'from-slate-700 via-zinc-800 to-neutral-950', status: 'ongoing' },
-  { num: '17', name: 'Tipografi Huruf Kaca', category: 'Edukasi & Teknis', bestFor: 'Kutipan berkelas, tadabbur, visual modern bersih', gradient: 'from-cyan-500 via-blue-700 to-slate-950', status: 'ongoing' },
-  { num: '18', name: 'Chibi 3D Menggemaskan', category: '3D & Miniatur', bestFor: 'Drama ringan, parodi keseharian, edukasi santai', gradient: 'from-pink-500 via-rose-500 to-purple-800', status: 'ongoing' },
-  { num: '19', name: 'Noir Hitam Putih', category: 'Retro & Unik', bestFor: 'Misteri detektif, kronologi kasus, cerita tegang', gradient: 'from-zinc-600 via-neutral-800 to-black', status: 'ongoing' },
-  { num: '20', name: 'Retro TV VHS 90-an', category: 'Retro & Unik', bestFor: 'Arsip sejarah, kisah lama, misteri urban legend', gradient: 'from-violet-600 via-indigo-800 to-slate-950', status: 'ongoing' },
-  { num: '21', name: 'X-Ray Belah Benda 3D', category: 'Edukasi & Teknis', bestFor: 'Cara kerja mesin, sains kasat mata, what-if absurd', gradient: 'from-cyan-400 via-teal-600 to-slate-950', status: 'ongoing' },
-  { num: '22', name: 'Isometrik Kota Mini', category: '3D & Miniatur', bestFor: 'Alur bisnis, logistik, simulasi kehidupan kota', gradient: 'from-indigo-500 via-sky-600 to-emerald-700', status: 'ongoing' },
-  { num: '23', name: 'Buku Pop-Up 3D', category: '3D & Miniatur', bestFor: 'Dongeng interaktif, sejarah dunia, profil tokoh', gradient: 'from-amber-500 via-orange-600 to-red-800', status: 'ongoing' },
-  { num: '24', name: 'Atmosfer Malam 2.5D', category: '2D & Ilustrasi', bestFor: 'Cerita mistis kampung, horor hangat, cerita senja', gradient: 'from-red-700 via-rose-900 to-slate-950', status: 'ongoing' },
-  { num: '25', name: 'Terminal Kode ASCII', category: 'Retro & Unik', bestFor: 'Konten pemrograman, teknologi developer, gaya hacker', gradient: 'from-emerald-600 via-green-900 to-black', status: 'ongoing' },
-];
+// (ANIMATION_25_STYLES is defined above alongside SKILL_PREVIEW_IMAGES)

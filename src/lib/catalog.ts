@@ -29,7 +29,7 @@ export interface SkillMetaRecord {
   pack_slug: string;
   title: string;
   summary: string;
-  doc_type: 'setup_guide' | 'global_skill' | 'account_skill' | 'workflow_prompt';
+  doc_type: 'setup_guide' | 'global_skill' | 'account_skill' | 'workflow_prompt' | 'style_skill';
   version: string;
   changelog_note: string;
   is_free_preview: boolean;
@@ -139,7 +139,12 @@ export function userHasPackAccess(
   if (isAdmin) return true;
   if (!entitlements || entitlements.length === 0) return false;
   if (entitlements.includes('all')) return true;
-  if (packSlug === 'core-setup' || packSlug === 'global-cinema' || packSlug === 'lintas-akun') {
+  if (
+    packSlug === 'core-setup' ||
+    packSlug === 'global-cinema' ||
+    packSlug === 'lintas-akun' ||
+    packSlug === 'gaya-animasi'
+  ) {
     return entitlements.length > 0;
   }
   return entitlements.includes(`pack:${packSlug}`);

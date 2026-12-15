@@ -17,6 +17,7 @@ import {
   LINTAS_ACCOUNTS_MAP,
   SKILL_PREVIEW_IMAGES,
   ANIMATION_25_STYLES,
+  STYLE_25_CATEGORIES,
 } from '../../data/studioGuideSteps';
 
 const user = Astro.locals.user!;
@@ -53,6 +54,8 @@ const globalSkills = allSkills.filter((s) => s.doc_type === 'global_skill');
 const lintasSkills = allSkills.filter((s) => s.doc_type === 'workflow_prompt');
 const accountSkills = allSkills.filter((s) => s.doc_type === 'account_skill');
 const setupGuides = allSkills.filter((s) => s.doc_type === 'setup_guide');
+const styleSkills = allSkills.filter((s) => s.doc_type === 'style_skill');
+const coreSkills = allSkills.filter((s) => s.doc_type !== 'style_skill');
 
 const sidebarGroups = [
   {
@@ -75,8 +78,8 @@ const sidebarGroups = [
   {
     group: 'LIBRARY & KOLEKSI',
     items: [
-      { id: 'semua-skill', label: `Katalog SKILL.md (${allSkills.length})`, tag: '07' },
-      { id: 'gaya-25', label: '25 Gaya Animasi (Ongoing)', tag: '08' },
+      { id: 'semua-skill', label: `Katalog SKILL.md (${coreSkills.length})`, tag: '07' },
+      { id: 'gaya-25', label: `25 Gaya Animasi 3D (${ANIMATION_25_STYLES.length})`, tag: '08' },
       { id: 'akun-lisensi', label: 'Lisensi, update & akun', tag: '09' },
     ],
   },
@@ -140,7 +143,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
 }
 ---
 
-<Layout title="Portal Guide Studio Animasi AI | BEACODE.HUB" description="Panduan interaktif bertahap dari nol sampai video animasi AI siap upload, lengkap dengan 6 style akun dan 16 file SKILL.md siap pasang.">
+<Layout title="Portal Guide Studio Animasi AI | BEACODE.HUB" description="Panduan interaktif bertahap dari nol sampai video animasi AI siap upload, lengkap dengan 6 style akun, 25 gaya animasi 3D, dan 41 file SKILL.md siap pasang.">
   <Navbar />
 
   <main class="pt-20 pb-20 px-4 sm:px-6 max-w-[1260px] mx-auto">
@@ -199,7 +202,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
             <div class="space-y-1">
               <div class="text-[11px] font-extrabold uppercase tracking-wider text-ember">Status Akun: Mode Preview Gratis</div>
               <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                Buka seluruh panduan 7 langkah, 6 style animasi, dan 16 file <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-xs">SKILL.md</code> sekaligus dengan <strong>Lifetime All-Access ({lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 39.000'})</strong>.
+                Buka seluruh panduan 7 langkah, 6 style akun, 25 gaya animasi 3D, dan 41 file <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-xs">SKILL.md</code> sekaligus dengan <strong>Lifetime All-Access ({lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 39.000'})</strong>.
               </p>
             </div>
             <a
@@ -324,7 +327,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   Selamat datang di Guide Studio Animasi AI
                 </h1>
                 <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                  Portal ini memandu Anda memproduksi video animasi vertikal 9:16 (3D, 2.5D, maupun 2D) secara end-to-end memakai AI Coding Agent dan <strong>16 file SKILL.md</strong> siap pasang, tanpa perlu menguasai Blender, coding manual, atau tampil di depan kamera.
+                  Portal ini memandu Anda memproduksi video animasi vertikal 9:16 (3D, 2.5D, maupun 2D) secara end-to-end memakai AI Coding Agent dan <strong>41 file SKILL.md</strong> siap pasang (16 skill inti + 25 gaya animasi 3D), tanpa perlu menguasai Blender, coding manual, atau tampil di depan kamera.
                 </p>
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                   <button type="button" data-complete-next="mulai" data-next="persiapan" class="btn-ink text-xs sm:text-sm px-6 py-3 gap-2">
@@ -332,14 +335,17 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                   </button>
                   <button type="button" data-jump-step="pilih-style" class="btn-ghost-dark text-xs sm:text-sm px-5 py-3">
-                    Langsung Pilih 6 Style Akun
+                    Pilih 6 Style Akun
+                  </button>
+                  <button type="button" data-jump-step="gaya-25" class="btn-ghost-dark text-xs sm:text-sm px-5 py-3">
+                    Lihat 25 Gaya 3D
                   </button>
                 </div>
               </div>
 
               <!-- Bookmark / Lifetime Notice -->
               <div class="p-4 rounded-2xl bg-white dark:bg-[#0F1117] border border-dashed border-slate-300 dark:border-white/20 text-xs text-slate-600 dark:text-slate-300">
-                <strong class="text-slate-900 dark:text-white">Simpan halaman ini (bookmark).</strong> Seluruh panduan 7 langkah, 6 style akun, 16 file <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10">SKILL.md</code>, dan pembaruan versi terbaru seumur hidup selalu tersedia di sini.
+                <strong class="text-slate-900 dark:text-white">Simpan halaman ini (bookmark).</strong> Seluruh panduan 7 langkah, 6 style akun, 25 gaya animasi 3D + demo video, 41 file <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-white/10">SKILL.md</code>, dan pembaruan versi terbaru seumur hidup selalu tersedia di sini.
               </div>
 
               <!-- Definisi Singkat: Apa itu SKILL.md? -->
@@ -520,7 +526,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   Memahami 3 Lapis SKILL.md &amp; Cara Memasangnya
                 </h2>
                 <p class="text-sm text-slate-600 dark:text-slate-300">
-                  Seluruh <strong>16 file SKILL.md</strong> (plus 1 referensi teknis) di BEACODE memakai awalan nama folder yang jelas, sehingga Anda langsung mengetahui cakupan setiap skill untuk masing-masing akun.
+                  Seluruh <strong>41 file SKILL.md</strong> (16 skill inti + 25 gaya animasi 3D + 1 referensi teknis) di BEACODE memakai awalan nama folder yang jelas (<code>global-*</code>, <code>lintas-*</code>, <code>gaya-*</code>, dan nama akun), sehingga Anda langsung mengetahui cakupan setiap skill.
                 </p>
               </div>
 
@@ -613,7 +619,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                     Cara Pasang SKILL.md di Semua Platform AI (Format Agent Skills Resmi)
                   </h3>
                   <p class="text-xs text-slate-600 dark:text-slate-400">
-                    Seluruh 16 file <code>SKILL.md</code> sudah dilengkapi header YAML (<code>name</code> dan <code>description</code> di bawah 200 karakter, satu baris, tanpa tanda <code>&lt;</code> atau <code>&gt;</code>) agar langsung lolos validasi di semua platform berikut:
+                    Seluruh 41 file <code>SKILL.md</code> sudah dilengkapi header YAML (<code>name</code> dan <code>description</code> di bawah 200 karakter, satu baris, tanpa tanda <code>&lt;</code> atau <code>&gt;</code>) agar langsung lolos validasi di semua platform berikut:
                   </p>
                 </div>
 
@@ -827,7 +833,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                         {st.galleryFrames.map((fr) => (
                           <div class="relative w-28 sm:w-32 aspect-[9/16] rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0" data-portal-video>
                             {fr.videoSrc ? (
-                              <video preload="none" playsinline loop poster={fr.src} src={fr.videoSrc} class="w-full h-full object-cover" />
+                              <video preload="none" playsinline loop muted poster={fr.src} src={fr.videoSrc} class="w-full h-full object-cover" />
                             ) : (
                               <img src={fr.src} alt={`${st.handle} ${fr.label}`} loading="lazy" class="w-full h-full object-cover" />
                             )}
@@ -1210,7 +1216,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
               <div class="bc-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex flex-wrap gap-1.5">
                   {[
-                    { key: 'all', label: `Semua (${allSkills.length})` },
+                    { key: 'all', label: `Semua Inti (${coreSkills.length})` },
                     { key: 'global_skill', label: `Skill Global (${globalSkills.length})` },
                     { key: 'workflow_prompt', label: `Lintas Konten (${lintasSkills.length})` },
                     { key: 'account_skill', label: `Khusus 6 Konten (${accountSkills.length})` },
@@ -1253,6 +1259,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                 <div class="divide-y divide-slate-200/80 dark:divide-white/[0.08] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl overflow-hidden bg-white dark:bg-[#0C0E14]">
                   {globalSkills.map((doc) => {
                     const unlocked = doc.is_free_preview || userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
+                    const previewImg = SKILL_PREVIEW_IMAGES[doc.slug];
                     return (
                       <details
                         data-doc-type={doc.doc_type}
@@ -1260,27 +1267,53 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                         class="lib-doc-card group"
                       >
                         <summary class="list-none px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/90 dark:hover:bg-white/[0.03] select-none">
-                          <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-2 h-2 rounded-full bg-electric shrink-0"></span>
-                            <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</span>
+                          <div class="flex items-center gap-3 min-w-0">
+                            {previewImg ? (
+                              <img src={previewImg.src} alt={doc.title} loading="lazy" class="w-7 h-10 rounded-md object-cover border border-slate-200 dark:border-white/10 shrink-0" />
+                            ) : (
+                              <span class="w-2 h-2 rounded-full bg-electric shrink-0"></span>
+                            )}
+                            <div class="min-w-0">
+                              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">{doc.title}</div>
+                              <div class="text-[10px] text-slate-500 dark:text-slate-400">Demo visual Sebelum vs Sesudah (7 dtk)</div>
+                            </div>
                           </div>
                           <div class="flex items-center gap-2 shrink-0">
                             <span class="hidden sm:inline font-mono text-[10px] text-slate-400">{doc.version}</span>
                             <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                           </div>
                         </summary>
-                        <div class="px-4 pb-3.5 pt-2 bg-slate-50/70 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.05] space-y-2">
-                          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{doc.summary}</p>
-                          <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[10px] font-mono text-slate-400 break-all">Simpan: skills/{doc.slug}/SKILL.md</span>
-                            {unlocked ? (
-                              <div class="flex items-center gap-2">
-                                <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] px-3.5 py-1.5">Baca &amp; Salin</a>
-                                <a href={`/api/access/download/${doc.slug}`} class="btn-ghost-dark text-[11px] px-3 py-1.5">Unduh .md</a>
+                        <div class="px-4 pb-3.5 pt-2.5 bg-slate-50/70 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.05]">
+                          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3.5">
+                            <div class="flex items-start gap-3 min-w-0">
+                              {previewImg?.videoSrc ? (
+                                <div class="relative w-20 aspect-[9/16] rounded-lg overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0" data-portal-video>
+                                  <video preload="none" playsinline loop muted poster={previewImg.src} src={previewImg.videoSrc} class="w-full h-full object-cover" />
+                                  <button type="button" data-pv-toggle aria-label={`Putar demo ${doc.title}`} class="absolute inset-0 flex items-center justify-center cursor-pointer">
+                                    <span class="w-7 h-7 rounded-full bg-black/65 hover:bg-ember text-white border border-white/25 flex items-center justify-center">
+                                      <svg class="pv-play w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                      <svg class="pv-pause hidden w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                                    </span>
+                                  </button>
+                                </div>
+                              ) : previewImg ? (
+                                <img src={previewImg.src} alt={previewImg.caption} loading="lazy" class="w-16 aspect-[9/16] rounded-lg object-cover border border-slate-200 dark:border-white/10 shrink-0" />
+                              ) : null}
+                              <div class="space-y-1.5 min-w-0">
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{doc.summary}</p>
+                                <div class="text-[10px] font-mono text-slate-400 break-all">Simpan: skills/{doc.slug}/SKILL.md</div>
                               </div>
-                            ) : (
-                              <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] px-3.5 py-1.5">Buka Lifetime Rp 39.000</a>
-                            )}
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                              {unlocked ? (
+                                <>
+                                  <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] px-3.5 py-1.5">Baca &amp; Salin</a>
+                                  <a href={`/api/access/download/${doc.slug}`} class="btn-ghost-dark text-[11px] px-3 py-1.5">Unduh .md</a>
+                                </>
+                              ) : (
+                                <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] px-3.5 py-1.5">Buka Lifetime Rp 39.000</a>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </details>
@@ -1338,9 +1371,19 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                         <div class="px-4 pb-3.5 pt-2 bg-slate-50/70 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.05]">
                           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="flex items-start gap-3 min-w-0">
-                              {previewImg && (
+                              {previewImg?.videoSrc ? (
+                                <div class="relative w-20 aspect-[9/16] rounded-lg overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0" data-portal-video>
+                                  <video preload="none" playsinline loop muted poster={previewImg.src} src={previewImg.videoSrc} class="w-full h-full object-cover" />
+                                  <button type="button" data-pv-toggle aria-label={`Putar demo ${doc.title}`} class="absolute inset-0 flex items-center justify-center cursor-pointer">
+                                    <span class="w-7 h-7 rounded-full bg-black/65 hover:bg-ember text-white border border-white/25 flex items-center justify-center">
+                                      <svg class="pv-play w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                      <svg class="pv-pause hidden w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                                    </span>
+                                  </button>
+                                </div>
+                              ) : previewImg ? (
                                 <img src={previewImg.src} alt={previewImg.caption} loading="lazy" class="w-14 aspect-[9/16] rounded-lg object-cover border border-slate-200 dark:border-white/10 shrink-0" />
-                              )}
+                              ) : null}
                               <div class="space-y-1.5 min-w-0">
                                 <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{doc.summary}</p>
                                 <div class="text-[10px] font-mono text-slate-400 break-all">Simpan: skills/{doc.slug}/SKILL.md</div>
@@ -1420,9 +1463,19 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                                 </summary>
                                 <div class="px-3.5 pb-3 pt-2 bg-slate-50/70 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.05] space-y-2">
                                   <div class="flex items-start gap-2.5">
-                                    {previewImg && !isRef && (
+                                    {previewImg?.videoSrc && !isRef ? (
+                                      <div class="relative w-16 aspect-[9/16] rounded-lg overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shrink-0" data-portal-video>
+                                        <video preload="none" playsinline loop muted poster={previewImg.src} src={previewImg.videoSrc} class="w-full h-full object-cover" />
+                                        <button type="button" data-pv-toggle aria-label={`Putar demo ${doc.title}`} class="absolute inset-0 flex items-center justify-center cursor-pointer">
+                                          <span class="w-6 h-6 rounded-full bg-black/65 hover:bg-ember text-white border border-white/25 flex items-center justify-center">
+                                            <svg class="pv-play w-2.5 h-2.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                            <svg class="pv-pause hidden w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                                          </span>
+                                        </button>
+                                      </div>
+                                    ) : previewImg && !isRef ? (
                                       <img src={previewImg.src} alt={previewImg.caption} loading="lazy" class="w-12 aspect-[9/16] rounded-lg object-cover border border-slate-200 dark:border-white/10 shrink-0" />
-                                    )}
+                                    ) : null}
                                     <div class="space-y-1 min-w-0">
                                       <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">{doc.summary}</p>
                                       <div class="text-[10px] font-mono text-slate-400 break-all">
@@ -1505,37 +1558,37 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   &larr; Video berikutnya
                 </button>
                 <button type="button" data-complete-next="semua-skill" data-next="gaya-25" class="btn-ink text-xs px-6 py-3 gap-2">
-                  <span>Selesai, lihat: 25 Gaya Animasi (Ongoing)</span>
+                  <span>Selesai, lihat: 25 Gaya Animasi 3D ({styleSkills.length} SKILL.md)</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                 </button>
               </div>
             </section>
 
             <!-- ========================================================== -->
-            <!-- STEP 08: 25 GAYA ANIMASI (ROADMAP ONGOING UPDATE LIFETIME) -->
+            <!-- STEP 08: 25 GAYA ANIMASI 3D (RESMI + VIDEO DEMO + SKILL)   -->
             <!-- ========================================================== -->
             <section data-step-panel="gaya-25" class="guide-panel hidden space-y-6">
               <div class="space-y-2.5">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
-                    KOLEKSI GAYA • TAHAP 08
+                    KOLEKSI GAYA 3D • TAHAP 08
                   </span>
-                  <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-black uppercase tracking-wider">
-                    Sedang Disiapkan · Update Lifetime Gratis
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[10px] font-black uppercase tracking-wider">
+                    25/25 Tersedia · Demo 3D &amp; SKILL.md Siap Pasang
                   </span>
                 </div>
                 <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                  25 Gaya Animasi &amp; Video Contoh (Segera Hadir)
+                  25 Gaya Animasi 3D &amp; Video Contoh Resmi
                 </h2>
                 <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-                  Kami sedang menyiapkan <strong>25 gaya animasi tambahan</strong> lengkap dengan file <code>SKILL.md</code> dan video contoh pendek 9:16 untuk tiap gaya. Begitu satu gaya selesai diuji, file dan videonya langsung terbuka otomatis di halaman ini tanpa biaya tambahan apa pun.
+                  Seluruh <strong>25 gaya animasi Three.js</strong> sudah dilengkapi video demo 3D (7 detik, 9:16, shader &amp; pencahayaan khusus) beserta file <code>SKILL.md</code> siap pasang. Ketuk kartu untuk memutar demo, lalu buka atau unduh file <code>SKILL.md</code> gaya pilihan Anda.
                 </p>
               </div>
 
               <!-- Status & Category Filter Bar -->
               <div class="bc-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex flex-wrap gap-1.5">
-                  {['Semua 25', '3D & Miniatur', '2D & Ilustrasi', 'Retro & Unik', 'Edukasi & Teknis'].map((cat, idx) => (
+                  {(['Semua 25', ...STYLE_25_CATEGORIES] as const).map((cat, idx) => (
                     <button
                       type="button"
                       data-style25-filter={cat}
@@ -1550,55 +1603,76 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                   ))}
                 </div>
                 <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">
-                  Progress: <strong class="text-slate-900 dark:text-white">{ANIMATION_25_STYLES.filter((s) => s.status === 'ready').length} / 25</strong> rilis
+                  Rilis resmi: <strong class="text-emerald-700 dark:text-emerald-300">{ANIMATION_25_STYLES.length} / 25</strong> lengkap
                 </div>
               </div>
 
-              <!-- 4-Column Vertical 9:16 Style Cards Gallery -->
+              <!-- 4-Column Vertical 9:16 Playable 3D Style Cards Gallery -->
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {ANIMATION_25_STYLES.map((st) => (
                   <div
                     data-style25-cat={st.category}
-                    class="style25-card flex flex-col space-y-2"
+                    class="style25-card flex flex-col space-y-2.5"
                   >
-                    <div class={`relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-gradient-to-br ${st.gradient} p-3.5 flex flex-col justify-between shadow-sm group`}>
-                      <div class="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.22),transparent_55%)] pointer-events-none"></div>
-                      <div class="relative z-10 flex items-center justify-between gap-1.5">
-                        <span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-sm text-white font-mono text-[10px] font-black">
+                    <div
+                      class="relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#0F1117] shadow-sm group"
+                      data-portal-video
+                    >
+                      <video
+                        preload="none"
+                        playsinline
+                        loop
+                        muted
+                        poster={st.poster}
+                        src={st.videoSrc}
+                        class="w-full h-full object-cover"
+                      />
+                      <div class="pv-overlay absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/35 pointer-events-none transition-opacity duration-200"></div>
+
+                      <div class="absolute top-2.5 inset-x-2.5 z-10 flex items-center justify-between gap-1.5 pointer-events-none">
+                        <span class="px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-sm text-white font-mono text-[10px] font-black border border-white/15">
                           {st.num}
                         </span>
-                        <span class={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wide ${st.status === 'ready' ? 'bg-lime-pill text-[#07080C]' : 'bg-white/90 text-slate-900'}`}>
-                          {st.status === 'ready' ? 'Tersedia' : 'Segera Hadir'}
+                        <span class="px-2 py-0.5 rounded-full bg-lime-pill text-[#07080C] text-[9px] font-black uppercase tracking-wide">
+                          3D Demo
                         </span>
                       </div>
 
-                      <div class="relative z-10 my-auto text-center space-y-1.5 px-1">
-                        <div class="w-10 h-10 mx-auto rounded-full bg-black/45 backdrop-blur-sm border border-white/25 text-white flex items-center justify-center">
-                          <svg class="w-4 h-4 ml-0.5 opacity-85" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        </div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-white/85">
-                          {st.status === 'ready' ? 'Putar Contoh' : 'Video & Skill Ongoing'}
-                        </div>
-                      </div>
+                      <button
+                        type="button"
+                        data-pv-toggle
+                        aria-label={`Putar demo 3D ${st.name}`}
+                        class="absolute inset-0 z-10 flex items-center justify-center cursor-pointer"
+                      >
+                        <span class="w-11 h-11 rounded-full bg-black/60 group-hover:bg-ember text-white border border-white/30 flex items-center justify-center shadow-lg transition-all group-hover:scale-105">
+                          <svg class="pv-play w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                          <svg class="pv-pause hidden w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                        </span>
+                      </button>
 
-                      <div class="relative z-10 p-2.5 rounded-xl bg-black/55 backdrop-blur-sm border border-white/15 text-white space-y-0.5">
-                        <div class="text-[9px] font-bold uppercase tracking-wider text-white/75">{st.category}</div>
+                      <div class="absolute inset-x-2.5 bottom-2.5 z-10 p-2 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-white space-y-0.5 pointer-events-none">
+                        <div class="text-[9px] font-bold uppercase tracking-wider text-amber-300">{st.category}</div>
                         <p class="text-[10px] text-white/95 leading-snug line-clamp-2">{st.bestFor}</p>
                       </div>
                     </div>
 
-                    <div class="px-0.5 space-y-1">
+                    <div class="px-0.5 space-y-1.5">
                       <div class="text-xs font-extrabold text-slate-900 dark:text-white leading-tight">
                         {st.num} · {st.name}
                       </div>
-                      {st.status === 'ready' && st.skillSlug ? (
-                        <a href={`/akses/doc/${st.skillSlug}`} class="inline-block text-[11px] font-bold text-ember hover:underline">
-                          Buka SKILL.md &rarr;
-                        </a>
-                      ) : (
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                          Akan masuk gratis di Lifetime
+                      {hasAnyPaid ? (
+                        <div class="flex items-center gap-1.5">
+                          <a href={`/akses/doc/${st.slug}`} class="btn-ink text-[10px] px-2.5 py-1.5 flex-1">
+                            Baca &amp; Salin
+                          </a>
+                          <a href={`/api/access/download/${st.slug}`} class="btn-ghost-dark text-[10px] px-2.5 py-1.5">
+                            .md
+                          </a>
                         </div>
+                      ) : (
+                        <a href="/studio/lifetime-all-access" class="inline-block text-[11px] font-bold text-ember hover:underline">
+                          Buka di Lifetime Rp 39.000 &rarr;
+                        </a>
                       )}
                     </div>
                   </div>
@@ -1805,6 +1879,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
 
     function showStep(stepId: string, scrollTop = true) {
       if (!ALL_STEP_IDS.includes(stepId)) stepId = 'mulai';
+      pausePortalVideos();
       document.querySelectorAll('.guide-panel').forEach((p) => {
         p.classList.toggle('hidden', p.getAttribute('data-step-panel') !== stepId);
       });
@@ -1913,11 +1988,8 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
       toggle.addEventListener('click', () => {
         if (video.paused) {
           pausePortalVideos(video);
-          video.muted = false;
-          video.play().catch(() => {
-            video.muted = true;
-            video.play().catch(() => {});
-          });
+          video.muted = true;
+          video.play().catch(() => {});
         } else {
           video.pause();
         }
@@ -2017,6 +2089,7 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
     document.querySelectorAll('.style25-filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const chosen = btn.getAttribute('data-style25-filter') || 'Semua 25';
+        pausePortalVideos();
         document.querySelectorAll('.style25-filter-btn').forEach((b) => {
           const on = b.getAttribute('data-style25-filter') === chosen;
           b.classList.toggle('bg-[#111318]', on);

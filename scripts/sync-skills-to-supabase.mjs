@@ -10,7 +10,7 @@ const SUPABASE_SECRET_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'zenmatho62@gmail.com').toLowerCase();
 const SKILLS_SOURCE_DIR =
   process.env.SKILLS_SOURCE_DIR || 'D:\\Dokumen\\Konten claude\\_Publik';
-const VERSION_TAG = process.env.SKILL_VERSION || 'v2.1';
+const VERSION_TAG = process.env.SKILL_VERSION || 'v2.2';
 
 function findSkillFile(rootDir, folderName, relFile) {
   // Check direct path first (<root>/folder/relFile or <root>/skills/folder/relFile)
@@ -114,16 +114,16 @@ const STUDIO_PACKS = [
     pack_type: 'lifetime',
     price_idr: 39000,
     original_price_idr: 199000,
-    tagline: 'Satu kali bayar Rp 39.000 untuk membuka panduan 7 langkah, 6 style akun animasi AI, 16 SKILL.md siap pasang, dan pembaruan selamanya.',
+    tagline: 'Satu kali bayar Rp 39.000 untuk membuka panduan 7 langkah, 6 style akun animasi AI, 25 gaya animasi 3D + demo video, 41 SKILL.md siap pasang, dan pembaruan selamanya.',
     description:
-      'Akses penuh seumur hidup untuk seluruh ekosistem Studio Animasi AI BEACODE. Tanpa perlu beli terpisah per akun: langsung dapatkan alur panduan terstruktur dari nol sampai render, 6 style akun siap pilih, 6 Master Skill Global, 3 Skill Lintas Akun, 7 Skill Khusus Akun, prompt siap salin, serta seluruh pembaruan skill di masa depan.',
-    cover_image: '/images/studio/pack_lifetime.jpg',
+      'Akses penuh seumur hidup untuk seluruh ekosistem Studio Animasi AI BEACODE. Langsung dapatkan alur panduan terstruktur dari nol sampai render, 6 style akun siap pilih, 25 gaya animasi 3D lengkap dengan video contoh resmi, 6 Master Skill Global, 3 Skill Lintas Akun, 7 Skill Khusus Akun, prompt siap salin, serta seluruh pembaruan skill di masa depan.',
+    cover_image: '/media/demos/gaya-kartun-3d-sinematik.jpg',
     youtube_shorts_url: null,
     highlights: [
-      'Akses penuh seluruh 6 Style Akun (Nalar Lab, Nalar Rasa, Ruang Tadabbur, Nalar Berita, Coba Bikin, Gang Senja)',
-      '16 file SKILL.md terstruktur (6 Global + 3 Lintas Akun + 7 Khusus Akun) + Technical Guardrails',
+      'Akses penuh seluruh 6 Style Akun (@nalar.lab_, @nalar.rasa_, @ruang.tadabbur_, @nalar.berita_, @cobabikin.id, @gangsenja.id)',
+      '25 Gaya Animasi 3D Three.js lengkap dengan video demo 9:16 dan file SKILL.md siap pasang',
+      '16 file SKILL.md inti (6 Global + 3 Lintas Akun + 7 Khusus Akun) + Technical Guardrails',
       'Panduan interaktif 7 langkah dari nol: setup alat, buat karakter, 3D/2D via kode, naskah, suara, storyboard, render',
-      'Kompatibel langsung di Claude Code, Antigravity, Codex CLI, dan Gemini CLI',
       'Update seumur hidup gratis di portal /akses tanpa biaya tambahan',
     ],
     lynk_url: 'https://lynk.id/habib.creations',
@@ -135,7 +135,7 @@ const STUDIO_PACKS = [
   {
     slug: 'nalar-lab',
     name: 'Style 01: Nalar Lab 3D Cinema',
-    short_title: 'NALAR LAB',
+    short_title: '@nalar.lab_',
     badge_text: '3D CINEMA • 2 SKILL',
     accent_hex: '#E65B1B',
     pack_type: 'account_pack',
@@ -144,7 +144,7 @@ const STUDIO_PACKS = [
     tagline: 'Animasi 3D Three.js bergaya Comic-Stroke, drama bersambung, dan cerita nalar sehari-hari.',
     description:
       'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Dilengkapi 2 SKILL.md khusus (Drama 3D Standar Minimal + Cerita Nalar Sehari-hari), dokumen Technical Guardrails, 2 Skill Lintas Akun, dan 6 Master Skill Global 3D.',
-    cover_image: '/images/studio/pack_nalar_lab.jpg',
+    cover_image: '/media/demos/nalarlab-drama-3d-standar-minimal.jpg',
     youtube_shorts_url: null,
     highlights: [
       '2 SKILL.md khusus akun: nalarlab-drama-3d-standar-minimal & nalarlab-cerita-nalar-sehari-hari',
@@ -161,7 +161,7 @@ const STUDIO_PACKS = [
   {
     slug: 'nalar-rasa',
     name: 'Style 02: Nalar Rasa 2D Emosi',
-    short_title: 'NALAR RASA',
+    short_title: '@nalar.rasa_',
     badge_text: '2D SLICE OF LIFE',
     accent_hex: '#2563EB',
     pack_type: 'account_pack',
@@ -170,7 +170,7 @@ const STUDIO_PACKS = [
     tagline: 'Animasi 2D stickman sinematik, slice-of-life hangat, dan metafora visual emosional tanpa Three.js.',
     description:
       'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Ringan dirender (2D murni), kaya suasana ruangan malam, protagonis bercahaya, tipografi editorial, dan 2 Skill Lintas Akun (Multiscene SFX + Mode Taktil/Kaca/Chibi).',
-    cover_image: '/images/studio/pack_nalar_rasa.jpg',
+    cover_image: '/media/demos/nalarrasa-produksi-stickman-2d.jpg',
     youtube_shorts_url: null,
     highlights: [
       'SKILL.md khusus: nalarrasa-produksi-stickman-2d + anti-bug runbook',
@@ -187,7 +187,7 @@ const STUDIO_PACKS = [
   {
     slug: 'ruang-tadabbur',
     name: 'Style 03: Ruang Tadabbur Cinema',
-    short_title: 'RUANG TADABBUR',
+    short_title: '@ruang.tadabbur_',
     badge_text: '3D REFLEKSI',
     accent_hex: '#10B981',
     pack_type: 'account_pack',
@@ -196,7 +196,7 @@ const STUDIO_PACKS = [
     tagline: 'Pure visual storyteller 3D tenang untuk kisah hikmah, lengkap dengan 3 mode variasi non-monoton.',
     description:
       'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Standar produksi konten refleksi dan kisah hikmah tanpa teks berlebih di layar, didukung seluruh 3 Skill Lintas Akun (termasuk Mode Taktil, Huruf Kaca, & Chibi) serta 6 Skill Global 3D.',
-    cover_image: '/images/studio/pack_ruang_tadabbur.jpg',
+    cover_image: '/media/demos/ruangtadabbur-produksi-kisah.jpg',
     youtube_shorts_url: null,
     highlights: [
       'SKILL.md khusus: ruangtadabbur-produksi-kisah + alur VO-Ready hemat kredit',
@@ -213,7 +213,7 @@ const STUDIO_PACKS = [
   {
     slug: 'nalar-berita',
     name: 'Style 04: Nalar Berita Editorial 3D',
-    short_title: 'NALAR BERITA',
+    short_title: '@nalar.berita_',
     badge_text: '3D EDITORIAL',
     accent_hex: '#7C3AED',
     pack_type: 'account_pack',
@@ -222,7 +222,7 @@ const STUDIO_PACKS = [
     tagline: 'Storytelling berita dan fenomena viral bergaya 3D semi-meme yang tajam, ringan, dan terverifikasi.',
     description:
       'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Ubah berita ekonomi, teknologi, dan isu viral menjadi animasi 3D naratif dengan 3 karakter khas, guardrail cek fakta silang, 2 Skill Lintas Akun, dan 6 Skill Global 3D.',
-    cover_image: '/images/studio/pack_nalar_berita.jpg',
+    cover_image: '/media/demos/nalarberita-editorial-3d.jpg',
     youtube_shorts_url: null,
     highlights: [
       'SKILL.md khusus: nalarberita-editorial-3d + protokol cek fakta lintas sumber',
@@ -239,7 +239,7 @@ const STUDIO_PACKS = [
   {
     slug: 'coba-bikin',
     name: 'Style 05: Coba Bikin 3D X-Ray',
-    short_title: 'COBA BIKIN',
+    short_title: '@cobabikin.id',
     badge_text: '3D X-RAY',
     accent_hex: '#0891B2',
     pack_type: 'account_pack',
@@ -248,7 +248,7 @@ const STUDIO_PACKS = [
     tagline: 'Konten What-If absurd, tangga rekayasa benda, dan visual X-Ray Cutaway 3D kasat mata.',
     description:
       'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Playbook lengkap membuat video edukasi sains ringan dengan Hook What-If, visual belahan penampang X-Ray 3D, karakter chibi original, 6 Skill Global 3D, dan Absurd Micro-Shorts.',
-    cover_image: '/images/studio/pack_coba_bikin.jpg',
+    cover_image: '/media/demos/cobabikin-absurd-what-if-3d.jpg',
     youtube_shorts_url: null,
     highlights: [
       'SKILL.md khusus: cobabikin-absurd-what-if-3d + teknik belahan X-Ray Cutaway',
@@ -265,7 +265,7 @@ const STUDIO_PACKS = [
   {
     slug: 'gang-senja',
     name: 'Style 06: Gang Senja 2.5D Mistis',
-    short_title: 'GANG SENJA',
+    short_title: '@gangsenja.id',
     badge_text: '2.5D MISTIS',
     accent_hex: '#DC2626',
     pack_type: 'account_pack',
@@ -274,7 +274,7 @@ const STUDIO_PACKS = [
     tagline: 'Universe horor hangat kampung 2.5D dengan cast tetap, komedi deadpan, dan atmosfer malam.',
     description:
       'Termasuk dalam akses Lifetime All-Access (Rp 39.000). Panduan serial horor-mistis bernuansa kampung 2.5D (mistis-haru, horor koplak deadpan, tongkrongan warung) dengan sistem lore antar-episode, efek double-exposure, dan SFX bernapas.',
-    cover_image: '/images/studio/pack_gang_senja.jpg',
+    cover_image: '/media/demos/gangsenja-cerita-mistis.jpg',
     youtube_shorts_url: null,
     highlights: [
       'SKILL.md khusus: gangsenja-cerita-mistis (4 arketipe cerita & cast tetap)',
@@ -706,6 +706,32 @@ const SKILL_MAP = [
     doc_type: 'account_skill',
     sort_order: 70,
   },
+  // 25 GAYA ANIMASI (paket-gaya-animasi)
+  { folder: 'gaya-anime-cel', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 01: Anime Cel', summary: 'Garis tegas, bayangan 2-3 tingkat, mata ekspresif, dan garis kecepatan. Cocok untuk komedi, drama, atau aksi cepat.', doc_type: 'style_skill', sort_order: 101 },
+  { folder: 'gaya-kartun-3d-sinematik', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 02: Kartun 3D Sinematik', summary: 'Proporsi chibi, material lembut, cahaya hangat tiga titik, dan DOF halus. Cocok untuk cerita keluarga, petualangan, dan drama ringan.', doc_type: 'style_skill', sort_order: 102 },
+  { folder: 'gaya-sketsa-pensil', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 03: Sketsa Pensil', summary: 'Sketsa pensil di atas kertas dengan garis goyang, arsiran manual, dan bagian terhapus. Cocok untuk komedi dan cerita personal.', doc_type: 'style_skill', sort_order: 103 },
+  { folder: 'gaya-kartun-jadul', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 04: Kartun Jadul 1930-an', summary: 'Gaya karet-selang klasik 1930-an dengan mata piringan, grain film, dan gerak membal. Cocok untuk komedi slapstick dan humor nostalgia.', doc_type: 'style_skill', sort_order: 104 },
+  { folder: 'gaya-flipbook', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 05: Flipbook Kertas', summary: 'Gambar per halaman dengan efek ibu jari membalik dan goyang kertas. Cocok untuk komedi pendek dan animasi buatan tangan.', doc_type: 'style_skill', sort_order: 105 },
+  { folder: 'gaya-lukis-pedesaan', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 06: Lukis Pedesaan', summary: 'Lukisan cat air dan gouache pemandangan desa, sawah, gunung, dan langit hangat. Cocok untuk dongeng, nostalgia, dan kuliner tradisional.', doc_type: 'style_skill', sort_order: 106 },
+  { folder: 'gaya-clay-stop-motion', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 07: Clay Stop Motion', summary: 'Plastisin stop motion dengan bentuk organik, tekstur tangan, dan gerak 8-12 fps. Cocok untuk kuliner, prakarya, dan dongeng hangat.', doc_type: 'style_skill', sort_order: 107 },
+  { folder: 'gaya-boneka-rajut', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 08: Boneka Rajut', summary: 'Boneka benang rajut dan kain felt dengan tekstur wol, jahitan terlihat, dan gerak lembut. Cocok untuk dongeng anak dan momen hangat.', doc_type: 'style_skill', sort_order: 108 },
+  { folder: 'gaya-kertas-guntingan', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 09: Kertas Guntingan', summary: 'Papercraft potongan kertas berlapis dengan bayangan antarlapis dan gerak teater boneka. Cocok untuk prakarya, dongeng, dan kuliner.', doc_type: 'style_skill', sort_order: 109 },
+  { folder: 'gaya-origami', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 10: Origami Lipat', summary: 'Dunia kertas terlipat dengan sudut tajam dan animasi melipat. Cocok untuk prakarya, dongeng, dan penjelasan transformasi bentuk.', doc_type: 'style_skill', sort_order: 110 },
+  { folder: 'gaya-kardus-bekas', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 11: Kardus Bekas DIY', summary: 'Dunia kardus bekas lengkap dengan lakban, coretan spidol, tekukan, dan gerak kikuk. Cocok untuk DIY, komedi, dan cerita keluarga.', doc_type: 'style_skill', sort_order: 111 },
+  { folder: 'gaya-kolase-daun-bunga', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 12: Kolase Daun & Bunga', summary: 'Kolase daun dan bunga kering yang disusun menjadi tokoh dan latar. Cocok untuk dongeng alam, kuliner, dan cerita bernuansa lembut.', doc_type: 'style_skill', sort_order: 112 },
+  { folder: 'gaya-dunia-blok', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 13: Dunia Blok Voxel', summary: 'Dunia serba kotak bergaya voxel untuk karakter, benda, dan alam. Cocok untuk menjelaskan sistem, proses, dan materi padat secara visual.', doc_type: 'style_skill', sort_order: 113 },
+  { folder: 'gaya-pixel-retro', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 14: Pixel Retro 16-Bit', summary: 'Pixel art ala game 16-bit dengan palet terbatas dan sprite beranimasi. Cocok untuk topik teknologi, game, dan nostalgia.', doc_type: 'style_skill', sort_order: 114 },
+  { folder: 'gaya-low-poly', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 15: Low Poly Modern', summary: 'Permukaan faset datar, palet gradien bersih, dan pencahayaan ringan. Cocok untuk teknologi, data, dan produksi rutin cepat.', doc_type: 'style_skill', sort_order: 115 },
+  { folder: 'gaya-papan-tulis-kapur', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 16: Papan Tulis Kapur', summary: 'Tulisan dan diagram digambar langsung dengan debu kapur dan penghapus. Cocok untuk menjelaskan rumus, alur, dan materi edukasi padat.', doc_type: 'style_skill', sort_order: 116 },
+  { folder: 'gaya-terminal-ascii', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 17: Terminal ASCII', summary: 'Layar terminal hijau/amber dengan seni ASCII, teks bergulir, kursor, dan diagram karakter. Cocok untuk coding, data, dan materi teknis.', doc_type: 'style_skill', sort_order: 117 },
+  { folder: 'gaya-buku-pop-up', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 18: Buku Pop-Up', summary: 'Halaman buku terbuka dengan adegan kertas tegak dan tab geser. Cocok untuk cerita rakyat, sejarah, dan dongeng anak.', doc_type: 'style_skill', sort_order: 118 },
+  { folder: 'gaya-batik-hidup', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 19: Batik Hidup', summary: 'Motif batik yang bergerak dan membentuk tokoh serta latar. Cocok untuk cerita rakyat, sejarah, dan konten bernuansa budaya Indonesia.', doc_type: 'style_skill', sort_order: 119 },
+  { folder: 'gaya-lukisan-gua-purba', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 20: Lukisan Gua Purba', summary: 'Lukisan dinding gua prasejarah dengan pigmen oker, arang, dan cahaya obor. Cocok untuk sejarah awal manusia, asal-usul, dan mitos.', doc_type: 'style_skill', sort_order: 120 },
+  { folder: 'gaya-wayang-beber', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 21: Wayang Beber', summary: 'Gulungan lukisan tradisional yang dibeber dan dibaca per adegan. Cocok untuk cerita sejarah dan rakyat berurutan.', doc_type: 'style_skill', sort_order: 121 },
+  { folder: 'gaya-kotak-cahaya-kertas', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 22: Kotak Cahaya Kertas', summary: 'Light box paper-cut dengan lapisan kertas disinari dari belakang dan bayangan berlapis. Cocok untuk cerita malam dan potret tokoh.', doc_type: 'style_skill', sort_order: 122 },
+  { folder: 'gaya-lukisan-minyak-bergerak', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 23: Lukisan Minyak Bergerak', summary: 'Lukisan cat minyak impasto hidup dengan sapuan kuas terlihat dan gerak berdenyut. Cocok untuk cerita malam dan momen emosional.', doc_type: 'style_skill', sort_order: 123 },
+  { folder: 'gaya-wayang-golek', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 24: Wayang Golek', summary: 'Boneka kayu 3D khas Sunda dengan kepala berukir, kain jarik, dan tongkat penggerak. Cocok untuk cerita rakyat, legenda, dan hari besar.', doc_type: 'style_skill', sort_order: 124 },
+  { folder: 'gaya-wayang-kulit', pack_slug: 'gaya-animasi', packLabel: '25 Gaya Animasi', title: 'Gaya 25: Wayang Kulit', summary: 'Siluet wayang kulit di balik kelir dengan cahaya blencong dan gerak sendi tongkat. Cocok untuk cerita rakyat, sejarah, dan hari besar.', doc_type: 'style_skill', sort_order: 125 },
 ];
 
 const LEGACY_PRODUCTS = [
@@ -1158,8 +1184,8 @@ async function main() {
       {
         version: VERSION_TAG,
         pack_slug: 'all',
-        title: `Pembaruan ${VERSION_TAG}: Sinkronisasi Paket Publik 16 SKILL.md (Format Agent Skills Lintas Platform)`,
-        notes: 'Seluruh 16 SKILL.md + Technical Guardrails diperbarui dari rilis _Publik dengan YAML frontmatter resmi (<200 karakter) agar langsung kompatibel di Claude Code, Antigravity, Gemini CLI, Codex, claude.ai, dan ChatGPT, serta pembaruan panduan instalasi.',
+        title: `Pembaruan ${VERSION_TAG}: Rilis 25 SKILL.md Gaya Animasi + 23 Video Contoh Interaktif`,
+        notes: 'Menambahkan seluruh 25 file SKILL.md dari paket-gaya-animasi lengkap dengan 23 video demo vertikal 9:16 yang langsung bisa diputar pada carousel studio dan portal member.',
       },
     ]);
     if (clErr) throw new Error('skill_changelogs insert failed: ' + clErr.message);

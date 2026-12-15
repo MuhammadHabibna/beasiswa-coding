@@ -28,10 +28,11 @@ const user = Astro.locals.user;
 const entitlements = Astro.locals.entitlements || [];
 const isAdmin = Astro.locals.isAdmin;
 
-const setupDocs = skills.filter((s) => s.pack_slug === 'core-setup');
-const globalDocs = skills.filter((s) => s.pack_slug === 'global-cinema');
-const lintasDocs = skills.filter((s) => s.pack_slug === 'lintas-akun');
-const accountDocs = skills.filter((s) => s.doc_type === 'account_skill');
+const coreSkills = skills.filter((s) => s.doc_type !== 'style_skill');
+const setupDocs = coreSkills.filter((s) => s.pack_slug === 'core-setup');
+const globalDocs = coreSkills.filter((s) => s.pack_slug === 'global-cinema');
+const lintasDocs = coreSkills.filter((s) => s.pack_slug === 'lintas-akun');
+const accountDocs = coreSkills.filter((s) => s.doc_type === 'account_skill');
 
 const lifetimePrice = lifetimePack ? formatRupiah(lifetimePack.price_idr) : 'Rp 39.000';
 const lifetimeOrig = lifetimePack?.original_price_idr ? formatRupiah(lifetimePack.original_price_idr) : 'Rp 199.000';
@@ -45,8 +46,8 @@ const tabGroups = [
 ---
 
 <Layout
-  title={`Studio Animasi AI | Lifetime ${lifetimePrice} | BEACODE.HUB`}
-  description={`Satu akses Lifetime ${lifetimePrice} untuk 6 gaya akun animasi AI, 16 file SKILL.md siap pasang, panduan 7 langkah, dan pembaruan 25 gaya animasi.`}
+  title={`Studio Animasi AI | 41 SKILL.md & 25 Gaya 3D | Lifetime ${lifetimePrice} | BEACODE.HUB`}
+  description={`Satu akses Lifetime ${lifetimePrice} untuk 6 gaya akun, 25 gaya animasi 3D lengkap video demo, 41 file SKILL.md siap pasang, dan panduan 7 langkah.`}
 >
   <Navbar />
 
@@ -63,12 +64,12 @@ const tabGroups = [
           </div>
 
           <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.06]">
-            6 Gaya Akun Animasi AI.<br />
+            41 SKILL.md &amp; 25 Gaya 3D.<br />
             <span class="text-ember">Satu Akses Selamanya.</span>
           </h1>
 
           <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-            Panduan 7 langkah, 16 <code class="font-mono text-xs text-ember">SKILL.md</code> siap pasang (Claude Code, Codex, Antigravity), dan update gratis 25 gaya animasi.
+            Panduan 7 langkah, 6 gaya akun produksi, 25 gaya animasi 3D lengkap video demo, dan 9 skill umum siap pasang di Claude Code, Codex, dan Antigravity.
           </p>
 
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
@@ -83,25 +84,25 @@ const tabGroups = [
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               </a>
             )}
-            <a href="#silabus" class="btn-ghost-dark px-5 py-3 text-sm">Lihat Isi Paket</a>
+            <a href="#gaya-25" class="btn-ghost-dark px-5 py-3 text-sm">Tonton 25 Gaya 3D</a>
             <a href={user ? '/akses' : '/akses/login'} class="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-2 py-2">
               {user ? 'Portal Member ->' : 'Login Member ->'}
             </a>
           </div>
         </div>
 
-        <!-- Right: 3-Card Real Video Screenshot Fan (Responsive, Zero Overflow) -->
+        <!-- Right: 3-Card Real 3D & Episode Showcase Fan -->
         <div class="lg:col-span-5 min-w-0">
           <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full max-w-[330px] sm:max-w-[400px] mx-auto py-2 px-1">
             {[
-              { src: '/images/studio/real/nalar_lab_drama.jpg', handle: '@nalar.lab_', shift: '-rotate-2 translate-y-1.5' },
-              { src: '/images/studio/real/coba_bikin_main.jpg', handle: '@cobabikin.id', shift: 'z-10 scale-[1.04]' },
-              { src: '/images/studio/real/nalar_rasa_main.jpg', handle: '@nalar.rasa_', shift: 'rotate-2 translate-y-1.5' },
+              { src: '/media/demos/gaya-kartun-3d-sinematik.jpg', label: 'Kartun 3D', shift: '-rotate-2 translate-y-1.5' },
+              { src: '/media/demos/gaya-terminal-ascii.jpg', label: 'Terminal ASCII', shift: 'z-10 scale-[1.04]' },
+              { src: '/media/demos/gaya-wayang-kulit.jpg', label: 'Wayang Kulit', shift: 'rotate-2 translate-y-1.5' },
             ].map((shot) => (
               <div class={`relative aspect-[9/16] rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 dark:border-white/15 bg-[#0F1117] shadow-lg ${shot.shift}`}>
-                <img src={shot.src} alt={shot.handle} class="w-full h-full object-cover" />
+                <img src={shot.src} alt={shot.label} class="w-full h-full object-cover" />
                 <div class="absolute inset-x-0 bottom-0 p-1.5 sm:p-2 bg-gradient-to-t from-black/85 to-transparent">
-                  <div class="font-mono text-[9px] sm:text-[10px] font-bold text-white truncate text-center">{shot.handle}</div>
+                  <div class="text-[9px] sm:text-[10px] font-bold text-white truncate text-center">{shot.label}</div>
                 </div>
               </div>
             ))}
@@ -110,16 +111,16 @@ const tabGroups = [
       </div>
     </section>
 
-    <!-- Visual-First 6 Akun Portrait Showcase (Tap-to-Play Real Video Previews) -->
+    <!-- Visual-First 6 Akun Portrait Showcase (Tap-to-Play Official Episode Demos) -->
     <section class="space-y-4">
       <div class="flex items-end justify-between gap-2 flex-wrap">
         <div>
           <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">6 Akun Rujukan</span>
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">
-            Contoh Video Terbaru per Akun
+            Cuplikan Episode Asli per Akun
           </h2>
         </div>
-        <span class="text-xs text-slate-500 dark:text-slate-400">Ketuk tombol putar untuk memutar cuplikan bersuara</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Ketuk tombol putar untuk menonton langsung di kartu</span>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
@@ -136,7 +137,7 @@ const tabGroups = [
                   src={st.videoSrc}
                   class="w-full h-full object-cover"
                 />
-                <div class="video-overlay absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/25 pointer-events-none transition-opacity duration-200"></div>
+                <div class="video-overlay absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25 pointer-events-none transition-opacity duration-200"></div>
                 <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1 pointer-events-none">
                   <span class="px-2 py-0.5 rounded-full bg-white/95 text-slate-900 text-[9px] font-black">
                     {st.accountSkillSlugs.length > 1 ? `${st.accountSkillSlugs.length} File` : '1 Skill'}
@@ -175,18 +176,99 @@ const tabGroups = [
       </div>
     </section>
 
-    <!-- VISUAL 3-4 COLUMN CARD GRID + DROPDOWN DESCRIPTIONS (Zero Empty Whitespace!) -->
+    <!-- HORIZONTALLY SCROLLABLE 25 3D ANIMATION STYLES CAROUSEL (ALL 25 PLAYABLE!) -->
+    <section id="gaya-25" class="bc-card p-5 sm:p-7 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-lime-pill">
+            25/25 Tersedia Sekarang · Termasuk di Lifetime {lifetimePrice}
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            25 Gaya Animasi 3D + Video Contoh
+          </h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="style25-prev"
+              aria-label="Geser gaya ke kiri"
+              class="w-8 h-8 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.12] flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button
+              type="button"
+              id="style25-next"
+              aria-label="Geser gaya ke kanan"
+              class="w-8 h-8 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.12] flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <a href={user ? '/akses?step=gaya-25' : '/studio/lifetime-all-access'} class="btn-ink text-xs px-4 py-2">
+            {user ? 'Buka Semua 25 di Portal' : `Buka Semua ${lifetimePrice}`}
+          </a>
+        </div>
+      </div>
+
+      <div
+        id="style25-carousel"
+        class="bc-scroll-x flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
+      >
+        {ANIMATION_25_STYLES.map((st) => (
+          <div class="w-[172px] sm:w-[192px] shrink-0 snap-start rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0C0E14] overflow-hidden shadow-sm flex flex-col">
+            <div class="relative aspect-[9/16] bg-[#0F1117] overflow-hidden" data-video-card>
+              <video
+                preload="none"
+                playsinline
+                loop
+                poster={st.poster}
+                src={st.videoSrc}
+                class="w-full h-full object-cover"
+              />
+              <div class="video-overlay absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20 pointer-events-none transition-opacity duration-200"></div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-white font-mono text-[10px] font-black pointer-events-none">
+                {st.num}
+              </span>
+              <button
+                type="button"
+                data-video-toggle
+                aria-label={`Putar demo 3D ${st.name}`}
+                class="video-play-btn absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-black/75 hover:bg-ember text-white border border-white/20 backdrop-blur-sm text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <svg class="icon-play w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="icon-pause hidden w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                <span class="video-btn-text">Putar</span>
+              </button>
+            </div>
+            <div class="p-2.5 space-y-0.5">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-ember truncate">{st.category}</div>
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">{st.name}</div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug">{st.bestFor}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <span>Geser horizontal atau gunakan panah. Setiap gaya berisi SKILL.md lengkap + demo 3D.</span>
+        <span class="font-mono font-bold text-emerald-700 dark:text-lime-pill">25 / 25 Siap</span>
+      </div>
+    </section>
+
+    <!-- VISUAL 3-4 COLUMN CARD GRID + DROPDOWN DESCRIPTIONS (ALL SKILLS WITH DEMO VIDEO!) -->
     <section id="silabus" class="bc-card p-5 sm:p-7 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <span class="text-[11px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">
-            Silabus Tercluster ({skills.length} File)
+            Silabus Inti Tercluster ({coreSkills.length} File + 25 Gaya 3D di Atas)
           </span>
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-0.5">
             Skill Global vs Khusus Akun
           </h2>
         </div>
-        <span class="text-xs text-slate-500 dark:text-slate-400">Putar cuplikan video atau klik Detail untuk ringkasan</span>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Putar demo video atau klik Lihat deskripsi</span>
       </div>
 
       <!-- Segmented Cluster Tabs -->
@@ -217,14 +299,7 @@ const tabGroups = [
               {preview && (
                 <div class="relative aspect-[4/5] bg-[#0F1117] overflow-hidden" data-video-card>
                   {preview.videoSrc ? (
-                    <video
-                      preload="none"
-                      playsinline
-                      loop
-                      poster={preview.src}
-                      src={preview.videoSrc}
-                      class="w-full h-full object-cover"
-                    />
+                    <video preload="none" playsinline loop poster={preview.src} src={preview.videoSrc} class="w-full h-full object-cover" />
                   ) : (
                     <img src={preview.src} alt={doc.title} loading="lazy" class="w-full h-full object-cover" />
                   )}
@@ -277,42 +352,63 @@ const tabGroups = [
         })}
       </div>
 
-      <!-- PANEL 2: SKILL GLOBAL (6 Items = 3 Columns x 2 Clean Full Rows!) -->
+      <!-- PANEL 2: SKILL GLOBAL (6 Items = 3 Columns x 2 Rows WITH SEBELUM VS SESUDAH DEMO VIDEOS!) -->
       <div data-studio-panel="global_skill" class="studio-tab-panel hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
         {globalDocs.map((doc, idx) => {
           const canOpen = userHasPackAccess(entitlements, isAdmin, doc.pack_slug);
+          const preview = SKILL_PREVIEW_IMAGES[doc.slug];
           return (
-            <article class="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0C0E14] p-4 space-y-3 shadow-sm">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/20 text-electric dark:text-sky-300 font-mono text-xs font-black flex items-center justify-center">
-                    0{idx + 1}
-                  </span>
-                  <span class="text-[10px] font-extrabold uppercase text-electric dark:text-sky-300">
-                    {doc.slug === 'global-finishing-bayangan-dof-cta' ? 'Semua 2D & 3D' : 'Global 3D'}
-                  </span>
-                </div>
-                <span class="font-mono text-[10px] text-slate-400">{doc.version}</span>
-              </div>
-
-              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug min-h-[2.5rem]">
-                {doc.title}
-              </h3>
-
-              <details class="group border-t border-slate-100 dark:border-white/[0.07] pt-2.5">
-                <summary class="list-none flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none">
-                  <span>Lihat deskripsi</span>
-                  <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
-                </summary>
-                <div class="pt-2.5 space-y-3">
-                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
-                  {canOpen ? (
-                    <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] py-2 w-full">Buka di Portal</a>
+            <article class="rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-[#0C0E14] overflow-hidden shadow-sm flex flex-col">
+              {preview && (
+                <div class="relative aspect-[4/5] bg-[#0F1117] overflow-hidden" data-video-card>
+                  {preview.videoSrc ? (
+                    <video preload="none" playsinline loop poster={preview.src} src={preview.videoSrc} class="w-full h-full object-cover" />
                   ) : (
-                    <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] py-2 w-full">Termasuk Lifetime {lifetimePrice}</a>
+                    <img src={preview.src} alt={doc.title} loading="lazy" class="w-full h-full object-cover" />
+                  )}
+                  <div class="video-overlay absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 pointer-events-none transition-opacity duration-200"></div>
+                  <div class="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1 pointer-events-none">
+                    <span class="px-2 py-0.5 rounded-full bg-electric text-white text-[9px] font-black uppercase">
+                      0{idx + 1} · {preview.demoKind || 'Global'}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-white/90 text-slate-900 font-mono text-[9px] font-bold">
+                      {doc.version}
+                    </span>
+                  </div>
+                  {preview.videoSrc && (
+                    <button
+                      type="button"
+                      data-video-toggle
+                      aria-label={`Putar demo ${doc.title}`}
+                      class="video-play-btn absolute bottom-2.5 right-2.5 px-2.5 py-1.5 rounded-full bg-black/75 hover:bg-ember text-white border border-white/20 backdrop-blur-sm text-[10px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <svg class="icon-play w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      <svg class="icon-pause hidden w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                      <span class="video-btn-text">Putar Demo</span>
+                    </button>
                   )}
                 </div>
-              </details>
+              )}
+
+              <div class="p-4 space-y-2.5">
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white leading-snug min-h-[2.4rem]">
+                  {doc.title}
+                </h3>
+                <details class="group border-t border-slate-100 dark:border-white/[0.07] pt-2">
+                  <summary class="list-none flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none">
+                    <span>Lihat deskripsi</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                  </summary>
+                  <div class="pt-2.5 space-y-3">
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{doc.summary}</p>
+                    {canOpen ? (
+                      <a href={`/akses/doc/${doc.slug}`} class="btn-ink text-[11px] py-2 w-full">Buka di Portal</a>
+                    ) : (
+                      <a href="/studio/lifetime-all-access" class="btn-ember text-[11px] py-2 w-full">Termasuk Lifetime {lifetimePrice}</a>
+                    )}
+                  </div>
+                </details>
+              </div>
             </article>
           );
         })}
@@ -329,20 +425,13 @@ const tabGroups = [
               {preview && (
                 <div class="relative aspect-[4/5] bg-[#0F1117] overflow-hidden" data-video-card>
                   {preview.videoSrc ? (
-                    <video
-                      preload="none"
-                      playsinline
-                      loop
-                      poster={preview.src}
-                      src={preview.videoSrc}
-                      class="w-full h-full object-cover"
-                    />
+                    <video preload="none" playsinline loop poster={preview.src} src={preview.videoSrc} class="w-full h-full object-cover" />
                   ) : (
                     <img src={preview.src} alt={doc.title} loading="lazy" class="w-full h-full object-cover" />
                   )}
                   <div class="video-overlay absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20 pointer-events-none transition-opacity duration-200"></div>
                   <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-400 text-[#07080C] text-[9px] font-black uppercase pointer-events-none">
-                    Lintas Konten
+                    {preview.demoKind || 'Lintas Konten'}
                   </span>
                   {preview.videoSrc && (
                     <button
@@ -436,81 +525,13 @@ const tabGroups = [
       </div>
     </section>
 
-    <!-- HORIZONTALLY SCROLLABLE 25 ANIMATION STYLES CAROUSEL (ALL 25!) -->
-    <section class="bc-card p-5 sm:p-7 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
-            Update Gratis Member Lifetime · Sedang Disiapkan
-          </span>
-          <h2 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
-            Roadmap 25 Gaya Animasi + Video Contoh
-          </h2>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="flex items-center gap-1.5">
-            <button
-              type="button"
-              id="style25-prev"
-              aria-label="Geser gaya ke kiri"
-              class="w-8 h-8 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.12] flex items-center justify-center cursor-pointer transition-colors"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
-            </button>
-            <button
-              type="button"
-              id="style25-next"
-              aria-label="Geser gaya ke kanan"
-              class="w-8 h-8 rounded-full border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.12] flex items-center justify-center cursor-pointer transition-colors"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-            </button>
-          </div>
-          <a href={user ? '/akses?step=gaya-25' : '/studio/lifetime-all-access'} class="btn-ink text-xs px-4 py-2">
-            {user ? 'Lihat Semua 25' : `Amankan ${lifetimePrice}`}
-          </a>
-        </div>
-      </div>
-
-      <div
-        id="style25-carousel"
-        class="bc-scroll-x flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3"
-      >
-        {ANIMATION_25_STYLES.map((st) => (
-          <div
-            class={`relative w-[150px] sm:w-[168px] shrink-0 snap-start aspect-[9/16] rounded-2xl overflow-hidden bg-gradient-to-br ${st.gradient} p-3 flex flex-col justify-between text-white border border-slate-200 dark:border-white/10 shadow-sm`}
-          >
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm">
-                {st.num}
-              </span>
-              <span class="text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full bg-white/90 text-slate-900">
-                {st.status === 'ready' ? 'Rilis' : 'Ongoing'}
-              </span>
-            </div>
-
-            <div class="space-y-1">
-              <div class="text-[9px] font-bold uppercase tracking-wider text-white/80">{st.category}</div>
-              <div class="font-display text-xs font-extrabold leading-tight drop-shadow">{st.name}</div>
-              <p class="text-[10px] text-white/85 leading-snug line-clamp-2">{st.bestFor}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-        <span>Geser horizontal atau gunakan panah untuk melihat ke-25 gaya animasi.</span>
-        <span class="font-mono font-bold">25 Gaya</span>
-      </div>
-    </section>
-
     <!-- Minimal 4-Step Flow Strip -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       {[
         { num: '01', title: 'Checkout Lynk.id', desc: `Sekali bayar ${lifetimePrice}.` },
         { num: '02', title: 'Akses Aktif', desc: 'Otomatis terdaftar ke email Anda.' },
-        { num: '03', title: 'Masuk Portal Member', desc: 'Ikuti 7 langkah & pilih 6 akun.' },
-        { num: '04', title: 'Update Gratis', desc: 'Skill baru & 25 gaya langsung masuk.' },
+        { num: '03', title: 'Masuk Portal Member', desc: 'Buka 41 SKILL.md & 25 Gaya 3D.' },
+        { num: '04', title: 'Update Gratis', desc: 'Semua pembaruan masuk otomatis.' },
       ].map((step) => (
         <div class="p-4 rounded-2xl bc-card space-y-1">
           <span class="font-mono text-[10px] font-black text-ember">{step.num}</span>
@@ -555,7 +576,6 @@ const tabGroups = [
   <Footer />
 
   <script>
-    // Segmented Cluster Tabs
     const tabBtns = document.querySelectorAll('.studio-tab-btn');
     const panels = document.querySelectorAll('.studio-tab-panel');
 
@@ -590,7 +610,7 @@ const tabGroups = [
       });
     });
 
-    // Inline Tap-to-Play Real Video Previews (Auto-pause siblings)
+    // Inline Tap-to-Play Demo Videos (Auto-pause siblings)
     document.querySelectorAll('[data-video-card]').forEach((card) => {
       const video = card.querySelector('video');
       const toggle = card.querySelector('[data-video-toggle]');
@@ -613,11 +633,8 @@ const tabGroups = [
         e.stopPropagation();
         if (video.paused) {
           pauseAllVideos(video);
-          video.muted = false;
-          video.play().catch(() => {
-            video.muted = true;
-            video.play().catch(() => {});
-          });
+          video.muted = true;
+          video.play().catch(() => {});
         } else {
           video.pause();
         }
@@ -634,10 +651,10 @@ const tabGroups = [
     const nextBtn = document.getElementById('style25-next');
 
     prevBtn?.addEventListener('click', () => {
-      carousel?.scrollBy({ left: -360, behavior: 'smooth' });
+      carousel?.scrollBy({ left: -400, behavior: 'smooth' });
     });
     nextBtn?.addEventListener('click', () => {
-      carousel?.scrollBy({ left: 360, behavior: 'smooth' });
+      carousel?.scrollBy({ left: 400, behavior: 'smooth' });
     });
   </script>
 </Layout>
