@@ -55,7 +55,7 @@ const {
     <div id="bc-nav-loader" aria-hidden="true"></div>
     <div id="bc-nav-pill" role="status" aria-live="polite">
       <span class="bc-spin-ring" aria-hidden="true"></span>
-      <span>Memuat...</span>
+      <span id="bc-nav-pill-text">Memuat...</span>
     </div>
 
     <slot />
@@ -473,17 +473,22 @@ const {
         toggleBtn.querySelector('.pw-eye-closed')?.classList.toggle('hidden', !willShow);
       });
 
-      // Lightweight GPU-composited Navigation & Action Loader (zero lag)
+      // Lightweight GPU-composited Navigation, Download & Video Buffering Loader (zero lag)
       const navLoader = document.getElementById('bc-nav-loader');
       const navPill = document.getElementById('bc-nav-pill');
+      const navPillText = document.getElementById('bc-nav-pill-text');
       let loaderTrickle: number | null = null;
       let pillTimer: number | null = null;
+      let safetyTimer: number | null = null;
       let loaderProgress = 0;
 
-      function startLoader() {
+      function startLoader(label = 'Memuat...', immediatePill = false) {
         if (!navLoader) return;
         if (loaderTrickle) clearInterval(loaderTrickle);
         if (pillTimer) clearTimeout(pillTimer);
+        if (safetyTimer) clearTimeout(safetyTimer);
+        if (navPillText) navPillText.textContent = label;
+
         loaderProgress = 0.24;
         navLoader.classList.add('is-active');
         navLoader.style.transform = `scaleX(${loaderProgress})`;
@@ -493,10 +498,19 @@ const {
           navLoader.style.transform = `scaleX(${loaderProgress})`;
         }, 220);
 
-        // Only reveal the corner pill if loading takes > 240ms so instant loads never flicker
-        pillTimer = window.setTimeout(() => {
+        if (immediatePill) {
           navPill?.classList.add('is-visible');
-        }, 240);
+        } else {
+          // Only reveal the corner pill if loading takes > 240ms so instant loads never flicker
+          pillTimer = window.setTimeout(() => {
+            navPill?.classList.add('is-visible');
+          }, 240);
+        }
+
+        // Failsafe auto-stop so loader can never get stuck on cancelled requests
+        safetyTimer = window.setTimeout(() => {
+          stopLoader();
+        }, 12000);
       }
 
       function stopLoader() {
@@ -508,6 +522,10 @@ const {
           clearTimeout(pillTimer);
           pillTimer = null;
         }
+        if (safetyTimer) {
+          clearTimeout(safetyTimer);
+          safetyTimer = null;
+        }
         navPill?.classList.remove('is-visible');
         if (!navLoader || !navLoader.classList.contains('is-active')) return;
         navLoader.style.transform = 'scaleX(1)';
@@ -516,6 +534,7 @@ const {
           window.setTimeout(() => {
             if (!navLoader.classList.contains('is-active')) {
               navLoader.style.transform = 'scaleX(0)';
+              if (navPillText) navPillText.textContent = 'Memuat...';
             }
           }, 180);
         }, 120);
@@ -524,23 +543,93 @@ const {
       (window as any).__bcLoadingStart = startLoader;
       (window as any).__bcLoadingDone = stopLoader;
 
-      // Trigger loader on internal page link clicks
+      // Trigger loader on internal page link clicks & file downloads (.md)
       document.addEventListener('click', (e) => {
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         const anchor = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null;
         if (!anchor) return;
         if (anchor.target && anchor.target !== '_self') return;
-        if (anchor.hasAttribute('download')) return;
         const href = anchor.getAttribute('href') || '';
         if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
         try {
           const targetUrl = new URL(anchor.href, window.location.origin);
           if (targetUrl.origin !== window.location.origin) return;
+
+          // Special smooth download feedback for SKILL.md downloads (browser doesn't navigate away)
+          if (anchor.hasAttribute('download') || targetUrl.pathname.startsWith('/api/access/download/')) {
+            startLoader('Mengunduh .md...', true);
+            anchor.classList.add('opacity-70');
+            window.setTimeout(() => {
+              anchor.classList.remove('opacity-70');
+              stopLoader();
+            }, 1400);
+            return;
+          }
+
           if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
           startLoader();
         } catch {
           // ignore malformed href
         }
+      });
+
+      // Global Video Buffering Spinner (zero-delay feedback while MP4 buffers over network)
+      function getVideoWrapper(video: HTMLVideoElement): HTMLElement | null {
+        return (
+          (video.closest('[data-video-card], [data-portal-video], #doc-demo-player') as HTMLElement | null) ||
+          video.parentElement
+        );
+      }
+
+      function setVideoLoading(video: HTMLVideoElement, loading: boolean) {
+        const wrap = getVideoWrapper(video);
+        if (!wrap) return;
+        wrap.classList.toggle('bc-vid-loading', loading);
+      }
+
+      // Immediate 0ms spinner feedback when user clicks Play on an unbuffered video
+      document.addEventListener(
+        'click',
+        (e) => {
+          const btn = (e.target as HTMLElement).closest('[data-video-toggle], [data-pv-toggle], #doc-demo-toggle');
+          if (!btn) return;
+          const wrap = btn.closest('[data-video-card], [data-portal-video], #doc-demo-player') || btn.parentElement;
+          const vid = wrap?.querySelector('video') as HTMLVideoElement | null;
+          if (!vid) return;
+          if (vid.paused && vid.readyState < 3) {
+            setVideoLoading(vid, true);
+            window.setTimeout(() => {
+              if (vid.paused || vid.readyState >= 3) setVideoLoading(vid, false);
+            }, 6000);
+          }
+        },
+        true
+      );
+
+      document.addEventListener(
+        'waiting',
+        (e) => {
+          if (e.target instanceof HTMLVideoElement) setVideoLoading(e.target, true);
+        },
+        true
+      );
+      document.addEventListener(
+        'stalled',
+        (e) => {
+          if (e.target instanceof HTMLVideoElement && !e.target.paused && e.target.readyState < 3) {
+            setVideoLoading(e.target, true);
+          }
+        },
+        true
+      );
+      ['playing', 'canplay', 'pause', 'ended', 'error'].forEach((evName) => {
+        document.addEventListener(
+          evName,
+          (e) => {
+            if (e.target instanceof HTMLVideoElement) setVideoLoading(e.target, false);
+          },
+          true
+        );
       });
 
       // Trigger loader on standard POST/GET form submissions (e.g., logout)

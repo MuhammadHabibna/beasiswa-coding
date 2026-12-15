@@ -109,6 +109,48 @@
   }
 }
 
+/* Lightweight Video Buffering Spinner Overlay (GPU-only, zero DOM bloat) */
+.bc-vid-loading::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 999px;
+  background: rgba(15, 17, 23, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  z-index: 25;
+  pointer-events: none;
+}
+
+.bc-vid-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.26);
+  border-top-color: #F97316;
+  z-index: 26;
+  pointer-events: none;
+  will-change: transform;
+  animation: bcSpin 0.65s linear infinite;
+}
+
+.bc-vid-loading .icon-play,
+.bc-vid-loading .icon-pause,
+.bc-vid-loading .pv-play,
+.bc-vid-loading .pv-pause,
+.bc-vid-loading #doc-demo-play,
+.bc-vid-loading #doc-demo-pause {
+  opacity: 0;
+}
+
 /* Executive Editorial Buttons (Adaptive Light + Dark) */
 .btn-ink {
   @apply inline-flex items-center justify-center rounded-full font-bold transition-all duration-200 cursor-pointer bg-[#111318] text-white hover:bg-[#262B36] dark:bg-white dark:text-[#111318] dark:hover:bg-slate-200;
