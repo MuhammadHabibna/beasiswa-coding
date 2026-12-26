@@ -31,6 +31,10 @@ export function getContactWhatsApp(): string {
   return getEnv('CONTACT_WHATSAPP', '6285730470740');
 }
 
+export function getContactTikTokUrl(): string {
+  return 'https://www.tiktok.com/@muhammadhabibna';
+}
+
 export function getSiteUrl(request?: Request): string {
   if (request) {
     try {

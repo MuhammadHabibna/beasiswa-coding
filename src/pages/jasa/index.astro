@@ -2,9 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
-import { getContactWhatsApp } from '../../lib/supabase';
+import { getContactTikTokUrl } from '../../lib/supabase';
 
-const waNumber = getContactWhatsApp();
+const tiktokDmUrl = getContactTikTokUrl();
 
 const highlightPlatforms = [
   { key: 'youtube', label: 'YouTube', sub: 'Komentar, Reply, Transkrip' },
@@ -29,7 +29,7 @@ const extraPlatforms = [
 
 <Layout
   title="Jasa Scraping Media Sosial (YouTube, TikTok, IG, X & Lainnya) | BEACODE.HUB"
-  description="Jasa scraping komentar dan data publik YouTube, TikTok, Instagram, X (Twitter), Facebook, Threads, LinkedIn, Reddit, dan platform lainnya ke format CSV rapi. Mulai Rp 5/data via WhatsApp."
+  description="Jasa scraping komentar dan data publik YouTube, TikTok, Instagram, X (Twitter), Facebook, Threads, LinkedIn, Reddit, dan platform lainnya ke format CSV rapi. Mulai Rp 5/data via DM TikTok @muhammadhabibna."
 >
   <Navbar />
 
@@ -80,7 +80,7 @@ const extraPlatforms = [
       {[
         { step: '01', title: 'Pilih Platform & Link', desc: 'Pilih YouTube, TikTok, IG, X, atau 10+ platform lainnya lalu tempel URL target.' },
         { step: '02', title: 'Hitung Estimasi', desc: 'Otomatis hitung Rp 10/komentar atau promo Rp 5/komentar untuk 10.000+.' },
-        { step: '03', title: 'Kirim ke WhatsApp', desc: 'Kode pesanan (SCR-XXXXXX) tercatat dan langsung membuka chat WhatsApp.' },
+        { step: '03', title: 'Kirim via DM TikTok', desc: 'Kode pesanan (SCR-XXXXXX) tercatat & tersalin otomatis untuk ditempel ke DM @muhammadhabibna.' },
         { step: '04', title: 'Konfirmasi & Bayar', desc: 'Admin cek ketersediaan data publik pada link sebelum pembayaran dilakukan.' },
         { step: '05', title: 'Terima CSV / Excel', desc: 'File data rapi siap olah di Python, Pandas, SPSS, atau Excel.' },
       ].map((item) => (
@@ -98,7 +98,7 @@ const extraPlatforms = [
         <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.08] pb-4 gap-2">
           <div>
             <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Formulir &amp; Kalkulator Estimasi</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Data tercatat rapi lalu otomatis diarahkan ke WhatsApp Admin.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Data tercatat rapi, format pesan tersalin otomatis, lalu langsung diarahkan ke DM TikTok @muhammadhabibna.</p>
           </div>
           <span class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-lime-pill text-[#07080C] shrink-0">
             Promo 10K+ = Rp 5
@@ -225,13 +225,13 @@ const extraPlatforms = [
             />
           </div>
           <div class="space-y-1.5">
-            <label for="customer_whatsapp" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">4. Nomor WhatsApp Aktif</label>
+            <label for="customer_whatsapp" class="text-xs font-bold text-slate-700 dark:text-slate-300 block">4. Username TikTok Anda</label>
             <input
-              type="tel"
+              type="text"
               id="customer_whatsapp"
               name="customer_whatsapp"
               required
-              placeholder="08xxxxxxxxxx"
+              placeholder="@username_anda"
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#07080C] border border-slate-300 dark:border-white/15 focus:border-electric text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
             />
           </div>
@@ -263,7 +263,7 @@ const extraPlatforms = [
         <div id="order-feedback" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
 
         <button type="submit" id="order-submit-btn" class="btn-electric w-full py-3.5 text-sm font-extrabold gap-2">
-          <span>Simpan Pesanan &amp; Lanjut ke WhatsApp Admin</span>
+          <span>Simpan Pesanan &amp; Lanjut ke DM TikTok @muhammadhabibna</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
         </button>
       </form>
@@ -311,16 +311,16 @@ const extraPlatforms = [
             <li>Hanya melayani penarikan data dari postingan, video, atau profil yang bersifat publik (tanpa mengakses akun privat).</li>
             <li>Tersedia opsi <strong class="text-slate-900 dark:text-slate-200">anonimisasi username</strong> gratis untuk kepatuhan riset akademis dan privasi.</li>
             <li>Pembeli bertanggung jawab penuh atas penggunaan data dan dilarang menggunakannya untuk doxing, spam, atau pelanggaran hukum.</li>
-            <li>Admin akan mengonfirmasi jumlah data publik yang tersedia dan biaya final di WhatsApp sebelum pengerjaan dimulai.</li>
+            <li>Admin akan mengonfirmasi jumlah data publik yang tersedia dan biaya final via DM TikTok sebelum pengerjaan dimulai.</li>
           </ul>
           <div class="pt-2">
             <a
-              href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin BEACODE, saya mau konsultasi kebutuhan jasa scraping data media sosial.')}`}
+              href={tiktokDmUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-block text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+              class="inline-block text-xs font-bold text-slate-900 dark:text-white hover:text-electric dark:hover:text-sky-400 hover:underline"
             >
-              Butuh scraping format khusus? <span class="whitespace-nowrap">Chat WhatsApp 0857-3047-0740 -></span>
+              Butuh scraping format khusus? <span class="whitespace-nowrap">DM TikTok @muhammadhabibna -></span>
             </a>
           </div>
         </div>
@@ -379,7 +379,7 @@ const extraPlatforms = [
       bluesky: 'Bluesky mendukung penarikan postingan dan diskusi publik.',
       twitch: 'Twitch mendukung penarikan metadata channel dan klip publik.',
       telegram: 'Telegram mendukung penarikan riwayat pesan dari channel publik.',
-      other: 'Tulis nama platform publik dan link target Anda; admin akan mengecek keterbacaannya terlebih dahulu di WhatsApp.',
+      other: 'Tulis nama platform publik dan link target Anda; admin akan mengecek keterbacaannya terlebih dahulu melalui DM TikTok @muhammadhabibna.',
     };
 
     function getActivePlatform(): string {
@@ -478,32 +478,69 @@ const extraPlatforms = [
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal membuat pesanan.');
 
-        feedbackBox.className = 'p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-900 dark:text-emerald-200 space-y-2';
+        const dmTarget = String(data.dm_url || 'https://www.tiktok.com/@muhammadhabibna');
+        const dmText = String(data.dm_text || '');
+        let copied = false;
+        if (dmText && navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(dmText);
+            copied = true;
+          } catch {}
+        }
+
+        feedbackBox.className = 'p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-900 dark:text-emerald-200 space-y-2.5';
         feedbackBox.textContent = '';
+
         const infoDiv = document.createElement('div');
         infoDiv.appendChild(document.createTextNode('Pesanan tercatat dengan kode '));
         const codeStrong = document.createElement('strong');
         codeStrong.className = 'font-mono font-extrabold';
         codeStrong.textContent = String(data.order_code || '');
         infoDiv.appendChild(codeStrong);
-        infoDiv.appendChild(document.createTextNode('. Mengarahkan ke WhatsApp Admin...'));
-        const waAnchor = document.createElement('a');
-        waAnchor.href = String(data.wa_url || '#');
-        waAnchor.target = '_blank';
-        waAnchor.rel = 'noopener noreferrer';
-        waAnchor.className = 'inline-flex items-center gap-1.5 font-extrabold text-emerald-700 dark:text-lime-pill underline';
-        waAnchor.textContent = 'Klik di sini jika WhatsApp tidak otomatis terbuka';
+        infoDiv.appendChild(
+          document.createTextNode(
+            copied
+              ? '. Format pesan sudah otomatis tersalin ke clipboard! Tinggal tempel (Paste) di DM TikTok @muhammadhabibna.'
+              : '. Silakan salin format pesan di bawah lalu kirim melalui DM TikTok @muhammadhabibna.'
+          )
+        );
         feedbackBox.appendChild(infoDiv);
-        feedbackBox.appendChild(waAnchor);
+
+        const actionRow = document.createElement('div');
+        actionRow.className = 'flex flex-wrap items-center gap-2 pt-0.5';
+
+        const dmAnchor = document.createElement('a');
+        dmAnchor.href = dmTarget;
+        dmAnchor.target = '_blank';
+        dmAnchor.rel = 'noopener noreferrer';
+        dmAnchor.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs';
+        dmAnchor.textContent = 'Buka DM TikTok @muhammadhabibna';
+        actionRow.appendChild(dmAnchor);
+
+        if (dmText) {
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-white/10 border border-emerald-300 dark:border-emerald-400/30 text-emerald-900 dark:text-emerald-200 font-bold text-xs cursor-pointer';
+          copyBtn.textContent = copied ? 'Tersalin (Salin Ulang)' : 'Salin Format Pesan DM';
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(dmText);
+              copyBtn.textContent = 'Tersalin ke Clipboard!';
+            } catch {}
+          });
+          actionRow.appendChild(copyBtn);
+        }
+
+        feedbackBox.appendChild(actionRow);
         feedbackBox.classList.remove('hidden');
-        window.open(data.wa_url, '_blank', 'noopener,noreferrer');
+        window.open(dmTarget, '_blank', 'noopener,noreferrer');
       } catch (err: any) {
         feedbackBox.className = 'p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200';
         feedbackBox.textContent = err.message || 'Terjadi kesalahan jaringan.';
         feedbackBox.classList.remove('hidden');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = '<span>Simpan Pesanan &amp; Lanjut ke WhatsApp Admin</span>';
+        submitBtn.innerHTML = '<span>Simpan Pesanan &amp; Lanjut ke DM TikTok @muhammadhabibna</span>';
       }
     });
 

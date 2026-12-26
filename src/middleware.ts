@@ -158,7 +158,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
             }
             return redirect(
               '/akses/login?error=' +
-                encodeURIComponent('Akun Anda sedang dinonaktifkan oleh admin. Hubungi WhatsApp resmi.')
+                encodeURIComponent('Akun Anda sedang dinonaktifkan oleh admin. Hubungi DM TikTok @muhammadhabibna.')
             );
           }
 
@@ -201,7 +201,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
               if (current.is_blocked) {
                 locals.deviceBlocked = true;
                 locals.deviceBlockReason =
-                  'Perangkat ini diblokir oleh admin. Hubungi WhatsApp admin jika Anda pemilik sah akun ini.';
+                  'Perangkat ini diblokir oleh admin. Hubungi admin melalui DM TikTok @muhammadhabibna jika Anda pemilik sah akun ini.';
               } else {
                 const ipChanged =
                   current.last_ip_hash &&
@@ -243,7 +243,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
               const activeCount = allDevices.filter((d) => !d.is_blocked).length;
               if (activeCount >= maxDevices) {
                 locals.deviceBlocked = true;
-                locals.deviceBlockReason = `Batas perangkat tercapai (${activeCount}/${maxDevices} perangkat aktif). Satu akun hanya berlaku untuk perangkat pribadi Anda. Hubungi admin via WhatsApp untuk reset perangkat jika Anda ganti laptop/HP.`;
+                locals.deviceBlockReason = `Batas perangkat tercapai (${activeCount}/${maxDevices} perangkat aktif). Satu akun hanya berlaku untuk perangkat pribadi Anda. Hubungi admin via DM TikTok @muhammadhabibna untuk reset perangkat jika Anda ganti laptop/HP.`;
                 await admin.from('access_logs').insert({
                   user_id: user.id,
                   email: emailLower,

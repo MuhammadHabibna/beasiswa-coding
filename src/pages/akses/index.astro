@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
-import { createSupabaseAdminClient, getContactWhatsApp } from '../../lib/supabase';
+import { createSupabaseAdminClient, getContactTikTokUrl } from '../../lib/supabase';
 import {
   getStudioPacks,
   getPublicSkillMetadata,
@@ -26,7 +26,7 @@ const mustChangePassword = Astro.locals.mustChangePassword;
 const entitlements = Astro.locals.entitlements || [];
 const deviceBlocked = Astro.locals.deviceBlocked;
 const deviceBlockReason = Astro.locals.deviceBlockReason;
-const waNumber = getContactWhatsApp();
+const tiktokDmUrl = getContactTikTokUrl();
 
 const [packs, allSkills, changelogs] = await Promise.all([
   getStudioPacks(false),
@@ -169,12 +169,12 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
         )}
         <div class="flex flex-wrap justify-center gap-3 pt-2">
           <a
-            href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Admin beacode, akun saya (${user.email}) terkena batas perangkat. Mohon bantu reset perangkat.`)}`}
+            href={tiktokDmUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="btn-ember px-6 py-3 text-xs font-extrabold"
           >
-            Hubungi Admin WhatsApp untuk Reset Perangkat
+            DM TikTok @muhammadhabibna untuk Reset Perangkat
           </a>
           <form method="POST" action="/api/auth/logout">
             <button type="submit" class="btn-ghost-dark px-5 py-3 text-xs">Keluar</button>
@@ -298,12 +298,12 @@ function highlightPlaceholders(raw: string): Array<{ text: string; isVar: boolea
                 </div>
                 <div class="flex items-center gap-2">
                   <a
-                    href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Admin beacode, saya member (${user.email}) ingin bertanya seputar Guide Studio AI.`)}`}
+                    href={tiktokDmUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white ml-auto"
                   >
-                    Bantuan WA
+                    DM TikTok (@muhammadhabibna)
                   </a>
                 </div>
               </div>

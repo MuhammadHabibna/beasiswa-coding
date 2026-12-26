@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import crypto from 'node:crypto';
-import { createSupabaseAdminClient, getContactWhatsApp } from '../../lib/supabase';
+import { createSupabaseAdminClient, getContactTikTokUrl } from '../../lib/supabase';
 import { checkRateLimit } from '../../lib/security';
 
 const ALLOWED_PLATFORMS: Record<string, string> = {
@@ -26,7 +26,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (!rl.allowed) {
     return new Response(
       JSON.stringify({
-        error: `Terlalu banyak permintaan pesanan. Coba lagi dalam ${rl.retryAfter} detik atau hubungi WhatsApp langsung.`,
+        error: `Terlalu banyak permintaan pesanan. Coba lagi dalam ${rl.retryAfter} detik atau hubungi via DM TikTok @muhammadhabibna.`,
       }),
       { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) } }
     );
@@ -34,7 +34,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const body = await request.json().catch(() => ({}));
   const customerName = String(body.customer_name || '').trim().slice(0, 120);
-  const customerWhatsapp = String(body.customer_whatsapp || '').trim().slice(0, 30);
+  const customerWhatsapp = String(body.customer_whatsapp || '').trim().slice(0, 60);
   const platform = String(body.platform || 'youtube').trim().toLowerCase();
   const customPlatformName = String(body.custom_platform || '').trim().slice(0, 60);
   const targetUrls = String(body.target_urls || '').trim().slice(0, 2000);
@@ -47,7 +47,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   if (!customerName || !customerWhatsapp || !targetUrls) {
     return new Response(
-      JSON.stringify({ error: 'Nama, nomor WhatsApp, dan link target wajib diisi.' }),
+      JSON.stringify({ error: 'Nama, username TikTok / kontak Anda, dan link target wajib diisi.' }),
       { status: 400, headers: { 'Content-Type': 'application/json' } }
     );
   }
@@ -86,12 +86,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     });
   }
 
-  const waTarget = getContactWhatsApp();
+  const tiktokUrl = getContactTikTokUrl();
   const formattedTotal = 'Rp ' + estimatedTotal.toLocaleString('id-ID');
-  const waText = [
-    `Halo Admin beacode, saya ingin pesan Jasa Scraping Data Media Sosial:`,
+  const dmText = [
+    `Halo Admin @muhammadhabibna, saya ingin pesan Jasa Scraping Data Media Sosial:`,
     `Kode Pesanan: ${orderCode}`,
     `Nama: ${customerName}`,
+    `Username TikTok / Kontak: ${customerWhatsapp}`,
     `Platform: ${platformDisplay}`,
     `Target Jumlah: ${commentQty.toLocaleString('id-ID')} data/komentar (Rp ${unitPrice}/item)`,
     `Estimasi Total: ${formattedTotal}`,
@@ -104,15 +105,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
     .filter(Boolean)
     .join('\n');
 
-  const waUrl = `https://wa.me/${waTarget}?text=${encodeURIComponent(waText)}`;
-
   return new Response(
     JSON.stringify({
       ok: true,
       order_code: orderCode,
       unit_price_idr: unitPrice,
       estimated_total_idr: estimatedTotal,
-      wa_url: waUrl,
+      dm_url: tiktokUrl,
+      dm_text: dmText,
     }),
     { status: 200, headers: { 'Content-Type': 'application/json' } }
   );

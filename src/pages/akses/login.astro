@@ -2,13 +2,13 @@
 import Layout from '../../layouts/Layout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
-import { getContactWhatsApp } from '../../lib/supabase';
+import { getContactTikTokUrl } from '../../lib/supabase';
 
 const nextUrl = Astro.url.searchParams.get('next') || '/akses';
 const errorParam = Astro.url.searchParams.get('error') || '';
 const modeParam = Astro.url.searchParams.get('mode') || 'password';
 const initialMode = modeParam === 'activate' ? 'activate' : 'password';
-const waNumber = getContactWhatsApp();
+const tiktokDmUrl = getContactTikTokUrl();
 ---
 
 <Layout
@@ -242,12 +242,12 @@ const waNumber = getContactWhatsApp();
         <p>
           Sudah bayar di Lynk.id tapi kendala aktivasi?{' '}
           <a
-            href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Halo Admin BEACODE, saya sudah bayar Lifetime Studio AI di Lynk.id. Mohon bantu aktivasi akses portal /akses untuk email saya:')}`}
+            href={tiktokDmUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-emerald-700 dark:text-emerald-400 font-bold hover:underline"
+            class="text-slate-900 dark:text-white font-bold hover:underline"
           >
-            Konfirmasi via WhatsApp
+            DM TikTok @muhammadhabibna
           </a>
         </p>
       </div>

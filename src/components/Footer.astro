@@ -1,7 +1,6 @@
 ---
-import { getContactWhatsApp } from '../lib/supabase';
-const wa = getContactWhatsApp();
-const waLink = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin beacode, saya ingin bertanya tentang Studio AI Lifetime Rp 39rb / Jasa Scraping.')}`;
+import { getContactTikTokUrl } from '../lib/supabase';
+const tiktokDmUrl = getContactTikTokUrl();
 ---
 
 <footer class="bg-white dark:bg-[#05060A] border-t border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-400 pt-14 pb-24 md:pb-12 px-4 transition-colors">
@@ -22,8 +21,11 @@ const waLink = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin beacod
           Portal panduan dan 41 SKILL.md produksi animasi AI (Lifetime All-Access Rp 39.000 untuk 6 style akun + 25 gaya animasi 3D), jasa scraping komentar untuk riset, katalog source code Lynk.id, dan informasi beasiswa IT gratis.
         </p>
         <div class="flex flex-wrap gap-2 pt-1">
-          <a href={waLink} target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 dark:hover:bg-emerald-500/25 transition-colors">
-            WhatsApp: 0857-3047-0740
+          <a href={tiktokDmUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.73a8.19 8.19 0 004.76 1.52v-3.4a4.85 4.85 0 01-1-.16z" />
+            </svg>
+            <span>DM TikTok: @muhammadhabibna</span>
           </a>
         </div>
       </div>
@@ -59,7 +61,7 @@ const waLink = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin beacod
     </div>
 
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
-      <p>beacode.vercel.app | Transaksi produk digital melalui Lynk.id, koordinasi jasa melalui WhatsApp resmi.</p>
+      <p>beacode.vercel.app | Transaksi produk digital melalui Lynk.id, koordinasi jasa &amp; bantuan melalui DM TikTok @muhammadhabibna.</p>
       <p>Akses Lifetime berlaku selama platform beroperasi. 1 akun hanya untuk penggunaan pribadi.</p>
     </div>
   </div>
