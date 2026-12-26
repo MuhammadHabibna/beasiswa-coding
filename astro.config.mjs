@@ -14,6 +14,8 @@ export default defineConfig({
   }),
   security: {
     allowedDomains: [
+      { hostname: 'beacode.web.id', protocol: 'https' },
+      { hostname: 'www.beacode.web.id', protocol: 'https' },
       { hostname: 'beacode.vercel.app', protocol: 'https' },
       { hostname: '**.vercel.app', protocol: 'https' },
       { hostname: 'localhost', protocol: 'http' },

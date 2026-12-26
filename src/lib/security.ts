@@ -132,6 +132,8 @@ export function verifyCsrfOrigin(request: Request): { ok: boolean; reason?: stri
   if (rawHost && !/[/\\]/.test(rawHost)) {
     const hostOnly = rawHost.split(':')[0];
     if (
+      hostOnly === 'beacode.web.id' ||
+      hostOnly === 'www.beacode.web.id' ||
       hostOnly === 'beacode.vercel.app' ||
       hostOnly.endsWith('.vercel.app') ||
       hostOnly === 'localhost' ||
