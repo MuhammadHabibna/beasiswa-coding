@@ -27,10 +27,6 @@ export function getAdminEmail(): string {
   return getEnv('ADMIN_EMAIL', 'zenmatho62@gmail.com').toLowerCase();
 }
 
-export function getContactWhatsApp(): string {
-  return getEnv('CONTACT_WHATSAPP', '6285730470740');
-}
-
 export function getContactTikTokUrl(): string {
   return 'https://www.tiktok.com/@muhammadhabibna';
 }
