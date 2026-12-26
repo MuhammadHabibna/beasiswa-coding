@@ -1,77 +1,688 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
-import AboutProgram from '../components/AboutProgram.astro';
-import Benefits from '../components/Benefits.astro';
-import LearningPaths from '../components/LearningPaths.astro';
-import Requirements from '../components/Requirements.astro';
-import Timeline from '../components/Timeline.astro';
-import SelectionProcess from '../components/SelectionProcess.astro';
-import Gamification from '../components/Gamification.astro';
-import FAQ from '../components/FAQ.astro';
-import CTABand from '../components/CTABand.astro';
 import Footer from '../components/Footer.astro';
 import { pijak2027 } from '../data/programs';
 import { getScholarshipPrograms } from '../lib/catalog';
+
 const liveList = await getScholarshipPrograms();
 const livePijak = liveList.find((s) => s.id === 'pijak-2027');
 const pijakCta = livePijak?.cta_link || pijak2027.ctaLink;
-const pijakBadge = livePijak?.badge || 'Pendaftaran Terbuka';
+const pijakBadge = livePijak?.badge || 'Pendaftaran Dibuka';
+const pijakDeadlineLabel = livePijak?.deadline_label || 'Tutup 31 Desember 2026';
+const pijakDeadlineIso = livePijak?.deadline_iso || pijak2027.deadlineISO;
+
+const benefits = [
+  {
+    tag: 'Biaya Rp 0',
+    title: '100% Gratis Online',
+    desc: 'Seluruh akses belajar dari modul dasar hingga kelulusan program intensif bebas biaya tanpa pungutan apa pun.',
+  },
+  {
+    tag: 'Kurikulum Global',
+    title: 'AI-Native Web Dev',
+    desc: 'Gabungan kurikulum IBM SkillsBuild (Prompting, Vibe Coding, AI Ethics) dan Dicoding (JavaScript, React, Back-End).',
+  },
+  {
+    tag: 'Sertifikasi Resmi',
+    title: 'Sertifikat & Portofolio',
+    desc: 'Raih sertifikat resmi di setiap modul IBM SkillsBuild dan Dicoding, plus portofolio nyata lewat Capstone Project.',
+  },
+  {
+    tag: 'Akses & Mentoring',
+    title: 'Bimbingan Expert & Akses Lama',
+    desc: 'Belajar fleksibel secara self-paced, dilengkapi mentoring praktisi industri, soft skills karier, dan akses materi jangka panjang.',
+  },
+];
+
+const mechanismSteps = [
+  {
+    num: '01',
+    title: 'Self-Paced Online',
+    desc: 'Belajar mandiri kapan saja melalui platform IBM SkillsBuild dan Dicoding Academy sesuai jadwal Anda.',
+  },
+  {
+    num: '02',
+    title: 'Kurikulum Berjenjang',
+    desc: 'Dimulai dari Beasiswa Pemula (AI & Prompting), lalu naik ke Beasiswa Intensif (Vokasi) atau Progresif (Umum).',
+  },
+  {
+    num: '03',
+    title: 'Mentoring & Soft Skills',
+    desc: 'Peserta Intensif mendapat sesi bimbingan expert, growth mindset, komunikasi, hingga persiapan wawancara kerja.',
+  },
+  {
+    num: '04',
+    title: 'Capstone & Sertifikat',
+    desc: 'Bangun proyek aplikasi web berkelompok berstandar industri dan raih transkrip serta sertifikat kompetensi resmi.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Apakah Beasiswa Pijak 2027 benar-benar 100% gratis?',
+    a: 'Ya, seluruh proses pendaftaran, kelas di IBM SkillsBuild, kelas di Dicoding Academy, mentoring, hingga sertifikat kelulusan 100% gratis tanpa biaya tersembunyi.',
+  },
+  {
+    q: 'Apa syarat terpenting agar pendaftaran saya terhitung valid?',
+    a: 'Setelah mendaftar di Dicoding, Anda WAJIB menyelesaikan minimal 1 (satu) course di IBM SkillsBuild melalui link organisasi Dicoding yang tampil di dashboard pendaftaran.',
+  },
+  {
+    q: 'Siapa saja yang boleh mendaftar Pijak 2027?',
+    a: 'Warga Negara Indonesia (WNI) yang tidak sedang aktif mengikuti beasiswa lain di Dicoding. Tersedia jalur Beasiswa Intensif (khusus siswa SMK & mahasiswa vokasi D1-D4) dan jalur Beasiswa Progresif (umum, fresh graduate, dan profesional usia 18-34 tahun).',
+  },
+  {
+    q: 'Apakah pemula tanpa pengalaman coding boleh ikut?',
+    a: 'Sangat boleh. Kurikulum disusun mulai dari tingkat paling dasar (Beasiswa Pemula: AI Literacy, Prompting, Vibe Coding, dan dasar Web Development).',
+  },
+  {
+    q: 'Apakah saya bisa juga mendaftar AI Camp DBS Foundation?',
+    a: 'Ketentuan Dicoding mensyaratkan peserta tidak sedang aktif di dua program beasiswa intensif Dicoding secara bersamaan. Anda dapat membandingkan kedua program dan memilih yang paling sesuai dengan target karier Anda.',
+  },
+];
 ---
 
-<Layout 
-    title="Panduan Lengkap Beasiswa Pijak 2027 (IBM SkillsBuild x Dicoding) | Beacode Hub"
-    description="Informasi lengkap kurikulum, syarat wajib IBM SkillsBuild, tahapan seleksi, jadwal, dan challenge hadiah Beasiswa Pijak 2027 bersama Dicoding."
+<Layout
+  title="Beasiswa Pijak 2027 Gratis Bersertifikat (IBM SkillsBuild x Dicoding) | BEACODE.HUB"
+  description="Informasi ringkas dan lengkap Beasiswa Pijak 2027 bersama IBM SkillsBuild dan Dicoding: syarat wajib 1 course IBM, mekanisme belajar, 3 jenjang kurikulum, timeline, benefit, dan link pendaftaran resmi."
 >
-    <Navbar />
-    <main class="pt-16">
-        <!-- Dedicated Program Breadcrumb Subheader -->
-        <section class="bg-white dark:bg-[#0C0E14] text-slate-900 dark:text-white py-12 sm:py-16 px-4 border-b border-slate-200 dark:border-white/10">
-            <div class="max-w-7xl mx-auto px-0 sm:px-2">
-                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold mb-4">
-                    <a href="/" class="hover:text-slate-900 dark:hover:text-white transition-colors">Beranda</a>
-                    <span>/</span>
-                    <a href="/#beasiswa" class="hover:text-slate-900 dark:hover:text-white transition-colors">Beasiswa</a>
-                    <span>/</span>
-                    <span class="text-electric dark:text-sky-400">Pijak 2027</span>
-                </div>
+  <Navbar />
 
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                    <div class="max-w-2xl space-y-2.5">
-                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-bold">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            {pijakBadge} • Kuota 60.000 Peserta
-                        </div>
-                        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                            Beasiswa Pijak 2027 (IBM SkillsBuild x Dicoding)
-                        </h1>
-                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                            Panduan terperinci mengenai syarat wajib penyelesaian minimal 1 course di IBM SkillsBuild, jalur Beasiswa Pemula, Intensif Vokasi, Progresif, dan jadwal seleksi hingga 2027.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3 shrink-0">
-                        <a href={pijakCta} target="_blank" rel="noopener noreferrer" class="btn-electric px-6 py-3.5 text-sm font-bold shadow-md">
-                            Daftar Resmi Pijak 2027
-                        </a>
-                        <a href="#path" class="btn-ghost-dark px-5 py-3.5 text-sm">
-                            Lihat Kurikulum
-                        </a>
-                    </div>
-                </div>
+  <main class="pt-20 pb-16 px-3 sm:px-6 max-w-[1280px] mx-auto space-y-10">
+
+    <!-- Top Breadcrumb + Dual Scholarship Switcher -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-slate-900 dark:hover:text-white transition-colors">Beranda</a>
+        <span>/</span>
+        <a href="/#beasiswa" class="hover:text-slate-900 dark:hover:text-white transition-colors">Beasiswa Gratis</a>
+        <span>/</span>
+        <span class="text-emerald-700 dark:text-emerald-400 font-bold">Pijak 2027</span>
+      </nav>
+
+      <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#0F1117] border border-slate-200 dark:border-white/10 w-fit">
+        <a
+          href="/pijak-2027"
+          class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-xs"
+        >
+          Pijak 2027 (IBM)
+        </a>
+        <a
+          href="/ai-camp-2026"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+        >
+          AI Camp 2026 (DBS)
+        </a>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- HERO SECTION: DISTINCT COBALT-EMERALD + AI/CODING SVG VECTORS    -->
+    <!-- ================================================================ -->
+    <section class="relative rounded-[28px] overflow-hidden bg-gradient-to-br from-[#061830] via-[#0B2645] to-[#06272B] border border-emerald-400/25 shadow-2xl p-6 sm:p-10 text-white">
+      <div class="absolute inset-0 bc-sch-grid opacity-70 pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -top-24 right-0 w-[440px] h-[440px] rounded-full bg-emerald-400/20 blur-[120px] pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -bottom-24 left-0 w-[380px] h-[380px] rounded-full bg-blue-500/20 blur-[120px] pointer-events-none" aria-hidden="true"></div>
+
+      <!-- Decorative Vector SVG: AI Circuit & Code Brackets -->
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none select-none absolute right-2 bottom-0 w-72 h-72 text-emerald-300/15"
+        viewBox="0 0 300 300"
+        fill="none"
+      >
+        <circle cx="180" cy="160" r="108" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 6" />
+        <path d="M60 120H120L148 92H220M84 205H150L184 172H250" stroke="currentColor" stroke-width="1.6" />
+        <circle cx="60" cy="120" r="5" fill="currentColor" />
+        <circle cx="220" cy="92" r="6" fill="currentColor" />
+        <circle cx="84" cy="205" r="5" fill="currentColor" />
+        <circle cx="250" cy="172" r="6" fill="currentColor" />
+        <path d="M164 148L152 160L164 172M196 148L208 160L196 172M184 144L176 176" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400 text-[#061B1A] text-[11px] font-black uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#061B1A] animate-pulse"></span>
+              {pijakBadge}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-mono font-bold text-amber-200">
+              Sisa Waktu: <span id="pijak-hero-countdown" class="text-white">--h --j --m</span>
+            </span>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-300">
+              IBM SkillsBuild x Dicoding Indonesia
             </div>
-        </section>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.08] text-white">
+              Beasiswa Pijak 2027:<br />
+              <span class="text-emerald-300">AI-Native Web Developer</span>
+            </h1>
+            <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed max-w-2xl">
+              Program beasiswa coding dan Artificial Intelligence <strong class="text-white">100% gratis bersertifikat resmi</strong> untuk <strong class="text-white">60.000 talenta digital Indonesia</strong>. Pelajari Prompting, Vibe Coding, JavaScript, React, hingga IBM Agentic Coding secara online dari nol.
+            </p>
+          </div>
 
-        <div class="bg-[#F8FAFC] text-slate-900">
-            <AboutProgram />
-            <Benefits />
-            <LearningPaths />
-            <Requirements />
-            <Timeline />
-            <SelectionProcess />
-            <Gamification />
-            <FAQ />
-            <CTABand />
+          <!-- 4 Quick Scannable Stat Pills -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
+            <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Biaya</div>
+              <div class="font-display text-base font-extrabold text-emerald-300 mt-0.5">100% Gratis</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Kuota</div>
+              <div class="font-display text-base font-extrabold text-white mt-0.5">60.000 Kursi</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Batas Daftar</div>
+              <div class="font-display text-sm font-extrabold text-amber-200 mt-0.5">{pijakDeadlineLabel}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Format</div>
+              <div class="font-display text-base font-extrabold text-sky-300 mt-0.5">Online Resmi</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href={pijakCta}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-scholarship-cta px-7 py-3.5 text-sm gap-2"
+            >
+              <span>Daftar Gratis Pijak 2027</span>
+              <svg class="w-4 h-4 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </a>
+            <a
+              href="#syarat-wajib"
+              class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors"
+            >
+              Cek Syarat Wajib IBM
+            </a>
+            <a
+              href={pijak2027.faqLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-bold text-slate-300 hover:text-white underline underline-offset-4 px-2 py-2"
+            >
+              FAQ Resmi Dicoding
+            </a>
+          </div>
         </div>
-    </main>
-    <Footer />
+
+        <!-- Right Visual Banner -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-2xl overflow-hidden border border-white/20 bg-[#0A1324] shadow-2xl">
+            <img
+              src={pijak2027.image}
+              alt="Beasiswa Pijak 2027 IBM SkillsBuild x Dicoding"
+              class="w-full aspect-[16/11] object-cover"
+              loading="eager"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none"></div>
+            <div class="absolute inset-x-3 bottom-3 p-3 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-300">Sertifikasi Global</div>
+                <div class="font-bold text-white">IBM SkillsBuild + Dicoding Academy</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-400 text-[#061B1A] text-[10px] font-black uppercase shrink-0">
+                Terbuka
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 1: PENJELASAN SINGKAT & 4 BENEFIT UTAMA                  -->
+    <!-- ================================================================ -->
+    <section class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Kenapa Wajib Ikut?</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-0.5">
+            Benefit Utama Beasiswa Pijak 2027
+          </h2>
+        </div>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Melanjutkan 20.000+ lulusan batch sebelumnya</span>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {benefits.map((b) => (
+          <div class="bc-card p-5 space-y-2.5 hover:border-emerald-500/40 transition-colors">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 text-[10px] font-extrabold uppercase tracking-wider">
+              {b.tag}
+            </span>
+            <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">{b.title}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{b.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 2: SYARAT WAJIB IBM SKILLSBUILD + CONTOH FOTO DASHBOARD  -->
+    <!-- ================================================================ -->
+    <section
+      id="syarat-wajib"
+      class="scroll-mt-24 rounded-[26px] bg-gradient-to-br from-amber-50 via-white to-emerald-50/70 dark:from-amber-500/10 dark:via-[#0F1117] dark:to-emerald-500/10 border-2 border-amber-300/90 dark:border-amber-500/35 p-5 sm:p-8 shadow-sm"
+    >
+      <div class="grid lg:grid-cols-12 gap-7 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-200/80 dark:bg-amber-500/20 text-amber-950 dark:text-amber-200 text-[11px] font-black uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 animate-pulse"></span>
+            Syarat Wajib Validasi Pendaftaran
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+            WAJIB Menyelesaikan Minimal 1 Course di IBM SkillsBuild
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Mengisi formulir di Dicoding saja <strong>belum cukup</strong>. Agar akun Anda lolos verifikasi seleksi Beasiswa Intensif maupun Progresif, segera login ke IBM SkillsBuild melalui link organisasi di dashboard Pijak dan tuntaskan minimal <strong>1 (satu) course</strong>.
+          </p>
+
+          <div class="p-4 rounded-xl bg-white dark:bg-[#0B0E16] border border-amber-200 dark:border-white/10 space-y-2 text-xs">
+            <div class="font-extrabold text-slate-900 dark:text-white">Contoh Course IBM SkillsBuild yang Cepat Diselesaikan:</div>
+            <ul class="space-y-1.5 text-slate-700 dark:text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                <span><strong>Mastering the Art of Prompting</strong> (sangat direkomendasikan untuk pemula)</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                <span><strong>Turn Ideas Into Prototypes With Vibe Coding</strong></span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                <span><strong>AI Ethics</strong> &amp; <strong>How IBM Bob and AI Tools Are Changing Solutions</strong></span>
+              </li>
+            </ul>
+            <p class="text-[11px] text-amber-800 dark:text-amber-300 pt-1 font-semibold">
+              Catatan: Jika Anda mengincar Beasiswa Intensif (Vokasi/SMK), selesaikan seluruh daftar 8 course IBM SkillsBuild yang tampil di dashboard.
+            </p>
+          </div>
+
+          <a
+            href={pijakCta}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-scholarship-cta px-6 py-3 text-xs sm:text-sm gap-2 w-full sm:w-auto"
+          >
+            <span>Daftar &amp; Mulai 1 Course IBM Sekarang</span>
+            <svg class="w-4 h-4 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#0B0E16] border border-slate-200 dark:border-white/10 shadow-md space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+              <span>Contoh Tampilan Dashboard Pijak (IBM SkillsBuild)</span>
+              <button
+                type="button"
+                data-zoom-src="/images/pijak_misi_guide.jpg"
+                data-zoom-caption="Contoh Dashboard Pijak 2027: Wajib Selesaikan Minimal 1 Course IBM SkillsBuild"
+                class="text-electric dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                Perbesar Foto
+              </button>
+            </div>
+            <button
+              type="button"
+              data-zoom-src="/images/pijak_misi_guide.jpg"
+              data-zoom-caption="Contoh Dashboard Pijak 2027: Wajib Selesaikan Minimal 1 Course IBM SkillsBuild"
+              class="block w-full rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-50 cursor-zoom-in group"
+            >
+              <img
+                src="/images/pijak_misi_guide.jpg"
+                alt="Contoh Tampilan Dashboard Selesaikan Course IBM SkillsBuild Pijak 2027"
+                class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                loading="lazy"
+              />
+            </button>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Klik gambar untuk memperbesar daftar link organisasi dan 8 course IBM SkillsBuild.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 3: MEKANISME PEMBELAJARAN & 3 JENJANG KURIKULUM          -->
+    <!-- ================================================================ -->
+    <section id="path" class="scroll-mt-24 space-y-6">
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">Mekanisme &amp; Alur Belajar</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Mekanisme Pembelajaran &amp; 3 Jenjang Beasiswa
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+          Dirancang 100% online agar bisa diikuti pelajar SMK, mahasiswa vokasi, maupun profesional tanpa mengganggu aktivitas harian.
+        </p>
+      </div>
+
+      <!-- 4-Step Learning Mechanism Strip -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {mechanismSteps.map((ms) => (
+          <div class="bc-card-muted p-4 space-y-1.5">
+            <span class="font-mono text-xs font-black text-emerald-700 dark:text-emerald-400">TAHAP {ms.num}</span>
+            <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">{ms.title}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{ms.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- 3 Scholarship Tiers with Collapsible Course Lists -->
+      <div class="grid lg:grid-cols-3 gap-5 items-start">
+        {pijak2027.tracks.map((tr) => {
+          const isIntensive = tr.id === 'intensif';
+          return (
+            <article class={`bc-card p-5 sm:p-6 space-y-4 flex flex-col ${isIntensive ? 'ring-2 ring-emerald-500/60 dark:ring-emerald-400/50' : ''}`}>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                    isIntensive
+                      ? 'bg-emerald-600 text-white'
+                      : tr.id === 'pemula'
+                      ? 'bg-blue-50 text-electric dark:bg-blue-500/20 dark:text-sky-300'
+                      : 'bg-amber-50 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                  }`}>
+                    {tr.category}
+                  </span>
+                </div>
+                <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">{tr.name}</h3>
+                <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Target: {tr.target}</p>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{tr.summary}</p>
+              </div>
+
+              <details open={tr.id === 'pemula'} class="group rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10">
+                <summary class="list-none px-3.5 py-2.5 flex items-center justify-between text-xs font-extrabold text-slate-800 dark:text-slate-200 cursor-pointer select-none">
+                  <span>Lihat Daftar Kelas &amp; Materi</span>
+                  <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </summary>
+                <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-200/70 dark:border-white/10 space-y-3 text-xs">
+                  {tr.courses.map((grp) => (
+                    <div class="space-y-1.5">
+                      <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">{grp.category}</div>
+                      <ul class="space-y-1 text-slate-700 dark:text-slate-300">
+                        {grp.items.map((item) => (
+                          <li class="flex items-start gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                  {tr.bonus && (
+                    <div class="space-y-1 pt-2 border-t border-slate-200/60 dark:border-white/10">
+                      <div class="text-[10px] font-extrabold uppercase tracking-wider text-electric dark:text-sky-400">Kelas Bonus Lanjutan</div>
+                      <ul class="space-y-1 text-slate-700 dark:text-slate-300">
+                        {tr.bonus.map((item) => (
+                          <li class="flex items-start gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-electric mt-1.5 shrink-0"></span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {tr.nonTechnical && (
+                    <div class="space-y-1 pt-2 border-t border-slate-200/60 dark:border-white/10">
+                      <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">6 Kelas Soft Skills &amp; Karier</div>
+                      <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Growth Mindset, Manajemen Waktu &amp; Energi, Adaptabilitas, Kolaborasi Kerja, Public Speaking, dan Personal Branding + Interview.
+                      </p>
+                    </div>
+                  )}
+                  {tr.capstone && (
+                    <div class="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-[11px] text-emerald-900 dark:text-emerald-200 font-semibold">
+                      {tr.capstone}
+                    </div>
+                  )}
+                </div>
+              </details>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 4: TIMELINE + CARA DAFTAR 4 LANGKAH + KRITERIA           -->
+    <!-- ================================================================ -->
+    <section class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Timeline -->
+      <div class="lg:col-span-6 bc-card p-6 space-y-5">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Jadwal Resmi</span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            Timeline Beasiswa Pijak 2027
+          </h2>
+        </div>
+
+        <div class="space-y-4">
+          {pijak2027.timeline.map((t) => (
+            <div class="flex items-start gap-3.5">
+              <span class={`w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 mt-0.5 ${
+                t.badge
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-slate-900 dark:bg-white/15 text-white'
+              }`}>
+                {t.step}
+              </span>
+              <div class="space-y-0.5 pb-4 border-b border-slate-100 dark:border-white/[0.06] flex-1 last:border-b-0 last:pb-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">{t.title}</h3>
+                  {t.badge && (
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[10px] font-black uppercase">
+                      {t.badge}
+                    </span>
+                  )}
+                </div>
+                <div class="text-xs font-bold text-electric dark:text-sky-400">{t.date}</div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-0.5">{t.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Alur Pendaftaran 4 Langkah + Kriteria -->
+      <div class="lg:col-span-6 space-y-5">
+        <div class="bc-card p-6 space-y-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">Panduan Cepat</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+              Cara Daftar dalam 4 Langkah
+            </h2>
+          </div>
+
+          <ol class="space-y-3">
+            {pijak2027.selectionSteps.map((st) => (
+              <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-lg bg-[#111318] dark:bg-emerald-500 text-white dark:text-[#061B1A] text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
+                  {st.step}
+                </span>
+                <div class="space-y-0.5">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">{st.title}</div>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{st.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <a
+            href={pijakCta}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-scholarship-cta w-full py-3.5 text-sm gap-2"
+          >
+            <span>Mulai Langkah 1: Daftar Gratis di Dicoding</span>
+            <svg class="w-4 h-4 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Compact Criteria & Laptop Specs Dropdown -->
+        <details class="bc-card group overflow-hidden">
+          <summary class="list-none px-5 py-4 flex items-center justify-between cursor-pointer select-none">
+            <span class="font-display text-sm font-extrabold text-slate-900 dark:text-white">
+              Syarat Peserta (Vokasi / Umum) &amp; Spesifikasi Laptop
+            </span>
+            <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <div class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-white/10 space-y-3 text-xs text-slate-600 dark:text-slate-300">
+            <div class="space-y-1">
+              <div class="font-extrabold text-slate-900 dark:text-white">Persyaratan Umum:</div>
+              <ul class="list-disc pl-4 space-y-1">
+                {pijak2027.requirements.general.map((g) => <li>{g}</li>)}
+              </ul>
+            </div>
+            <div class="space-y-1">
+              <div class="font-extrabold text-slate-900 dark:text-white">Kategori Jalur:</div>
+              <ul class="list-disc pl-4 space-y-1">
+                <li><strong>Beasiswa Intensif:</strong> Murid SMK aktif dan Mahasiswa Vokasi (D1, D2, D3, D4) di Indonesia.</li>
+                <li><strong>Beasiswa Progresif:</strong> Masyarakat umum, fresh graduate, dan profesional (usia 18-34 tahun).</li>
+              </ul>
+            </div>
+            <div class="space-y-1">
+              <div class="font-extrabold text-slate-900 dark:text-white">Minimal Perangkat:</div>
+              <p>Laptop/PC Intel Core i3 atau AMD Ryzen 3, RAM min. 4 GB (rekomendasi 8 GB), Windows 10/11 / macOS / Linux, browser modern, dan internet stabil.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 5: CHALLENGE BERHADIAH & FAQ RINGKAS                     -->
+    <!-- ================================================================ -->
+    <section class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Bonus Challenge -->
+      <div class="lg:col-span-5 space-y-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">Bonus Pendaftar</span>
+          <h2 class="font-display text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            Challenge Resmi Berhadiah
+          </h2>
+        </div>
+
+        <div class="bc-card p-5 space-y-2.5">
+          <span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-black uppercase">
+            Top 25 Leaderboard
+          </span>
+          <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">{pijak2027.gamification.referral.title}</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{pijak2027.gamification.referral.description}</p>
+          <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+            Hadiah utama: MacBook Neo A18 Pro, Galaxy Tab A11, Monitor Lenovo, Headphone Sony &amp; lainnya.
+          </div>
+        </div>
+
+        <div class="bc-card p-5 space-y-2.5">
+          <span class="px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 text-[10px] font-black uppercase">
+            Top 10 Instagram
+          </span>
+          <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">{pijak2027.gamification.twibbon.title}</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Pasang template resmi di <a href={pijak2027.gamification.twibbon.link} target="_blank" rel="noopener noreferrer" class="text-electric dark:text-sky-400 font-bold hover:underline">twb.nz/pijak2027</a>, bagikan cerita belajar Anda, dan raih {pijak2027.gamification.twibbon.prize}.
+          </p>
+        </div>
+      </div>
+
+      <!-- Concise FAQ Accordion -->
+      <div class="lg:col-span-7 space-y-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">Pertanyaan Umum</span>
+          <h2 class="font-display text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            FAQ Singkat Pijak 2027
+          </h2>
+        </div>
+
+        <div class="divide-y divide-slate-200/80 dark:divide-white/[0.08] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl overflow-hidden bg-white dark:bg-[#0C0E14]">
+          {faqs.map((f, idx) => (
+            <details open={idx === 0} class="group">
+              <summary class="list-none px-5 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03] select-none">
+                <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{f.q}</span>
+                <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <div class="px-5 pb-4 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                {f.a}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 6: FINAL CONVERSION CTA + CROSS-LINK TO AI CAMP DBS      -->
+    <!-- ================================================================ -->
+    <section class="relative rounded-[26px] overflow-hidden bg-gradient-to-r from-[#061A2B] via-[#0B2D3E] to-[#072622] border border-emerald-400/30 p-6 sm:p-9 text-white">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-2xl space-y-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-300">Jangan Tunggu Kuota Penuh</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Amankan Kursi Gratis Pijak 2027 Sekarang
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Pendaftaran ditutup <strong>{pijakDeadlineLabel}</strong>. Daftar sekarang dan selesaikan minimal 1 course di IBM SkillsBuild hari ini agar peluang lolos seleksi Anda jauh lebih besar.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <a
+            href={pijakCta}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-scholarship-cta px-7 py-3.5 text-sm gap-2 w-full sm:w-auto"
+          >
+            <span>Daftar Gratis Pijak 2027</span>
+            <svg class="w-4 h-4 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+          <a
+            href="/ai-camp-2026"
+            class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-bold w-full sm:w-auto text-center transition-colors"
+          >
+            Lihat Juga: AI Camp DBS
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <Footer />
+
+  <script define:vars={{ pijakDeadlineIso }}>
+    function updateCountdown() {
+      const el = document.getElementById('pijak-hero-countdown');
+      if (!el) return;
+      const diff = new Date(pijakDeadlineIso).getTime() - Date.now();
+      if (diff <= 0) {
+        el.textContent = 'Selesai';
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      el.textContent = `${d}h ${h}j ${m}m`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 30000);
+  </script>
 </Layout>

@@ -1,209 +1,660 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
-import CTABand from '../components/CTABand.astro';
 import Footer from '../components/Footer.astro';
 import { aicamp2026 } from '../data/programs';
 import { getScholarshipPrograms } from '../lib/catalog';
+
 const liveList = await getScholarshipPrograms();
 const liveCamp = liveList.find((s) => s.id === 'ai-camp-2026');
 const campCta = liveCamp?.cta_link || aicamp2026.ctaLink;
 const campBadge = liveCamp?.badge || 'Pendaftaran Dibuka';
+const campDeadlineLabel = liveCamp?.deadline_label || 'SMK: 31 Des 2026 • Umum/Mhs: 31 Jan 2027';
+const campDeadlineIso = liveCamp?.deadline_iso || aicamp2026.deadlineISO;
+
+const benefits = [
+  {
+    tag: 'Biaya Rp 0',
+    title: 'Beasiswa Penuh Online',
+    desc: 'Akses 100% gratis ke platform Bitt by Dicoding dan kurikulum Dicoding Academy berstandar industri.',
+  },
+  {
+    tag: 'Multidisipliner',
+    title: 'AI + Finansial + English',
+    desc: 'Tidak hanya teknis AI & Data Science, tetapi juga literasi keuangan, soft skills, dan Bahasa Inggris bisnis.',
+  },
+  {
+    tag: 'Khusus Mahasiswa',
+    title: 'Konversi hingga 20 SKS',
+    desc: 'Peserta Beasiswa Intensif berpeluang mengonversi jam belajar menjadi hingga 20 SKS / PKL / SKPI sesuai kebijakan kampus.',
+  },
+  {
+    tag: 'Portofolio Nyata',
+    title: 'Capstone & AI Hackathon',
+    desc: 'Dibimbing expert industri membangun solusi digital nyata lewat Capstone Project dan DBS AI Hackathon.',
+  },
+];
+
+const mechanismSteps = [
+  {
+    num: '01',
+    title: 'Microlearning Bitt',
+    desc: 'Belajar singkat dan interaktif secara mandiri di platform Bitt by Dicoding untuk menyelesaikan Misi 1 & Misi 2.',
+  },
+  {
+    num: '02',
+    title: 'Self-Paced & Live ILT',
+    desc: 'Kombinasi belajar mandiri online di Dicoding Academy dan sesi synchronous (Instructor-Led Training) bersama praktisi.',
+  },
+  {
+    num: '03',
+    title: 'Mentoring & Evaluasi',
+    desc: 'Pendampingan rutin oleh mentor industri, review kode terarah, serta penguatan soft skills dan Bahasa Inggris profesional.',
+  },
+  {
+    num: '04',
+    title: 'Capstone & Hackathon',
+    desc: 'Bangun proyek kolaboratif pemecahan masalah nyata, ikut DBS AI Hackathon, dan raih sertifikat kompetensi resmi.',
+  },
+];
+
+const registrationSteps = [
+  {
+    step: 1,
+    title: 'Registrasi Akun & Formulir',
+    desc: 'Klik tombol daftar, login akun Dicoding, lalu isi data diri sesuai status Anda (Murid SMK, Mahasiswa D3/D4/S1, atau Umum).',
+  },
+  {
+    step: 2,
+    title: 'Selesaikan Misi 1 di Bitt (Wajib)',
+    desc: 'Login ke Bitt by Dicoding lalu selesaikan minimal 1 course Financial Literacy Series dan 1 course Inspirational Series.',
+  },
+  {
+    step: 3,
+    title: 'Misi 2 & Berkas (Khusus Intensif)',
+    desc: 'Bagi SMK & Mahasiswa yang mengincar Beasiswa Intensif, tuntaskan total 4 kelas (2 Financial Literacy, 1 Inspirational, 1 Intro to AI), ikuti Assessment Test, dan unggah Surat Komitmen + Rekomendasi.',
+  },
+  {
+    step: 4,
+    title: 'Pengumuman & Penerimaan LoA',
+    desc: 'Pantau pengumuman Batch 1 (SMK: 8 Jan 2027) atau Batch 2 (Mahasiswa: 5 Feb 2027) dan konfirmasi Letter of Acceptance (LoA).',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Apa perbedaan AI Camp 2026 dengan Coding Camp DBS sebelumnya?',
+    a: 'AI Camp 2026 powered by DBS Foundation adalah babak baru transformasi dari Coding Camp dengan fokus lebih tajam pada kecerdasan buatan (AI Engineer dan Data Scientist) serta sistem Microlearning melalui Bitt by Dicoding.',
+  },
+  {
+    q: 'Apa syarat wajib Misi 1 dan Misi 2 di platform Bitt?',
+    a: 'Misi 1 (wajib semua pendaftar untuk kelayakan dasar & Beasiswa Progresif): minimal 1 course Financial Literacy Series dan 1 course Inspirational Series. Misi 2 (syarat Beasiswa Intensif SMK & Mahasiswa): total minimal 4 kelas, yaitu 2 Financial Literacy, 1 Inspirational, dan 1 Intro to AI.',
+  },
+  {
+    q: 'Kapan batas pendaftaran terakhir untuk SMK dan Mahasiswa/Umum?',
+    a: 'Khusus Murid SMK jalur Intensif ditutup lebih awal pada 31 Desember 2026 (seleksi hingga 8 Januari 2027). Sementara Mahasiswa dan Umum dibuka hingga 31 Januari 2027.',
+  },
+  {
+    q: 'Apakah peserta umum / pekerja bisa ikut mendaftar?',
+    a: 'Bisa. Peserta umum, fresh graduate, dan profesional dapat mengikuti Beasiswa Microlearning di Bitt serta Beasiswa Progresif (self-paced) di Dicoding Academy setelah menuntaskan Misi 1.',
+  },
+  {
+    q: 'Apakah benar bisa dikonversi hingga 20 SKS?',
+    a: 'Ya, khusus peserta terpilih pada jalur Beasiswa Intensif Mahasiswa berpotensi memperoleh konversi hingga 20 SKS (atau PKL/SKPI) dengan mengikuti ketentuan administrasi dan persetujuan perguruan tinggi masing-masing.',
+  },
+];
 ---
 
-<Layout 
-    title="Panduan Lengkap AI Camp 2026 (DBS Foundation x Dicoding) | Beacode Hub"
-    description="Panduan syarat wajib Misi 1 dan Misi 2 di platform Bitt by Dicoding, jalur Data Scientist (SMK) & AI Engineer (Mahasiswa), konversi 20 SKS, timeline, dan hackathon DBS AI Camp 2026."
+<Layout
+  title="Beasiswa AI Camp 2026 Gratis Bersertifikat (DBS Foundation x Dicoding) | BEACODE.HUB"
+  description="Panduan ringkas dan lengkap AI Camp 2026 powered by DBS Foundation: syarat wajib Misi 1 & Misi 2 di Bitt, mekanisme belajar, jalur Data Scientist & AI Engineer, konversi 20 SKS, timeline, dan link daftar resmi."
 >
-    <Navbar />
-    <main class="pt-16">
-        <!-- Header Hero -->
-        <section class="bg-white dark:bg-[#0C0E14] text-slate-900 dark:text-white py-12 sm:py-16 px-4 border-b border-slate-200 dark:border-white/10">
-            <div class="max-w-7xl mx-auto px-0 sm:px-2">
-                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-semibold mb-4">
-                    <a href="/" class="hover:text-slate-900 dark:hover:text-white transition-colors">Beranda</a>
-                    <span>/</span>
-                    <a href="/#beasiswa" class="hover:text-slate-900 dark:hover:text-white transition-colors">Beasiswa</a>
-                    <span>/</span>
-                    <span class="text-rose-600 dark:text-rose-400">AI Camp 2026 (DBS)</span>
-                </div>
+  <Navbar />
 
-                <div class="grid lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-7 space-y-3">
-                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-bold">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            {campBadge} • 100% Gratis Online
-                        </div>
-                        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                            AI Camp 2026 powered by DBS Foundation
-                        </h1>
-                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                            Program kolaborasi DBS Foundation dan Dicoding Academy untuk mencetak AI Engineer dan Data Scientist siap kerja melalui Microlearning Bitt, bimbingan expert, konversi hingga 20 SKS, Capstone Project, dan DBS AI Hackathon.
-                        </p>
-                        <div class="flex flex-wrap items-center gap-3 pt-2">
-                            <a href={campCta} target="_blank" rel="noopener noreferrer" class="btn-electric px-6 py-3.5 text-sm font-bold shadow-md">
-                                Daftar Resmi AI Camp DBS
-                            </a>
-                            <a href={aicamp2026.officialLanding} target="_blank" rel="noopener noreferrer" class="btn-ghost-dark px-5 py-3.5 text-sm">
-                                Laman Resmi DBS Foundation
-                            </a>
-                        </div>
-                    </div>
+  <main class="pt-20 pb-16 px-3 sm:px-6 max-w-[1280px] mx-auto space-y-10">
 
-                    <div class="lg:col-span-5">
-                        <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 shadow-lg">
-                            <img src={aicamp2026.image} alt="AI Camp 2026 DBS Foundation" class="w-full h-52 sm:h-60 object-cover" />
-                        </div>
-                    </div>
-                </div>
+    <!-- Top Breadcrumb + Dual Scholarship Switcher -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <nav class="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-slate-900 dark:hover:text-white transition-colors">Beranda</a>
+        <span>/</span>
+        <a href="/#beasiswa" class="hover:text-slate-900 dark:hover:text-white transition-colors">Beasiswa Gratis</a>
+        <span>/</span>
+        <span class="text-rose-600 dark:text-rose-400 font-bold">AI Camp 2026 (DBS)</span>
+      </nav>
+
+      <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#0F1117] border border-slate-200 dark:border-white/10 w-fit">
+        <a
+          href="/pijak-2027"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
+        >
+          Pijak 2027 (IBM)
+        </a>
+        <a
+          href="/ai-camp-2026"
+          class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-xs"
+        >
+          AI Camp 2026 (DBS)
+        </a>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- HERO SECTION: DISTINCT CRIMSON-INDIGO + AI/DATA SVG VECTORS      -->
+    <!-- ================================================================ -->
+    <section class="relative rounded-[28px] overflow-hidden bg-gradient-to-br from-[#1B0A18] via-[#121633] to-[#082236] border border-rose-400/25 shadow-2xl p-6 sm:p-10 text-white">
+      <div class="absolute inset-0 bc-sch-grid opacity-55 pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -top-24 right-0 w-[440px] h-[440px] rounded-full bg-rose-500/20 blur-[120px] pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -bottom-24 left-0 w-[380px] h-[380px] rounded-full bg-sky-500/20 blur-[120px] pointer-events-none" aria-hidden="true"></div>
+
+      <!-- Decorative Vector SVG: AI Data Graph & Neural Matrix -->
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none select-none absolute right-2 bottom-0 w-72 h-72 text-rose-300/15"
+        viewBox="0 0 300 300"
+        fill="none"
+      >
+        <rect x="44" y="54" width="212" height="192" rx="20" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 6" />
+        <path d="M74 206L118 158L158 176L204 114L236 128" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="74" cy="206" r="5" fill="currentColor" />
+        <circle cx="118" cy="158" r="6" fill="currentColor" />
+        <circle cx="158" cy="176" r="5" fill="currentColor" />
+        <circle cx="204" cy="114" r="7" fill="currentColor" />
+        <circle cx="236" cy="128" r="5" fill="currentColor" />
+        <path d="M74 226H236" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.6" />
+      </svg>
+
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400 text-[#061B1A] text-[11px] font-black uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#061B1A] animate-pulse"></span>
+              {campBadge}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-mono font-bold text-amber-200">
+              Tutup Umum/Mhs: <span id="camp-hero-countdown" class="text-white">--h --j --m</span>
+            </span>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-rose-300">
+              DBS Foundation x Dicoding Indonesia
             </div>
-        </section>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.08] text-white">
+              AI Camp 2026:<br />
+              <span class="text-rose-300">AI Engineer &amp; Data Scientist</span>
+            </h1>
+            <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed max-w-2xl">
+              Babak baru Coding Camp <strong class="text-white">100% gratis online</strong> dari DBS Foundation dan Dicoding. Gabungkan keahlian AI &amp; Data Science, literasi finansial, Bahasa Inggris bisnis, Capstone Project, DBS AI Hackathon, hingga potensi <strong class="text-white">konversi 20 SKS</strong>.
+            </p>
+          </div>
 
-        <!-- Syarat Wajib Misi 1 & 2 Bitt Showcase -->
-        <section class="bg-white py-14 px-4 border-b border-slate-200/80">
-            <div class="max-w-7xl mx-auto px-0 sm:px-2 grid lg:grid-cols-12 gap-8 items-center">
-                <div class="lg:col-span-6 space-y-4">
-                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-rose-600 block">Validasi Kelayakan Wajib</span>
-                    <h2 class="text-2xl sm:text-3xl font-black text-dark-slate tracking-tight">
-                        Selesaikan Misi di Platform Bitt by Dicoding
-                    </h2>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Mengisi formulir pendaftaran saja belum membuat kepesertaan Anda terhitung valid. Ikuti urutan penyelesaian kelas microlearning di platform Bitt berikut ini:
-                    </p>
-                    <div class="space-y-3">
-                        <div class="p-4 rounded-xl bg-amber-50/90 border border-amber-300">
-                            <div class="text-xs font-extrabold text-rose-700 uppercase tracking-wider mb-1">Misi 1 (Syarat Kelayakan Dasar &amp; Progresif)</div>
-                            <p class="text-xs sm:text-sm font-bold text-slate-800">
-                                Wajib menyelesaikan minimal 1 course <span class="underline">Financial Literacy Series</span> dan minimal 1 course <span class="underline">Inspirational Series</span> (total min. 2 kelas microlearning).
-                            </p>
-                        </div>
-                        <div class="p-4 rounded-xl bg-blue-50/80 border border-blue-200">
-                            <div class="text-xs font-extrabold text-primary uppercase tracking-wider mb-1">Misi 2 (Khusus Seleksi Beasiswa Intensif SMK &amp; Mahasiswa)</div>
-                            <p class="text-xs sm:text-sm font-medium text-slate-700">
-                                Wajib menuntaskan minimal 4 kelas microlearning di Bitt: <strong>2 Financial Literacy Series</strong>, <strong>1 Inspirational Series</strong>, dan <strong>1 Intro to AI Series</strong>.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-6">
-                    <div class="bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs space-y-2">
-                        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
-                            <span>Panduan Tampilan Dashboard Bitt (Misi 1)</span>
-                            <button
-                                type="button"
-                                data-zoom-src={aicamp2026.guideImage}
-                                data-zoom-caption="Tampilan Pemilihan Kelas Misi 1 AI Camp DBS Foundation (Bitt by Dicoding)"
-                                class="text-primary hover:underline cursor-pointer"
-                            >
-                                Perbesar Gambar
-                            </button>
-                        </div>
-                        <button
-                            type="button"
-                            data-zoom-src={aicamp2026.guideImage}
-                            data-zoom-caption="Tampilan Pemilihan Kelas Misi 1 AI Camp DBS Foundation (Bitt by Dicoding)"
-                            class="block w-full rounded-xl overflow-hidden border border-slate-200 bg-white cursor-zoom-in group"
-                        >
-                            <img src={aicamp2026.guideImage} alt="Panduan Misi 1 AI Camp DBS" class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300" />
-                        </button>
-                    </div>
-                </div>
+          <!-- 4 Quick Scannable Stat Pills -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
+            <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Biaya</div>
+              <div class="font-display text-base font-extrabold text-emerald-300 mt-0.5">100% Gratis</div>
             </div>
-        </section>
-
-        <!-- 3 Tiers & Principles -->
-        <section class="bg-[#F8FAFC] py-14 px-4 border-b border-slate-200/80">
-            <div class="max-w-7xl mx-auto px-0 sm:px-2 space-y-12">
-                <div>
-                    <h2 class="text-2xl sm:text-3xl font-black text-dark-slate mb-6">3 Skema Beasiswa Berjenjang</h2>
-                    <div class="grid lg:grid-cols-3 gap-6">
-                        {aicamp2026.tiers.map((tier) => (
-                            <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between space-y-4">
-                                <div>
-                                    <span class="text-[11px] font-bold px-2.5 py-1 rounded bg-slate-100 text-slate-700 inline-block mb-3">{tier.target}</span>
-                                    <h3 class="text-xl font-extrabold text-dark-slate mb-2">{tier.name}</h3>
-                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">{tier.summary}</p>
-                                    {tier.modules && (
-                                        <ul class="space-y-2 text-xs text-slate-700 border-t border-slate-100 pt-3">
-                                            {tier.modules.map((m) => (
-                                                <li class="flex items-start gap-2">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0"></span>
-                                                    <span>{m}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                    {tier.tracks && (
-                                        <div class="space-y-2.5 border-t border-slate-100 pt-3">
-                                            {tier.tracks.map((tr) => (
-                                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-                                                    <div class="text-[10px] font-extrabold uppercase text-primary">{tr.audience}</div>
-                                                    <div class="text-xs font-bold text-dark-slate mb-1">{tr.role}</div>
-                                                    <p class="text-[11px] text-slate-600 leading-snug">{tr.focus}</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                                <div class="pt-3 border-t border-slate-100 text-[11px] font-bold text-slate-500">
-                                    Platform: <span class="text-dark-slate">{tier.platform}</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <!-- Timeline & Checklist -->
-                <div class="grid lg:grid-cols-2 gap-8">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
-                        <h3 class="text-lg font-extrabold text-dark-slate border-b border-slate-100 pb-3">Timeline Pelaksanaan</h3>
-                        <div class="space-y-4">
-                            {aicamp2026.timeline.map((t) => (
-                                <div class="flex items-start gap-3">
-                                    <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">{t.step}</span>
-                                    <div>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <h4 class="text-sm font-bold text-dark-slate">{t.title}</h4>
-                                            {t.badge && <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">{t.badge}</span>}
-                                        </div>
-                                        <div class="text-xs font-bold text-primary mt-0.5">{t.date}</div>
-                                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">{t.note}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
-                        <h3 class="text-lg font-extrabold text-dark-slate border-b border-slate-100 pb-3">Checklist Seleksi Beasiswa Intensif</h3>
-                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
-                            {aicamp2026.intensiveChecklist.map((item) => (
-                                <li class="flex items-start gap-2.5">
-                                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                    <span>{item}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Challenge Zone -->
-                <div>
-                    <h3 class="text-xl font-black text-dark-slate mb-4">Challenge Zone Berhadiah</h3>
-                    <div class="grid md:grid-cols-3 gap-4">
-                        {aicamp2026.challenges.map((ch) => (
-                            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
-                                <h4 class="text-sm font-extrabold text-dark-slate mb-1.5">{ch.name}</h4>
-                                <p class="text-xs text-slate-600 leading-relaxed">{ch.desc}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+            <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Mahasiswa</div>
+              <div class="font-display text-base font-extrabold text-white mt-0.5">Hingga 20 SKS</div>
             </div>
-        </section>
+            <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Batas SMK</div>
+              <div class="font-display text-sm font-extrabold text-rose-300 mt-0.5">31 Des 2026</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.07] border border-white/10">
+              <div class="text-[10px] uppercase tracking-wider text-slate-300 font-bold">Umum &amp; Mhs</div>
+              <div class="font-display text-sm font-extrabold text-sky-300 mt-0.5">31 Jan 2027</div>
+            </div>
+          </div>
 
-        <CTABand />
-    </main>
-    <Footer />
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href={campCta}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-scholarship-dbs px-7 py-3.5 text-sm gap-2"
+            >
+              <span>Daftar Gratis AI Camp DBS</span>
+              <svg class="w-4 h-4 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </a>
+            <a
+              href="#syarat-misi"
+              class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors"
+            >
+              Cek Syarat Misi 1 Bitt
+            </a>
+            <a
+              href={aicamp2026.officialLanding}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-bold text-slate-300 hover:text-white underline underline-offset-4 px-2 py-2"
+            >
+              Laman Resmi DBS
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Visual Banner -->
+        <div class="lg:col-span-5">
+          <div class="relative rounded-2xl overflow-hidden border border-white/20 bg-[#0B1224] shadow-2xl">
+            <img
+              src={aicamp2026.image}
+              alt="AI Camp 2026 powered by DBS Foundation"
+              class="w-full aspect-[16/11] object-contain p-4 bg-[#0B1224]"
+              loading="eager"
+            />
+            <div class="p-3.5 bg-black/70 backdrop-blur-md border-t border-white/15 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider font-extrabold text-rose-300">Future-Ready • Comprehensive</div>
+                <div class="font-bold text-white">Bitt Microlearning + Dicoding Academy</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-400 text-[#061B1A] text-[10px] font-black uppercase shrink-0">
+                Terbuka
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 1: PENJELASAN SINGKAT & 4 BENEFIT UTAMA                  -->
+    <!-- ================================================================ -->
+    <section class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-rose-600 dark:text-rose-400">Keunggulan Program</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-0.5">
+            Benefit Utama AI Camp 2026 DBS Foundation
+          </h2>
+        </div>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Future-Ready, Comprehensive, Impact-Driven</span>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {benefits.map((b) => (
+          <div class="bc-card p-5 space-y-2.5 hover:border-rose-500/40 transition-colors">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30 text-[10px] font-extrabold uppercase tracking-wider">
+              {b.tag}
+            </span>
+            <h3 class="font-display text-base font-extrabold text-slate-900 dark:text-white">{b.title}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{b.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 2: SYARAT WAJIB MISI 1 & 2 BITT + CONTOH FOTO DASHBOARD  -->
+    <!-- ================================================================ -->
+    <section
+      id="syarat-misi"
+      class="scroll-mt-24 rounded-[26px] bg-gradient-to-br from-rose-50/90 via-white to-amber-50/80 dark:from-rose-500/10 dark:via-[#0F1117] dark:to-amber-500/10 border-2 border-amber-300/90 dark:border-rose-500/35 p-5 sm:p-8 shadow-sm"
+    >
+      <div class="grid lg:grid-cols-12 gap-7 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-900 dark:text-rose-200 text-[11px] font-black uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-600 dark:bg-rose-400 animate-pulse"></span>
+            Validasi Kelayakan Wajib di Bitt by Dicoding
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+            WAJIB Menyelesaikan Misi 1 di Platform Bitt
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Mengisi formulir saja belum membuat status pendaftaran Anda aktif. Setelah daftar, masuk ke platform <strong>Bitt by Dicoding</strong> dan selesaikan kelas microlearning sesuai jenjang yang Anda incar:
+          </p>
+
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/35">
+              <div class="text-[11px] font-black uppercase tracking-wider text-rose-700 dark:text-amber-300 mb-1">
+                Misi 1 (Wajib Semua Pendaftar &amp; Jalur Progresif)
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                WAJIB menyelesaikan minimal <strong>1 course Financial Literacy Series</strong> dan minimal <strong>1 course Inspirational Series</strong> (total min. 2 kelas microlearning).
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-[#0B0E16] border border-blue-200 dark:border-sky-500/30">
+              <div class="text-[11px] font-black uppercase tracking-wider text-electric dark:text-sky-400 mb-1">
+                Misi 2 (Khusus Seleksi Beasiswa Intensif SMK &amp; Mahasiswa)
+              </div>
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                Tuntaskan minimal <strong>4 kelas utama</strong> di Bitt: <strong>2 Financial Literacy Series</strong>, <strong>1 Inspirational Series</strong>, dan <strong>1 Intro to AI Series</strong>.
+              </p>
+            </div>
+          </div>
+
+          <a
+            href={campCta}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-scholarship-dbs px-6 py-3 text-xs sm:text-sm gap-2 w-full sm:w-auto"
+          >
+            <span>Daftar &amp; Kerjakan Misi 1 Sekarang</span>
+            <svg class="w-4 h-4 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#0B0E16] border border-slate-200 dark:border-white/10 shadow-md space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+              <span>Contoh Tampilan Pemilihan Kelas Misi di Bitt</span>
+              <button
+                type="button"
+                data-zoom-src={aicamp2026.guideImage}
+                data-zoom-caption="Contoh Dashboard Pemilihan Kelas Misi 1 AI Camp DBS Foundation (Bitt by Dicoding)"
+                class="text-electric dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                Perbesar Foto
+              </button>
+            </div>
+            <button
+              type="button"
+              data-zoom-src={aicamp2026.guideImage}
+              data-zoom-caption="Contoh Dashboard Pemilihan Kelas Misi 1 AI Camp DBS Foundation (Bitt by Dicoding)"
+              class="block w-full rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-50 cursor-zoom-in group"
+            >
+              <img
+                src={aicamp2026.guideImage}
+                alt="Panduan Pemilihan Kelas Misi 1 AI Camp DBS Foundation di Bitt"
+                class="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                loading="lazy"
+              />
+            </button>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Klik gambar untuk memperbesar daftar kelas Financial Literacy Series dan Inspirational Series.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 3: MEKANISME PEMBELAJARAN & 3 SKEMA BERJENJANG           -->
+    <!-- ================================================================ -->
+    <section id="jalur" class="scroll-mt-24 space-y-6">
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-extrabold uppercase tracking-widest text-electric dark:text-sky-400">Mekanisme &amp; Skema Belajar</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Mekanisme Pembelajaran &amp; 3 Skema Beasiswa
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+          Menggunakan metode hybrid online: pembelajaran mandiri fleksibel, sesi live bersama praktisi (ILT), mentoring berkala, hingga Capstone Project.
+        </p>
+      </div>
+
+      <!-- 4-Step Learning Mechanism Strip -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {mechanismSteps.map((ms) => (
+          <div class="bc-card-muted p-4 space-y-1.5">
+            <span class="font-mono text-xs font-black text-rose-600 dark:text-rose-400">TAHAP {ms.num}</span>
+            <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">{ms.title}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{ms.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- 3 Tier Cards -->
+      <div class="grid lg:grid-cols-3 gap-5 items-stretch">
+        {aicamp2026.tiers.map((tier) => {
+          const isIntensive = tier.name.includes('Intensif');
+          return (
+            <article class={`bc-card p-5 sm:p-6 flex flex-col justify-between space-y-4 ${isIntensive ? 'ring-2 ring-rose-500/60 dark:ring-rose-400/50' : ''}`}>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                    isIntensive
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200'
+                  }`}>
+                    {tier.target}
+                  </span>
+                </div>
+                <h3 class="font-display text-xl font-extrabold text-slate-900 dark:text-white">{tier.name}</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{tier.summary}</p>
+
+                {tier.modules && (
+                  <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-white/10">
+                    {tier.modules.map((m) => (
+                      <li class="flex items-start gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0"></span>
+                        <span>{m}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {tier.tracks && (
+                  <div class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-white/10">
+                    {tier.tracks.map((tr) => (
+                      <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10">
+                        <div class="text-[10px] font-extrabold uppercase text-rose-600 dark:text-rose-400">{tr.audience}</div>
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5">{tr.role}</div>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">{tr.focus}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 dark:border-white/10 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                Platform: <span class="text-slate-900 dark:text-white">{tier.platform}</span>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 4: TIMELINE + CARA DAFTAR 4 LANGKAH + CHECKLIST INTENSIF -->
+    <!-- ================================================================ -->
+    <section class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Timeline & Checklist -->
+      <div class="lg:col-span-6 space-y-5">
+        <div class="bc-card p-6 space-y-5">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-rose-600 dark:text-rose-400">Jadwal Resmi</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+              Timeline Pelaksanaan AI Camp 2026
+            </h2>
+          </div>
+
+          <div class="space-y-4">
+            {aicamp2026.timeline.map((t) => (
+              <div class="flex items-start gap-3.5">
+                <span class={`w-7 h-7 rounded-full text-xs font-black flex items-center justify-center shrink-0 mt-0.5 ${
+                  t.badge
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'bg-slate-900 dark:bg-white/15 text-white'
+                }`}>
+                  {t.step}
+                </span>
+                <div class="space-y-0.5 pb-4 border-b border-slate-100 dark:border-white/[0.06] flex-1 last:border-b-0 last:pb-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">{t.title}</h3>
+                    {t.badge && (
+                      <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[10px] font-black uppercase">
+                        {t.badge}
+                      </span>
+                    )}
+                  </div>
+                  <div class="text-xs font-bold text-electric dark:text-sky-400">{t.date}</div>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-0.5">{t.note}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Collapsible Checklist Intensif -->
+        <details class="bc-card group overflow-hidden">
+          <summary class="list-none px-5 py-4 flex items-center justify-between cursor-pointer select-none">
+            <span class="font-display text-sm font-extrabold text-slate-900 dark:text-white">
+              Checklist Lengkap Seleksi Beasiswa Intensif
+            </span>
+            <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </summary>
+          <ul class="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-white/10 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            {aicamp2026.intensiveChecklist.map((item) => (
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+                <span class="leading-relaxed">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </div>
+
+      <!-- 4 Steps to Register -->
+      <div class="lg:col-span-6 bc-card p-6 space-y-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-ember">Panduan Cepat</span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            Cara Daftar dalam 4 Langkah
+          </h2>
+        </div>
+
+        <ol class="space-y-3">
+          {registrationSteps.map((st) => (
+            <li class="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-[#111318] dark:bg-rose-500 text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">
+                {st.step}
+              </span>
+              <div class="space-y-0.5">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">{st.title}</div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{st.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <a
+          href={campCta}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-scholarship-dbs w-full py-3.5 text-sm gap-2"
+        >
+          <span>Mulai Langkah 1: Daftar Gratis AI Camp DBS</span>
+          <svg class="w-4 h-4 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 5: CHALLENGE ZONE & FAQ RINGKAS                          -->
+    <!-- ================================================================ -->
+    <section class="grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">Bonus Pendaftar</span>
+          <h2 class="font-display text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            Challenge Zone Berhadiah
+          </h2>
+        </div>
+
+        <div class="space-y-3">
+          {aicamp2026.challenges.map((ch) => (
+            <div class="bc-card p-4 space-y-1">
+              <h3 class="font-display text-sm font-extrabold text-slate-900 dark:text-white">{ch.name}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{ch.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">Pertanyaan Umum</span>
+          <h2 class="font-display text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+            FAQ Singkat AI Camp 2026
+          </h2>
+        </div>
+
+        <div class="divide-y divide-slate-200/80 dark:divide-white/[0.08] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl overflow-hidden bg-white dark:bg-[#0C0E14]">
+          {faqs.map((f, idx) => (
+            <details open={idx === 0} class="group">
+              <summary class="list-none px-5 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03] select-none">
+                <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{f.q}</span>
+                <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <div class="px-5 pb-4 pt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                {f.a}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- SECTION 6: FINAL CONVERSION CTA + CROSS-LINK TO PIJAK 2027       -->
+    <!-- ================================================================ -->
+    <section class="relative rounded-[26px] overflow-hidden bg-gradient-to-r from-[#1B0A18] via-[#131736] to-[#0A2438] border border-rose-400/30 p-6 sm:p-9 text-white">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="max-w-2xl space-y-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-rose-300">Gratis 100% Bersertifikat Resmi</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Daftar AI Camp 2026 &amp; Selesaikan Misi 1 Hari Ini
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Jadwal tutup: <strong>{campDeadlineLabel}</strong>. Segera daftar dan selesaikan Misi 1 di Bitt (1 Financial Literacy + 1 Inspirational) agar kesempatan seleksi Anda terbuka penuh.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <a
+            href={campCta}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-scholarship-dbs px-7 py-3.5 text-sm gap-2 w-full sm:w-auto"
+          >
+            <span>Daftar Gratis AI Camp DBS</span>
+            <svg class="w-4 h-4 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+          <a
+            href="/pijak-2027"
+            class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs font-bold w-full sm:w-auto text-center transition-colors"
+          >
+            Lihat Juga: Pijak 2027 IBM
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <Footer />
+
+  <script define:vars={{ campDeadlineIso }}>
+    function updateCountdown() {
+      const el = document.getElementById('camp-hero-countdown');
+      if (!el) return;
+      const diff = new Date(campDeadlineIso).getTime() - Date.now();
+      if (diff <= 0) {
+        el.textContent = 'Selesai';
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      el.textContent = `${d}h ${h}j ${m}m`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 30000);
+  </script>
 </Layout>

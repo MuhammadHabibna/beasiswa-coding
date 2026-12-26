@@ -35,7 +35,33 @@ const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide' && !s.s
 >
   <Navbar />
 
-  <main class="pt-20 pb-14 px-3 sm:px-6 max-w-[1340px] mx-auto space-y-14">
+  <!-- ================================================================ -->
+  <!-- FREE CODING SCHOLARSHIP NOTICE BAR (Directly Below Top Header)   -->
+  <!-- ================================================================ -->
+  <div class="mt-16 relative overflow-hidden bg-gradient-to-r from-[#062221] via-[#0B2C3D] to-[#0B1E3D] text-white border-b border-emerald-400/25">
+    <div class="max-w-[1340px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-center sm:justify-between gap-2.5 text-center sm:text-left">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400 text-[#061B1A] text-[10px] font-black uppercase tracking-wider shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#061B1A] animate-pulse"></span>
+          Beasiswa Gratis
+        </span>
+        <span class="text-slate-100 font-medium leading-snug">
+          Tersedia <strong class="text-white font-bold">Beasiswa Belajar Coding &amp; AI Bersertifikat</strong> dari <strong class="text-emerald-300 font-bold">Pijak IBM</strong> &amp; <strong class="text-sky-300 font-bold">AI Camp DBS Foundation</strong> di bawah.
+        </span>
+      </div>
+      <a
+        href="#beasiswa"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 hover:bg-emerald-400 text-white hover:text-[#061B1A] border border-white/25 hover:border-emerald-300 text-[11px] font-extrabold transition-all shrink-0"
+      >
+        <span>Lihat Beasiswa</span>
+        <svg class="w-3.5 h-3.5 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <main class="pt-5 pb-14 px-3 sm:px-6 max-w-[1340px] mx-auto space-y-14">
 
     <!-- ================================================================ -->
     <!-- HERO SHELL (Professional White Editorial + Adaptive Dark Mode)   -->
@@ -416,71 +442,176 @@ const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide' && !s.s
     )}
 
     <!-- ================================================================ -->
-    <!-- BEASISWA IT GRATIS (Pijak 2027 & AI Camp 2026 | Live Supabase)   -->
+    <!-- BEASISWA IT GRATIS (Distinct Spotlight Shell + AI/Learning SVG)  -->
     <!-- ================================================================ -->
-    <section id="beasiswa" class="reveal-on-scroll space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Program Beasiswa Resmi Gratis</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
-            Beasiswa Coding &amp; AI Aktif 2026/2027
-          </h2>
-        </div>
-        <div class="text-xs font-mono font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-white/[0.04] border border-amber-200 dark:border-white/10 px-3 py-1.5 rounded-lg w-fit">
-          Batas Pijak: <span id="home-pijak-countdown">--h --j --m</span>
-        </div>
-      </div>
+    <section
+      id="beasiswa"
+      class="scroll-mt-24 reveal-on-scroll relative rounded-[28px] overflow-hidden bg-gradient-to-br from-[#061A2B] via-[#0B2838] to-[#062422] border border-emerald-400/25 shadow-xl p-5 sm:p-8 lg:p-10 text-white"
+    >
+      <!-- Subtle Architectural Tech Grid & Ambient Glows -->
+      <div class="absolute inset-0 bc-sch-grid opacity-70 pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -top-24 -right-20 w-[420px] h-[420px] rounded-full bg-emerald-400/18 blur-[120px] pointer-events-none" aria-hidden="true"></div>
+      <div class="absolute -bottom-28 -left-16 w-[380px] h-[380px] rounded-full bg-sky-500/18 blur-[120px] pointer-events-none" aria-hidden="true"></div>
 
-      <div class="grid md:grid-cols-2 gap-5">
-        {scholarships.map((sch) => (
-          <article class="rounded-2xl bc-card hover:border-emerald-500/50 transition-all overflow-hidden flex flex-col justify-between">
-            <div>
-              <div class="relative h-48 bg-[#0A101F] overflow-hidden border-b border-slate-200 dark:border-white/10">
-                <img
-                  src={sch.banner_image}
-                  alt={sch.title}
-                  class={`w-full h-full opacity-95 ${sch.id === 'ai-camp-2026' ? 'object-contain p-4 pt-9 pb-9 bg-[#0B1224]' : 'object-cover'}`}
-                  loading="lazy"
-                />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none"></div>
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-500 text-[#07080C] text-[10px] font-black uppercase tracking-wider">
-                  {sch.badge}
-                </span>
-                <span class="absolute bottom-3 left-3 text-[11px] font-bold text-slate-100 bg-black/65 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
-                  {sch.provider}
-                </span>
-              </div>
-              <div class="p-5 space-y-3">
-                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  <span>{sch.quota}</span>
-                  <span class="text-amber-700 dark:text-amber-300">{sch.deadline_label}</span>
-                </div>
-                <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">{sch.title}</h3>
-                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{sch.summary}</p>
-                <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
-                  <strong class="text-amber-800 dark:text-amber-300 uppercase text-[10px] tracking-wider block mb-0.5">Syarat Wajib Seleksi</strong>
-                  {sch.mandatory_note}
-                </div>
-              </div>
+      <!-- Decorative Vector SVG 1: AI Neural Network & Code Nodes (Top Right) -->
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none select-none absolute -top-4 right-2 sm:right-6 w-56 sm:w-72 h-56 sm:h-72 text-emerald-300/20"
+        viewBox="0 0 320 320"
+        fill="none"
+      >
+        <circle cx="160" cy="160" r="118" stroke="currentColor" stroke-width="1" stroke-dasharray="5 7" />
+        <circle cx="160" cy="160" r="76" stroke="currentColor" stroke-width="1" stroke-opacity="0.7" />
+        <path d="M52 104L118 134L160 72L224 114L268 86" stroke="currentColor" stroke-width="1.5" />
+        <path d="M76 218L134 186L208 206L262 162" stroke="currentColor" stroke-width="1.5" />
+        <path d="M118 134L134 186M160 72L208 206M224 114L208 206" stroke="currentColor" stroke-width="1" stroke-opacity="0.7" />
+        <circle cx="52" cy="104" r="5" fill="currentColor" />
+        <circle cx="118" cy="134" r="6" fill="currentColor" />
+        <circle cx="160" cy="72" r="7" fill="currentColor" />
+        <circle cx="224" cy="114" r="6" fill="currentColor" />
+        <circle cx="268" cy="86" r="4" fill="currentColor" />
+        <circle cx="134" cy="186" r="6" fill="currentColor" />
+        <circle cx="208" cy="206" r="6" fill="currentColor" />
+        <circle cx="262" cy="162" r="5" fill="currentColor" />
+        <path d="M144 152L134 162L144 172M176 152L186 162L176 172M164 148L156 176" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+
+      <!-- Decorative Vector SVG 2: Learning Cap & Certificate Seal (Bottom Left) -->
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none select-none absolute -bottom-6 -left-4 w-56 h-56 text-sky-300/15"
+        viewBox="0 0 240 240"
+        fill="none"
+      >
+        <path d="M120 44L210 86L120 128L30 86L120 44Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        <path d="M64 104V150C64 164 89 178 120 178C151 178 176 164 176 150V104" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <path d="M210 86V140" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <circle cx="210" cy="146" r="5" fill="currentColor" />
+        <rect x="44" y="196" width="152" height="10" rx="5" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+
+      <div class="relative z-10 space-y-6">
+        <!-- Section Header -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Program Beasiswa Resmi • 100% Gratis &amp; Bersertifikat</span>
             </div>
-            <div class="px-5 pb-5 pt-2 flex items-center gap-2.5">
-              <a href={sch.details_route} class="btn-ghost-dark text-xs py-2.5 px-4 flex-1">
-                Panduan &amp; Contoh Foto
-              </a>
-              <a
-                href={sch.cta_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-electric text-xs py-2.5 px-4 flex-1 gap-1.5"
-              >
-                <span>Daftar Gratis</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
+            <h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Beasiswa Coding &amp; AI Aktif 2026/2027
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Belajar AI, Web Development, dan Data Science berstandar industri bersama IBM SkillsBuild, DBS Foundation, dan Dicoding tanpa biaya sepeser pun.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div class="text-xs font-mono font-bold text-amber-200 bg-amber-500/15 border border-amber-400/35 px-3.5 py-2 rounded-xl backdrop-blur-sm">
+              Batas Pijak: <span id="home-pijak-countdown" class="text-white">--h --j --m</span>
             </div>
-          </article>
-        ))}
+          </div>
+        </div>
+
+        <!-- Quick Value Highlights Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+            <div class="leading-tight">
+              <div class="font-extrabold text-white">100% Gratis</div>
+              <div class="text-[10px] text-slate-300">Tanpa biaya daftar</div>
+            </div>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-sky-400/15 text-sky-300 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+            </span>
+            <div class="leading-tight">
+              <div class="font-extrabold text-white">Sertifikat Resmi</div>
+              <div class="text-[10px] text-slate-300">IBM, DBS &amp; Dicoding</div>
+            </div>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-cyan-400/15 text-cyan-300 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </span>
+            <div class="leading-tight">
+              <div class="font-extrabold text-white">Online Fleksibel</div>
+              <div class="text-[10px] text-slate-300">Belajar dari mana saja</div>
+            </div>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-400/15 text-amber-300 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </span>
+            <div class="leading-tight">
+              <div class="font-extrabold text-white">Pemula s.d. Mahir</div>
+              <div class="text-[10px] text-slate-300">SMK, Mahasiswa &amp; Umum</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Elevated Scholarship Cards -->
+        <div class="grid md:grid-cols-2 gap-5">
+          {scholarships.map((sch) => {
+            const isDbs = sch.id === 'ai-camp-2026';
+            return (
+              <article class="rounded-2xl bg-white dark:bg-[#0E1525] text-slate-900 dark:text-white border border-white/20 dark:border-emerald-400/20 hover:border-emerald-300 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden flex flex-col justify-between group">
+                <div>
+                  <div class="relative h-48 sm:h-52 bg-[#0A101F] overflow-hidden border-b border-slate-200 dark:border-white/10">
+                    <img
+                      src={sch.banner_image}
+                      alt={sch.title}
+                      class={`w-full h-full opacity-95 group-hover:scale-[1.03] transition-transform duration-500 ${isDbs ? 'object-contain p-4 pt-9 pb-9 bg-[#0B1224]' : 'object-cover'}`}
+                      loading="lazy"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none"></div>
+                    <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400 text-[#061B1A] text-[10px] font-black uppercase tracking-wider shadow">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#061B1A] animate-pulse"></span>
+                      {sch.badge}
+                    </span>
+                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm text-white text-[10px] font-bold border border-white/15">
+                      Gratis 100%
+                    </span>
+                    <span class="absolute bottom-3 left-3 text-[11px] font-bold text-slate-100 bg-black/65 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
+                      {sch.provider}
+                    </span>
+                  </div>
+                  <div class="p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      <span>{sch.quota}</span>
+                      <span class="text-amber-700 dark:text-amber-300">{sch.deadline_label}</span>
+                    </div>
+                    <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">{sch.title}</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{sch.summary}</p>
+                    <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                      <strong class="text-amber-800 dark:text-amber-300 uppercase text-[10px] tracking-wider block mb-0.5">Syarat Wajib Seleksi</strong>
+                      {sch.mandatory_note}
+                    </div>
+                  </div>
+                </div>
+                <div class="px-5 pb-5 pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <a href={sch.details_route} class="btn-ghost-dark text-xs py-3 px-4 flex-1 text-center">
+                    Detail &amp; Panduan
+                  </a>
+                  <a
+                    href={sch.cta_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class={`${isDbs ? 'btn-scholarship-dbs' : 'btn-scholarship-cta'} text-xs py-3 px-4 flex-1 gap-1.5`}
+                  >
+                    <span>Daftar Gratis Sekarang</span>
+                    <svg class="w-3.5 h-3.5 animate-arrow-nudge" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
 

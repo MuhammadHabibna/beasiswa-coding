@@ -4,7 +4,7 @@ const tabs = [
   { href: '/', label: 'Beranda', match: (p: string) => p === '/' },
   { href: '/studio', label: 'Studio AI', match: (p: string) => p.startsWith('/studio') },
   { href: '/jasa', label: 'Jasa', match: (p: string) => p.startsWith('/jasa') },
-  { href: '/pijak-2027', label: 'Beasiswa', match: (p: string) => p.startsWith('/pijak') || p.startsWith('/ai-camp') },
+  { href: '/#beasiswa', label: 'Beasiswa', match: (p: string) => p.startsWith('/pijak') || p.startsWith('/ai-camp') },
   { href: '/akses', label: 'Akses', match: (p: string) => p.startsWith('/akses') || p.startsWith('/admin') },
 ];
 ---
@@ -41,9 +41,12 @@ const tabs = [
             </svg>
           )}
           {t.label === 'Beasiswa' && (
-            <svg class={`w-4 h-4 mb-0.5 ${active ? 'text-emerald-600 dark:text-emerald-400' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-            </svg>
+            <span class="relative inline-flex mb-0.5">
+              <svg class={`w-4 h-4 ${active ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-600/85 dark:text-emerald-400/85'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              </svg>
+              <span class="absolute -top-0.5 -right-1 w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            </span>
           )}
           {t.label === 'Akses' && (
             <svg class={`w-4 h-4 mb-0.5 ${active ? 'text-ember' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
