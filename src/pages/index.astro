@@ -553,6 +553,19 @@ const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide' && !s.s
         <div class="grid md:grid-cols-2 gap-6">
           {scholarships.map((sch) => {
             const isDbs = sch.id === 'ai-camp-2026';
+            const cleanDeadline = String(sch.deadline_label || '').replace(/\s*•\s*/g, ' | ');
+            const eligibilityRows = isDbs
+              ? [
+                  { label: 'Intensif SMK', text: 'Murid SMK aktif (jalur Data Scientist, tutup 31 Des 2026)' },
+                  { label: 'Intensif Mahasiswa', text: 'Mahasiswa D3/D4/S1 aktif belum lulus Juli 2027 (potensi 20 SKS)' },
+                  { label: 'Progresif & Umum', text: 'WNI umum, fresh graduate & profesional (tutup 31 Jan 2027)' },
+                ]
+              : [
+                  { label: 'Intensif Vokasi', text: 'Siswa SMK & Mahasiswa Vokasi (D1/D2/D3/D4) aktif' },
+                  { label: 'Progresif Umum', text: 'Umum, fresh graduate & profesional usia 18-34 tahun' },
+                  { label: 'Ketentuan Dasar', text: 'WNI & tidak sedang aktif mengikuti beasiswa Dicoding lain' },
+                ];
+
             return (
               <article class="rounded-2xl bg-white dark:bg-[#0D1420] text-slate-900 dark:text-white border border-slate-200/90 dark:border-white/10 hover:border-emerald-400/70 dark:hover:border-emerald-400/40 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col justify-between group">
                 <div>
@@ -567,22 +580,43 @@ const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide' && !s.s
                     <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
                       {sch.badge}
                     </span>
-                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-sm text-white text-[10px] font-bold border border-white/15">
+                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-black/75 text-white text-[10px] font-bold">
                       Gratis 100%
                     </span>
-                    <span class="absolute bottom-3 left-3 text-[11px] font-bold text-slate-100 bg-black/65 backdrop-blur-sm px-2.5 py-1 rounded-md border border-white/10">
+                    <span class="absolute bottom-3 left-3 text-[11px] font-bold text-slate-100 bg-black/75 px-2.5 py-1 rounded-md">
                       {sch.provider}
                     </span>
                   </div>
-                  <div class="p-5 sm:p-6 space-y-3">
+                  <div class="p-5 sm:p-6 space-y-3.5">
                     <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                       <span>{sch.quota}</span>
-                      <span class="text-amber-700 dark:text-amber-300">{sch.deadline_label}</span>
+                      <span class="text-amber-700 dark:text-amber-300">{cleanDeadline}</span>
                     </div>
                     <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">{sch.title}</h3>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{sch.summary}</p>
-                    <div class="p-3.5 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
-                      <strong class="text-amber-800 dark:text-amber-300 uppercase text-[10px] tracking-wider block mb-0.5">Syarat Wajib Seleksi</strong>
+
+                    <!-- Highlight 1: Siapa yang Berhak Mendaftar (Eligibility) -->
+                    <div class={`p-3.5 rounded-r-xl border-l-4 ${isDbs ? 'bg-rose-50/70 dark:bg-rose-500/10 border-rose-600 dark:border-rose-400' : 'bg-emerald-50/75 dark:bg-emerald-500/10 border-emerald-600 dark:border-emerald-400'} space-y-2`}>
+                      <div class={`text-[10px] font-extrabold uppercase tracking-wider ${isDbs ? 'text-rose-800 dark:text-rose-300' : 'text-emerald-800 dark:text-emerald-300'}`}>
+                        Kriteria Peserta yang Berhak Mendaftar
+                      </div>
+                      <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-200 leading-snug">
+                        {eligibilityRows.map((row) => (
+                          <li class="flex items-start gap-2">
+                            <svg class={`w-3.5 h-3.5 shrink-0 mt-0.5 ${isDbs ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>
+                              <strong class="text-slate-900 dark:text-white">{row.label}:</strong> {row.text}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <!-- Highlight 2: Syarat Wajib Seleksi -->
+                    <div class="p-3.5 rounded-r-xl border-l-4 border-amber-500 bg-amber-50/90 dark:bg-amber-500/12 text-xs text-amber-950 dark:text-amber-100 leading-relaxed">
+                      <strong class="text-amber-900 dark:text-amber-300 uppercase text-[10px] tracking-wider block mb-0.5">Syarat Wajib Validasi Pendaftaran</strong>
                       {sch.mandatory_note}
                     </div>
                   </div>
