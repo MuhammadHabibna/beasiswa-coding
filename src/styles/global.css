@@ -185,84 +185,81 @@
   @apply inline-flex items-center justify-center rounded-xl font-bold transition-all duration-200 cursor-pointer bg-white text-slate-800 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 dark:bg-white/[0.06] dark:text-slate-200 dark:border-white/10 dark:hover:bg-white/[0.11] dark:hover:border-white/20;
 }
 
-/* Scholarship High-Conversion Animated CTA (GPU-only shimmer + soft lift) */
+/* Scholarship Executive Animated CTA (GPU-only restrained sheen + smooth lift) */
 .btn-scholarship-cta {
-  @apply relative overflow-hidden inline-flex items-center justify-center rounded-xl font-extrabold text-white transition-all duration-200 cursor-pointer;
-  background: linear-gradient(135deg, #059669 0%, #0D9488 50%, #1F5BFF 100%);
-  box-shadow: 0 8px 24px -6px rgba(13, 148, 136, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  @apply relative overflow-hidden inline-flex items-center justify-center rounded-xl font-bold text-white transition-all duration-200 cursor-pointer;
+  background: linear-gradient(180deg, #059669 0%, #047857 100%);
+  box-shadow: 0 6px 18px -6px rgba(4, 120, 87, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .btn-scholarship-cta::after {
   content: '';
   position: absolute;
   top: 0;
   left: -120%;
-  width: 65%;
+  width: 55%;
   height: 100%;
-  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
   transform: skewX(-20deg);
   pointer-events: none;
   will-change: transform;
-  animation: bcCtaSheen 4.2s ease-in-out infinite;
+  animation: bcCtaSheen 5.2s ease-in-out infinite;
 }
 .btn-scholarship-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -6px rgba(13, 148, 136, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+  transform: translateY(-1.5px);
+  box-shadow: 0 12px 24px -6px rgba(4, 120, 87, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .btn-scholarship-cta:active {
   transform: translateY(0);
 }
 
 .btn-scholarship-dbs {
-  @apply relative overflow-hidden inline-flex items-center justify-center rounded-xl font-extrabold text-white transition-all duration-200 cursor-pointer;
-  background: linear-gradient(135deg, #E11D48 0%, #DC2626 52%, #1F5BFF 100%);
-  box-shadow: 0 8px 24px -6px rgba(225, 29, 72, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  @apply relative overflow-hidden inline-flex items-center justify-center rounded-xl font-bold text-white transition-all duration-200 cursor-pointer;
+  background: linear-gradient(180deg, #E11D48 0%, #BE123C 100%);
+  box-shadow: 0 6px 18px -6px rgba(190, 18, 60, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .btn-scholarship-dbs::after {
   content: '';
   position: absolute;
   top: 0;
   left: -120%;
-  width: 65%;
+  width: 55%;
   height: 100%;
-  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
   transform: skewX(-20deg);
   pointer-events: none;
   will-change: transform;
-  animation: bcCtaSheen 4.4s ease-in-out infinite;
+  animation: bcCtaSheen 5.6s ease-in-out infinite;
 }
 .btn-scholarship-dbs:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -6px rgba(225, 29, 72, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, #F43F5E 0%, #E11D48 100%);
+  transform: translateY(-1.5px);
+  box-shadow: 0 12px 24px -6px rgba(190, 18, 60, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.btn-scholarship-dbs:active {
+  transform: translateY(0);
 }
 
 @keyframes bcCtaSheen {
-  0%, 62% {
+  0%, 70% {
     transform: translateX(0) skewX(-20deg);
   }
   100% {
-    transform: translateX(460%) skewX(-20deg);
+    transform: translateX(480%) skewX(-20deg);
   }
 }
 
-@keyframes bcGentleBounceX {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(3px);
-  }
-}
-
-.animate-arrow-nudge {
-  animation: bcGentleBounceX 2.2s ease-in-out infinite;
-}
-
-/* Subtle decorative tech grid for scholarship zones */
+/* Subtle architectural blueprint grid for full-bleed scholarship sections */
 .bc-sch-grid {
   background-image:
-    linear-gradient(to right, rgba(52, 211, 153, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(52, 211, 153, 0.08) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.dark .bc-sch-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
 }
 
 /* Legacy button class compatibility for scholarship sub-pages */
