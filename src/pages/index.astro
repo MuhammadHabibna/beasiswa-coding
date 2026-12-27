@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import ScholarshipWelcomeModal from '../components/ScholarshipWelcomeModal.astro';
 import {
   getStudioPacks,
   getPublicSkillMetadata,
@@ -789,6 +790,8 @@ const skillOnlyCount = skills.filter((s) => s.doc_type !== 'setup_guide' && !s.s
   </main>
 
   <Footer />
+
+  <ScholarshipWelcomeModal scholarships={scholarships} />
 
   <script>
     function updatePijakCountdown() {

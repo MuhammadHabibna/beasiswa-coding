@@ -1,0 +1,321 @@
+---
+import type { ScholarshipRecord } from '../lib/catalog';
+
+interface Props {
+  scholarships: ScholarshipRecord[];
+}
+
+const { scholarships = [] } = Astro.props;
+
+const activeScholarships = scholarships
+  .filter((s) => s.is_active && (s.id === 'pijak-2027' || s.id === 'ai-camp-2026'))
+  .sort((a, b) => a.sort_order - b.sort_order);
+
+const hasPrograms = activeScholarships.length > 0;
+---
+
+{hasPrograms && (
+  <div
+    id="bc-scholarship-popup"
+    class="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-[3px] opacity-0 pointer-events-none transition-opacity duration-200"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="bc-sch-popup-title"
+    aria-hidden="true"
+  >
+    <div
+      id="bc-scholarship-popup-frame"
+      class="relative w-full max-w-[820px] transform scale-95 translate-y-2 transition-all duration-300 ease-out"
+    >
+      <!-- Signature Floating Close Button (Reference #2) -->
+      <button
+        type="button"
+        id="bc-sch-popup-close"
+        aria-label="Tutup pengumuman beasiswa"
+        class="absolute top-2.5 right-2.5 sm:-top-3.5 sm:-right-3.5 z-30 w-9 h-9 rounded-full bg-[#111318] hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 shadow-lg ring-2 ring-white/90 dark:ring-slate-900 flex items-center justify-center cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Split-Panel Editorial Card -->
+      <div class="w-full max-h-[90vh] overflow-y-auto md:overflow-hidden rounded-2xl bg-white dark:bg-[#0D1420] border border-slate-200/80 dark:border-white/10 shadow-[0_24px_64px_-16px_rgba(15,23,42,0.45)] grid md:grid-cols-12">
+        <!-- Left Visual Showcase Panel -->
+        <div class="md:col-span-5 relative overflow-hidden bg-gradient-to-br from-[#065F46] via-[#0B435C] to-[#11356B] dark:from-[#06382E] dark:via-[#082B3E] dark:to-[#0B2046] p-4 sm:p-6 text-white flex flex-col justify-between gap-4">
+          <div class="absolute inset-0 bc-sch-grid-light-lines pointer-events-none" aria-hidden="true"></div>
+
+          <!-- Subtle Academic Cap Wireframe Watermark -->
+          <svg
+            aria-hidden="true"
+            class="pointer-events-none select-none absolute -bottom-8 -right-8 w-44 h-44 text-white/[0.08]"
+            viewBox="0 0 240 240"
+            fill="none"
+          >
+            <path d="M120 40L210 82L120 124L30 82L120 40Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M64 100V146C64 160 89 174 120 174C151 174 176 160 176 146V100" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M210 82V138" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+
+          <div class="relative z-10 pr-9 sm:pr-0 space-y-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-200">
+              Info Beasiswa IT 2026/2027
+            </p>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold leading-tight text-white">
+              2 Beasiswa Coding &amp; AI Gratis
+            </h2>
+          </div>
+
+          <!-- Stacked Preview Banners (Side-by-side on mobile, stacked on desktop) -->
+          <div class="relative z-10 grid grid-cols-2 md:grid-cols-1 gap-2.5 sm:gap-3">
+            {activeScholarships.map((sch) => {
+              const isDbs = sch.id === 'ai-camp-2026';
+              const popupImg = isDbs ? '/images/popup_dbs.webp' : '/images/popup_pijak.webp';
+              const shortLabel = isDbs ? 'AI Camp 2026 x DBS' : 'Pijak 2027 x IBM';
+              return (
+                <div class="relative rounded-xl overflow-hidden border border-white/20 bg-[#0B1224] shadow-md aspect-[16/9]">
+                  <img
+                    src={popupImg}
+                    alt={sch.title}
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                    class={`w-full h-full ${isDbs ? 'object-contain p-2 bg-[#0B1224]' : 'object-cover object-top'}`}
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none"></div>
+                  <span class="absolute bottom-1.5 left-2 right-2 text-[10px] sm:text-[11px] font-bold text-white truncate">
+                    {shortLabel}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <p class="relative z-10 text-[11px] text-sky-100/90 font-medium hidden md:block">
+            100% Gratis | Online Nasional | Sertifikat Resmi
+          </p>
+        </div>
+
+        <!-- Right Content & Direct Registration CTA Panel -->
+        <div class="md:col-span-7 p-4 sm:p-7 flex flex-col justify-between gap-4 bg-white dark:bg-[#0D1420]">
+          <div class="space-y-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pr-8 md:pr-0">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  Pendaftaran Dibuka
+                </span>
+                <span class="text-[11px] font-mono font-bold text-amber-700 dark:text-amber-300">
+                  Batas Pijak: <span id="bc-popup-pijak-countdown">--h --j --m</span>
+                </span>
+              </div>
+              <h3
+                id="bc-sch-popup-title"
+                class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug"
+              >
+                Amankan Kursi Beasiswa Gratis Anda
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Pilih program resmi di bawah ini untuk langsung membuka formulir pendaftaran Dicoding.
+              </p>
+            </div>
+
+            <!-- Two Exclusive Program Action Blocks -->
+            <div class="space-y-3">
+              {activeScholarships.map((sch) => {
+                const isDbs = sch.id === 'ai-camp-2026';
+                const cardClasses = isDbs
+                  ? 'bg-rose-50/60 dark:bg-rose-500/10 border-rose-200/80 dark:border-rose-400/25'
+                  : 'bg-emerald-50/65 dark:bg-emerald-500/10 border-emerald-200/80 dark:border-emerald-400/25';
+                const deadlineShort = isDbs
+                  ? 'SMK: 31 Des | Mhs/Umum: 31 Jan'
+                  : 'Tutup 31 Des 2026';
+                const compactNote = isDbs
+                  ? 'Jalur Data Scientist & AI Engineer. Wajib Misi 1 (1 Financial Literacy + 1 Inspirational).'
+                  : 'AI-Native Web Dev (60.000 kuota). Wajib selesaikan min. 1 course di IBM SkillsBuild.';
+                const ctaLabel = isDbs
+                  ? 'Daftar Gratis AI Camp DBS'
+                  : 'Daftar Gratis Pijak 2027';
+
+                return (
+                  <div class={`p-3.5 sm:p-4 rounded-xl border ${cardClasses} space-y-2.5`}>
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <h4 class="font-display text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white leading-snug">
+                        {isDbs ? 'AI Camp 2026 x DBS Foundation' : 'Beasiswa Pijak 2027 x IBM SkillsBuild'}
+                      </h4>
+                      <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+                        {deadlineShort}
+                      </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      {compactNote}
+                    </p>
+                    <div class="flex items-center gap-2 pt-0.5">
+                      <a
+                        href={sch.cta_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-popup-register
+                        class={`group/cta ${isDbs ? 'btn-scholarship-dbs' : 'btn-scholarship-cta'} text-xs py-2.5 px-3.5 flex-1 gap-1.5`}
+                      >
+                        <span>{ctaLabel}</span>
+                        <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                      </a>
+                      <a
+                        href={sch.details_route}
+                        class="btn-ghost-dark text-xs py-2.5 px-3 shrink-0"
+                      >
+                        Panduan
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <!-- Footer Controls -->
+          <div class="pt-3 border-t border-slate-100 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2.5 text-[11px]">
+            <label class="inline-flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="bc-sch-popup-dont-show"
+                class="w-3.5 h-3.5 rounded border-slate-300 dark:border-white/20 accent-emerald-700 cursor-pointer"
+              />
+              <span>Jangan tampilkan lagi selama 7 hari</span>
+            </label>
+            <button
+              type="button"
+              id="bc-sch-popup-dismiss"
+              class="font-bold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white underline underline-offset-4 cursor-pointer transition-colors"
+            >
+              Tutup &amp; lihat beranda
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  const SESSION_KEY = 'bc_sch_popup_seen_session';
+  const HIDE_UNTIL_KEY = 'bc_sch_popup_hide_until';
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  const modal = document.getElementById('bc-scholarship-popup');
+  const frame = document.getElementById('bc-scholarship-popup-frame');
+  const closeBtn = document.getElementById('bc-sch-popup-close');
+  const dismissBtn = document.getElementById('bc-sch-popup-dismiss');
+  const dontShowChk = document.getElementById('bc-sch-popup-dont-show') as HTMLInputElement | null;
+  const countdownEl = document.getElementById('bc-popup-pijak-countdown');
+
+  if (modal && frame) {
+    let isOpen = false;
+    let prevOverflow = '';
+
+    const updateCountdown = () => {
+      if (!countdownEl) return;
+      const diff = new Date('2026-12-31T23:59:59+07:00').getTime() - Date.now();
+      if (diff <= 0) {
+        countdownEl.textContent = 'Selesai';
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      countdownEl.textContent = `${d}h ${String(h).padStart(2, '0')}j ${String(m).padStart(2, '0')}m`;
+    };
+
+    const persistSeen = () => {
+      try {
+        sessionStorage.setItem(SESSION_KEY, '1');
+      } catch {
+        // ignore storage restrictions
+      }
+      if (dontShowChk?.checked) {
+        try {
+          localStorage.setItem(HIDE_UNTIL_KEY, String(Date.now() + SEVEN_DAYS_MS));
+        } catch {
+          // ignore storage restrictions
+        }
+      }
+    };
+
+    const openPopup = () => {
+      if (isOpen) return;
+      isOpen = true;
+      updateCountdown();
+      prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      modal.setAttribute('aria-hidden', 'false');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100');
+      frame.classList.remove('scale-95', 'translate-y-2');
+      frame.classList.add('scale-100', 'translate-y-0');
+      window.setTimeout(() => {
+        (closeBtn as HTMLButtonElement | null)?.focus({ preventScroll: true });
+      }, 60);
+    };
+
+    const closePopup = () => {
+      if (!isOpen) return;
+      isOpen = false;
+      persistSeen();
+      modal.setAttribute('aria-hidden', 'true');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.remove('opacity-100');
+      frame.classList.add('scale-95', 'translate-y-2');
+      frame.classList.remove('scale-100', 'translate-y-0');
+      document.body.style.overflow = prevOverflow;
+    };
+
+    const shouldAutoOpen = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('popup') === 'beasiswa') return true;
+      try {
+        if (sessionStorage.getItem(SESSION_KEY) === '1') return false;
+      } catch {
+        // ignore
+      }
+      try {
+        const hideUntil = Number(localStorage.getItem(HIDE_UNTIL_KEY) || '0');
+        if (hideUntil && Date.now() < hideUntil) return false;
+      } catch {
+        // ignore
+      }
+      return true;
+    };
+
+    closeBtn?.addEventListener('click', closePopup);
+    dismissBtn?.addEventListener('click', closePopup);
+
+    // Click outside modal frame closes popup
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closePopup();
+    });
+
+    // Escape key closes popup
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) closePopup();
+    });
+
+    // Mark session seen when user clicks a registration link or guide link inside popup
+    modal.querySelectorAll('[data-popup-register], a[href^="/"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        persistSeen();
+      });
+    });
+
+    if (shouldAutoOpen()) {
+      updateCountdown();
+      window.setTimeout(openPopup, 320);
+    }
+
+    window.setInterval(() => {
+      if (isOpen) updateCountdown();
+    }, 30000);
+  }
+</script>
