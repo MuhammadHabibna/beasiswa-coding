@@ -17,11 +17,12 @@ const hasPrograms = activeScholarships.length > 0;
 {hasPrograms && (
   <div
     id="bc-scholarship-popup"
-    class="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-[3px] opacity-0 pointer-events-none transition-opacity duration-200"
+    class="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-6 bg-slate-950/65 backdrop-blur-[3px] opacity-0 pointer-events-none invisible transition-opacity duration-200"
     role="dialog"
     aria-modal="true"
     aria-labelledby="bc-sch-popup-title"
     aria-hidden="true"
+    inert
   >
     <div
       id="bc-scholarship-popup-frame"
@@ -71,22 +72,23 @@ const hasPrograms = activeScholarships.length > 0;
             {activeScholarships.map((sch) => {
               const isDbs = sch.id === 'ai-camp-2026';
               const popupImg = isDbs ? '/images/popup_dbs.webp' : '/images/popup_pijak.webp';
-              const shortLabel = isDbs ? 'AI Camp 2026 x DBS' : 'Pijak 2027 x IBM';
+              const shortLabel = isDbs ? 'DBS Foundation x Dicoding' : 'IBM SkillsBuild x Dicoding';
               return (
-                <div class="relative rounded-xl overflow-hidden border border-white/20 bg-[#0B1224] shadow-md aspect-[16/9]">
-                  <img
-                    src={popupImg}
-                    alt={sch.title}
-                    width="640"
-                    height="360"
-                    loading="lazy"
-                    decoding="async"
-                    class={`w-full h-full ${isDbs ? 'object-contain p-2 bg-[#0B1224]' : 'object-cover object-top'}`}
-                  />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none"></div>
-                  <span class="absolute bottom-1.5 left-2 right-2 text-[10px] sm:text-[11px] font-bold text-white truncate">
+                <div class="rounded-xl overflow-hidden border border-white/20 bg-[#0B1224] shadow-md flex flex-col">
+                  <div class={`relative aspect-[16/8.6] overflow-hidden ${isDbs ? 'bg-[#0B1224] px-2 pt-1.5 pb-1' : 'bg-[#F5F5F7]'}`}>
+                    <img
+                      src={popupImg}
+                      alt={sch.title}
+                      width="640"
+                      height="360"
+                      loading="lazy"
+                      decoding="async"
+                      class={`w-full h-full ${isDbs ? 'object-contain' : 'object-contain object-center'}`}
+                    />
+                  </div>
+                  <div class="px-2.5 py-1.5 bg-black/55 border-t border-white/10 text-[10px] sm:text-[11px] font-bold text-white truncate">
                     {shortLabel}
-                  </span>
+                  </div>
                 </div>
               );
             })}
@@ -113,7 +115,7 @@ const hasPrograms = activeScholarships.length > 0;
                 id="bc-sch-popup-title"
                 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug"
               >
-                Amankan Kursi Beasiswa Gratis Anda
+                Amankan Kursi Beasiswa Gratis
               </h3>
               <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 Pilih program resmi di bawah ini untuk langsung membuka formulir pendaftaran Dicoding.
@@ -139,11 +141,11 @@ const hasPrograms = activeScholarships.length > 0;
 
                 return (
                   <div class={`p-3.5 sm:p-4 rounded-xl border ${cardClasses} space-y-2.5`}>
-                    <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                    <div class="flex flex-col gap-0.5">
                       <h4 class="font-display text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white leading-snug">
                         {isDbs ? 'AI Camp 2026 x DBS Foundation' : 'Beasiswa Pijak 2027 x IBM SkillsBuild'}
                       </h4>
-                      <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300 shrink-0">
+                      <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300">
                         {deadlineShort}
                       </span>
                     </div>
@@ -215,6 +217,8 @@ const hasPrograms = activeScholarships.length > 0;
   if (modal && frame) {
     let isOpen = false;
     let prevOverflow = '';
+    let hideTimer: number | undefined;
+    let lastFocused: HTMLElement | null = null;
 
     const updateCountdown = () => {
       if (!countdownEl) return;
@@ -247,29 +251,47 @@ const hasPrograms = activeScholarships.length > 0;
     const openPopup = () => {
       if (isOpen) return;
       isOpen = true;
+      if (hideTimer) window.clearTimeout(hideTimer);
+      lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       updateCountdown();
       prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+      modal.removeAttribute('inert');
+      modal.classList.remove('invisible');
       modal.setAttribute('aria-hidden', 'false');
-      modal.classList.remove('opacity-0', 'pointer-events-none');
-      modal.classList.add('opacity-100');
-      frame.classList.remove('scale-95', 'translate-y-2');
-      frame.classList.add('scale-100', 'translate-y-0');
+      window.requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        modal.classList.add('opacity-100');
+        frame.classList.remove('scale-95', 'translate-y-2');
+        frame.classList.add('scale-100', 'translate-y-0');
+      });
       window.setTimeout(() => {
         (closeBtn as HTMLButtonElement | null)?.focus({ preventScroll: true });
-      }, 60);
+      }, 80);
     };
 
     const closePopup = () => {
       if (!isOpen) return;
       isOpen = false;
       persistSeen();
+      // Move focus out of the dialog before setting aria-hidden/inert (prevents Chrome warning)
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && modal.contains(active)) {
+        active.blur();
+      }
+      if (lastFocused && document.contains(lastFocused)) {
+        lastFocused.focus({ preventScroll: true });
+      }
       modal.setAttribute('aria-hidden', 'true');
+      modal.setAttribute('inert', '');
       modal.classList.add('opacity-0', 'pointer-events-none');
       modal.classList.remove('opacity-100');
       frame.classList.add('scale-95', 'translate-y-2');
       frame.classList.remove('scale-100', 'translate-y-0');
       document.body.style.overflow = prevOverflow;
+      hideTimer = window.setTimeout(() => {
+        if (!isOpen) modal.classList.add('invisible');
+      }, 220);
     };
 
     const shouldAutoOpen = () => {
