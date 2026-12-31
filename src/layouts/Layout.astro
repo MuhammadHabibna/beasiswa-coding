@@ -50,7 +50,7 @@ const {
     />
     <title>{title}</title>
   </head>
-  <body class="bg-[#F7F7F5] text-[#111318] dark:bg-[#07080C] dark:text-[#F4F4F2] font-sans selection:bg-ember/20 selection:text-slate-900 dark:selection:text-white pb-20 md:pb-0 transition-colors duration-200">
+  <body class={`bg-[#F7F7F5] text-[#111318] dark:bg-[#07080C] dark:text-[#F4F4F2] font-sans selection:bg-ember/20 selection:text-slate-900 dark:selection:text-white transition-colors duration-200 ${hideBottomNav ? '' : 'pb-20 md:pb-0'}`}>
     <div id="scroll-progress"></div>
     <div id="bc-nav-loader" aria-hidden="true"></div>
     <div id="bc-nav-pill" role="status" aria-live="polite">

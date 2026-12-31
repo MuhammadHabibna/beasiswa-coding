@@ -1,22 +1,9 @@
 ---
-const currentPath = Astro.url.pathname;
-const user = Astro.locals.user;
-
-const navLinks = [
-  { href: '/studio', label: 'Studio AI', badge: 'RP 39RB', match: ['/studio'], highlight: false },
-  { href: '/jasa', label: 'Jasa Scraping', match: ['/jasa'], highlight: false },
-  { href: '/#beasiswa', label: 'Beasiswa', badge: 'GRATIS', match: ['/pijak-2027', '/ai-camp-2026'], highlight: true },
-  { href: '/katalog', label: 'Katalog Kode', match: ['/katalog'], highlight: false },
-];
-
-function isActive(matches: string[]) {
-  return matches.some((m) => currentPath === m || currentPath.startsWith(m + '/'));
-}
+// Minimal temporary header: only brand link + theme switcher (all non-scholarship nav items hidden; revert via git history).
 ---
 
 <header class="fixed top-0 inset-x-0 z-50 bg-white/95 dark:bg-[#07080C]/90 backdrop-blur-md border-b border-slate-200/90 dark:border-white/[0.08] transition-colors">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-    <!-- Brand Wordmark -->
     <a href="/" class="flex items-center gap-2.5 group shrink-0">
       <div class="w-8 h-8 rounded-lg bg-[#111318] dark:bg-gradient-to-br dark:from-ember-bright dark:to-ember flex items-center justify-center shadow-sm">
         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -28,139 +15,19 @@ function isActive(matches: string[]) {
       </span>
     </a>
 
-    <!-- Center Navigation -->
-    <nav class="hidden md:flex items-center gap-1.5" aria-label="Navigasi utama">
-      {navLinks.map((item) => {
-        const active = isActive(item.match);
-        if (item.highlight) {
-          return (
-            <a
-              href={item.href}
-              class={`relative px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 ${
-                active
-                  ? 'bg-emerald-700 text-white'
-                  : 'bg-emerald-600/10 text-emerald-900 hover:bg-emerald-600/15 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/25'
-              }`}
-            >
-              <span>{item.label}</span>
-              <span
-                class={`px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded leading-none tracking-wide ${
-                  active
-                    ? 'bg-white/20 text-white'
-                    : 'bg-emerald-700 text-white dark:bg-emerald-400 dark:text-[#07080C]'
-                }`}
-              >
-                {item.badge}
-              </span>
-            </a>
-          );
-        }
-        return (
-          <a
-            href={item.href}
-            class={`relative px-3.5 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 ${
-              active
-                ? 'text-slate-900 bg-slate-100 dark:text-white dark:bg-white/[0.08]'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/[0.04]'
-            }`}
-          >
-            <span>{item.label}</span>
-            {item.badge && (
-              <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-ember/15 text-ember dark:bg-lime-pill dark:text-[#07080C] leading-none">
-                {item.badge}
-              </span>
-            )}
-          </a>
-        );
-      })}
-    </nav>
-
-    <!-- Right Action Area + Light/Dark Theme Switcher -->
-    <div class="flex items-center gap-2 shrink-0">
-      <button
-        type="button"
-        data-theme-toggle
-        aria-label="Ganti tema Terang atau Gelap"
-        title="Ganti Tema (Putih / Gelap)"
-        class="w-9 h-9 rounded-full inline-flex items-center justify-center border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.12] transition-colors cursor-pointer"
-      >
-        <!-- Moon icon shown in Light Mode (click to switch to Dark) -->
-        <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-        </svg>
-        <!-- Sun icon shown in Dark Mode (click to switch to Light) -->
-        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-      </button>
-
-      {user ? (
-        <a href="/akses" class="btn-ink text-xs px-4 py-2 gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-          <span>Portal Guide</span>
-        </a>
-      ) : (
-        <>
-          <a
-            href="/akses/login"
-            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 dark:text-slate-300 dark:hover:text-white dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/10 transition-colors"
-          >
-            <span>Login Member</span>
-          </a>
-          <a href="/studio/lifetime-all-access" class="btn-ink text-xs px-4 py-2 gap-1.5">
-            <span>Lifetime Rp 39rb</span>
-          </a>
-        </>
-      )}
-
-      <!-- Mobile Menu Toggle -->
-      <button
-        type="button"
-        id="mobile-menu-toggle"
-        class="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 border border-slate-200 dark:text-slate-300 dark:hover:text-white dark:bg-white/[0.05] dark:border-white/10 cursor-pointer"
-        aria-label="Buka menu navigasi"
-      >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- Mobile Drawer -->
-  <div id="mobile-menu-drawer" class="hidden md:hidden bg-white dark:bg-[#0F1117] border-t border-slate-200 dark:border-white/10 px-4 py-4 space-y-2 shadow-lg">
-    <a href="/studio" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.05] text-sm font-bold text-slate-900 dark:text-white">
-      <span>Studio AI (Lifetime All-Access Rp 39rb)</span>
-      <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-ember text-white">ALL-IN</span>
-    </a>
-    <a href="/jasa" class="block px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.04] text-sm font-semibold text-slate-700 dark:text-slate-200">
-      Jasa Scraping Komentar (DM TikTok)
-    </a>
-    <a href="/pijak-2027" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-sm font-bold text-emerald-900 dark:text-emerald-200">
-      <span>Beasiswa Pijak 2027 (IBM SkillsBuild)</span>
-      <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-emerald-600 text-white">GRATIS</span>
-    </a>
-    <a href="/ai-camp-2026" class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-sm font-bold text-emerald-900 dark:text-emerald-200">
-      <span>AI Camp 2026 (DBS Foundation)</span>
-      <span class="px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-emerald-600 text-white">GRATIS</span>
-    </a>
-    <a href="/katalog" class="block px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.04] text-sm font-semibold text-slate-700 dark:text-slate-200">
-      Katalog Source Code &amp; Dataset Lynk.id
-    </a>
-    <div class="pt-2 border-t border-slate-200 dark:border-white/10 flex gap-2">
-      <a href={user ? '/akses' : '/akses/login'} class="btn-ink text-xs py-2.5 flex-1">
-        {user ? 'Portal Guide' : 'Login Member'}
-      </a>
-    </div>
+    <button
+      type="button"
+      data-theme-toggle
+      aria-label="Ganti tema Terang atau Gelap"
+      title="Ganti Tema (Putih / Gelap)"
+      class="w-9 h-9 rounded-full inline-flex items-center justify-center border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.12] transition-colors cursor-pointer"
+    >
+      <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+      </svg>
+      <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    </button>
   </div>
 </header>
-
-<script>
-  const toggleBtn = document.getElementById('mobile-menu-toggle');
-  const drawer = document.getElementById('mobile-menu-drawer');
-  toggleBtn?.addEventListener('click', () => {
-    drawer?.classList.toggle('hidden');
-  });
-</script>
